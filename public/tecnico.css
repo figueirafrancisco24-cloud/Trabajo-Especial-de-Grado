@@ -1,0 +1,97 @@
+/* ===== Pestaña TÉCNICO: panel de seguimiento del portafolio ===== */
+.tec-grid {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  grid-template-areas:
+    "chart rebal"
+    "real  ."
+    "earn  .";
+  gap: 16px;
+  margin-bottom: 20px;
+  align-items: stretch;
+}
+#tecChartCard { grid-area: chart; }
+#tecRebalCard { grid-area: rebal; }
+#tecRealCard  { grid-area: real; }
+#tecEarnCard  { grid-area: earn; }
+
+.tec-card { display: flex; flex-direction: column; min-width: 0; }
+.tec-card .card-head { align-items: center; }
+.tec-card .card-head h2 {
+  font-size: 14px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em;
+}
+.tec-badge {
+  font: 700 10px var(--font); text-transform: uppercase; letter-spacing: 0.08em;
+  padding: 4px 10px; border-radius: 999px;
+  background: var(--warn-soft); color: var(--warn); border: 1px solid rgba(255,181,71,0.3);
+}
+.tec-count { font: 600 12px var(--mono); color: var(--text-muted); }
+
+.tec-body { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.tec-canvas { position: relative; height: 340px; }
+.tec-canvas.sm { height: 210px; }
+
+.tec-empty {
+  flex: 1; min-height: 220px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
+  text-align: center; padding: 20px;
+  border: 1px dashed var(--border-strong); border-radius: var(--radius-sm);
+  background: rgba(255,255,255,0.01);
+}
+.tec-empty-ico {
+  width: 44px; height: 44px; border-radius: 12px;
+  display: inline-flex; align-items: center; justify-content: center;
+  color: var(--accent); background: var(--pos-soft); border: 1px solid rgba(0,217,163,0.25);
+}
+.tec-empty-title { font-weight: 600; font-size: 14px; }
+.tec-empty-hint { color: var(--text-muted); font-size: 12.5px; max-width: 320px; }
+[hidden] { display: none !important; }
+
+/* Rebalanceo */
+.rebal-list { display: flex; flex-direction: column; gap: 10px; overflow-y: auto; max-height: 420px; padding-right: 4px; }
+.rebal-item {
+  padding: 12px 14px; background: var(--bg-elev); border: 1px solid var(--border);
+  border-left: 3px solid var(--neg); border-radius: var(--radius-sm);
+}
+.rebal-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.rebal-tk { font: 700 15px var(--mono); }
+.rebal-pct { font: 700 15px var(--mono); }
+.rebal-why { margin-top: 6px; color: var(--text-muted); font-size: 12.5px; line-height: 1.5; }
+.rebal-dest { margin-top: 8px; display: flex; align-items: center; gap: 8px; font-size: 12px; }
+.rebal-dest-tk {
+  font: 700 12px var(--mono); padding: 2px 8px; border-radius: 999px;
+  background: var(--pos-soft); color: var(--pos); border: 1px solid rgba(0,217,163,0.3);
+}
+
+/* Rendimiento real vs Fisher */
+.real-tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px; }
+.real-tile { background: var(--bg-elev); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 12px 14px; }
+.real-tile-label { font-size: 10.5px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.06em; }
+.real-tile-val { font: 700 22px var(--mono); margin-top: 4px; letter-spacing: -0.01em; }
+.real-tile.is-fisher .real-tile-val { color: #ff8a3d; }
+
+/* Earnings */
+.earn-list { display: flex; flex-direction: column; gap: 8px; }
+.earn-item {
+  display: grid; grid-template-columns: 54px 1fr auto; align-items: center; gap: 14px;
+  padding: 10px 14px; background: var(--bg-elev); border: 1px solid var(--border); border-radius: var(--radius-sm);
+}
+.earn-date {
+  text-align: center; padding: 6px 0; border-radius: 10px;
+  background: var(--info-soft); border: 1px solid rgba(90,169,255,0.25);
+}
+.earn-day { font: 700 18px var(--mono); line-height: 1; color: var(--info); }
+.earn-mon { font-size: 10px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-muted); margin-top: 3px; }
+.earn-tk { font: 700 14px var(--mono); }
+.earn-sub { color: var(--text-muted); font-size: 12px; margin-top: 2px; }
+.earn-eps { text-align: right; font: 600 12px var(--mono); color: var(--text-muted); }
+.earn-eps b { display: block; color: var(--text); font-size: 14px; }
+.earn-soon { color: var(--warn); }
+
+@media (max-width: 1024px) {
+  .tec-grid { grid-template-columns: 1fr; grid-template-areas: "chart" "rebal" "real" "earn"; }
+}
+@media (max-width: 640px) {
+  .real-tiles { grid-template-columns: 1fr; }
+  .tec-canvas { height: 280px; }
+}

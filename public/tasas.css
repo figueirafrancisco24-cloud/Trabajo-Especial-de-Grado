@@ -1,0 +1,13 @@
+.disclaimer{display:none!important}
+.fx-row{display:flex;justify-content:flex-end;margin:20px 0 0;transform:translateY(-10px)}
+.fx-card{width:100%;max-width:250px;padding:9px 14px 8px!important;margin:0!important;border-radius:12px;font-family:'Inter',sans-serif}
+.fx-head{display:flex;justify-content:center;margin-bottom:5px}
+.fx-title{font-size:10px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:#8da2b3;text-align:center}
+.fx-line{display:flex;align-items:center;gap:9px;padding:5px 0;border-top:1px solid rgba(255,255,255,.07)}
+.fx-ico{flex:none;width:20px;height:20px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-weight:700;font-size:11px;color:#051014}
+.fx-usd{background:#00d9a3}
+.fx-eur{background:#0099ff}
+.fx-name{flex:1;font-size:12px;font-weight:600;color:#c3d0db}
+.fx-val{font-family:'JetBrains Mono',monospace;font-size:13.5px;font-weight:600;color:#eef3f8;font-variant-numeric:tabular-nums}
+.fx-foot{padding-top:5px;border-top:1px solid rgba(255,255,255,.07);font-size:9.5px;color:#6b8194;text-align:center}
+@media(max-width:700px){.fx-card{max-width:none}}

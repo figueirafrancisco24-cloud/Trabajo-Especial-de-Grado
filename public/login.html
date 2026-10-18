@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Acceso · Lumen Capital</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="auth.css" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%2300d9a3'/><path d='M9 22V10h3l4 7 4-7h3v12h-3v-7l-3 5h-2l-3-5v7z' fill='%23051014'/></svg>">
+</head>
+<body>
+  <main class="auth-shell">
+    <a class="brand" href="/login" aria-label="Lumen Capital">
+      <svg class="brand-logo" viewBox="0 0 40 40" width="40" height="40" aria-hidden="true">
+        <defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#00d9a3"/><stop offset="100%" stop-color="#0099ff"/></linearGradient></defs>
+        <rect x="2" y="2" width="36" height="36" rx="10" fill="url(#lg)"/>
+        <path d="M11 28V12h3.4v12.7H22V28H11z" fill="#051014"/>
+        <circle cx="27" cy="14" r="2.5" fill="#051014"/>
+      </svg>
+      <div class="brand-text">
+        <div class="brand-name">Lumen<span>Capital</span></div>
+        <div class="brand-tag">Validador de portafolio</div>
+      </div>
+    </a>
+
+    <section class="auth-card" aria-live="polite">
+      <div id="alert" class="alert hidden" role="alert"></div>
+
+      <!-- LOGIN -->
+      <form id="view-login" class="view" novalidate>
+        <h1>Iniciar sesión</h1>
+        <p class="sub">Accede a tu panel de análisis y optimización de portafolio.</p>
+        <label class="field">
+          <span>Usuario o correo</span>
+          <input type="text" id="l-id" autocomplete="username" placeholder="tu_usuario o correo@ejemplo.com" required />
+        </label>
+        <label class="field">
+          <span>Contraseña</span>
+          <div class="pw">
+            <input type="password" id="l-pw" autocomplete="current-password" placeholder="••••••••" required />
+            <button type="button" class="eye" data-eye="l-pw" aria-label="Mostrar contraseña">Ver</button>
+          </div>
+        </label>
+        <div class="row-between"><span></span><a href="#" class="link" data-go="forgot">¿Olvidaste tu contraseña?</a></div>
+        <button class="btn" type="submit">Iniciar Sesión</button>
+        <p class="switch">¿No tienes cuenta? <a href="#" class="link" data-go="register">Crear cuenta</a></p>
+      </form>
+
+      <!-- REGISTRO -->
+      <form id="view-register" class="view hidden" novalidate>
+        <h1>Crear cuenta</h1>
+        <p class="sub">Te enviaremos un código de 6 dígitos para verificar tu correo.</p>
+        <label class="field">
+          <span>Usuario</span>
+          <input type="text" id="r-user" autocomplete="username" placeholder="3-20 caracteres: letras, números, _ ." maxlength="20" required />
+        </label>
+        <label class="field">
+          <span>Correo electrónico</span>
+          <input type="email" id="r-mail" autocomplete="email" placeholder="correo@ejemplo.com" required />
+        </label>
+        <label class="field">
+          <span>Contraseña</span>
+          <div class="pw">
+            <input type="password" id="r-pw" autocomplete="new-password" placeholder="Mínimo 8 caracteres" required />
+            <button type="button" class="eye" data-eye="r-pw" aria-label="Mostrar contraseña">Ver</button>
+          </div>
+          <div class="meter"><div id="meter-bar" class="meter-bar"></div></div>
+          <small id="meter-text" class="muted">Usa mayúscula, minúscula y número.</small>
+        </label>
+        <label class="field">
+          <span>Confirmar contraseña</span>
+          <input type="password" id="r-pw2" autocomplete="new-password" placeholder="Repite la contraseña" required />
+        </label>
+        <button class="btn" type="submit">Crear cuenta</button>
+        <p class="switch">¿Ya tienes cuenta? <a href="#" class="link" data-go="login">Iniciar sesión</a></p>
+      </form>
+
+      <!-- VERIFICAR CORREO -->
+      <form id="view-verify" class="view hidden" novalidate>
+        <h1>Verifica tu correo</h1>
+        <p class="sub">Ingresa el código de 6 dígitos enviado a <strong id="v-mail" class="mono"></strong>.</p>
+        <div class="code" data-code="verify">
+          <input inputmode="numeric" maxlength="1" aria-label="Dígito 1" /><input inputmode="numeric" maxlength="1" aria-label="Dígito 2" /><input inputmode="numeric" maxlength="1" aria-label="Dígito 3" /><input inputmode="numeric" maxlength="1" aria-label="Dígito 4" /><input inputmode="numeric" maxlength="1" aria-label="Dígito 5" /><input inputmode="numeric" maxlength="1" aria-label="Dígito 6" />
+        </div>
+        <button class="btn" type="submit">Verificar y entrar</button>
+        <p class="switch"><button type="button" class="link-btn" id="v-resend">Reenviar código</button> · <a href="#" class="link" data-go="login">Volver</a></p>
+      </form>
+
+      <!-- OLVIDE CONTRASEÑA -->
+      <form id="view-forgot" class="view hidden" novalidate>
+        <h1>Recuperar contraseña</h1>
+        <p class="sub">Escribe tu correo y te enviaremos un código de 6 dígitos.</p>
+        <label class="field">
+          <span>Correo electrónico</span>
+          <input type="email" id="f-mail" autocomplete="email" placeholder="correo@ejemplo.com" required />
+        </label>
+        <button class="btn" type="submit">Enviar código</button>
+        <p class="switch"><a href="#" class="link" data-go="login">Volver a iniciar sesión</a></p>
+      </form>
+
+      <!-- RESTABLECER -->
+      <form id="view-reset" class="view hidden" novalidate>
+        <h1>Nueva contraseña</h1>
+        <p class="sub">Código enviado a <strong id="x-mail" class="mono"></strong>.</p>
+        <div class="code" data-code="reset">
+          <input inputmode="numeric" maxlength="1" aria-label="Dígito 1" /><input inputmode="numeric" maxlength="1" aria-label="Dígito 2" /><input inputmode="numeric" maxlength="1" aria-label="Dígito 3" /><input inputmode="numeric" maxlength="1" aria-label="Dígito 4" /><input inputmode="numeric" maxlength="1" aria-label="Dígito 5" /><input inputmode="numeric" maxlength="1" aria-label="Dígito 6" />
+        </div>
+        <label class="field">
+          <span>Nueva contraseña</span>
+          <div class="pw">
+            <input type="password" id="x-pw" autocomplete="new-password" placeholder="Mínimo 8 caracteres" required />
+            <button type="button" class="eye" data-eye="x-pw" aria-label="Mostrar contraseña">Ver</button>
+          </div>
+        </label>
+        <label class="field">
+          <span>Confirmar contraseña</span>
+          <input type="password" id="x-pw2" autocomplete="new-password" placeholder="Repite la contraseña" required />
+        </label>
+        <button class="btn" type="submit">Cambiar contraseña</button>
+        <p class="switch"><button type="button" class="link-btn" id="x-resend">Reenviar código</button> · <a href="#" class="link" data-go="login">Cancelar</a></p>
+      </form>
+    </section>
+
+    <div class="disclaimer" role="note">
+      <strong>Investigación y análisis</strong>, no asesoría financiera personalizada.
+    </div>
+  </main>
+  <script src="auth.js"></script>
+</body>
+</html>

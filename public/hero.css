@@ -1,0 +1,92 @@
+.hero-card {
+  grid-template-columns: 1fr 1.5fr;
+  align-items: stretch;
+  gap: 20px;
+  background: none;
+  border: 0;
+  padding: 0;
+}
+
+.hero-user, .hero-leaders {
+  background:
+    radial-gradient(500px 240px at 100% -20%, rgba(0,217,163,0.08), transparent 60%),
+    linear-gradient(180deg, var(--surface) 0%, var(--bg-elev) 100%);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  padding: 24px;
+  min-width: 0;
+}
+
+.hero-user { display: flex; flex-direction: column; gap: 14px; justify-content: flex-start; align-self: start; }
+.hero-user-head { display: flex; align-items: center; gap: 16px; margin-bottom: 4px; }
+.hero-avatar {
+  width: 56px; height: 56px; border-radius: 50%; flex-shrink: 0;
+  display: inline-flex; align-items: center; justify-content: center;
+  font: 700 24px var(--font); color: #051014;
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  box-shadow: 0 0 0 4px rgba(0,217,163,0.12);
+}
+.hero-eyebrow { font-size: 11px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.08em; }
+.hero-username { font-size: 22px; font-weight: 700; letter-spacing: -0.01em; }
+
+.hero-tiles { display: flex; flex-direction: column; gap: 12px; }
+.hero-tile {
+  display: flex; align-items: center; gap: 14px;
+  padding: 16px 18px;
+  background: var(--bg-elev);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  transition: border-color 0.16s ease, transform 0.16s ease;
+}
+.hero-tile:hover { border-color: var(--border-strong); transform: translateY(-1px); }
+.hero-tile-ico {
+  width: 42px; height: 42px; border-radius: 12px; flex-shrink: 0;
+  display: inline-flex; align-items: center; justify-content: center;
+  color: var(--accent); background: var(--pos-soft);
+  border: 1px solid rgba(0,217,163,0.25);
+}
+.hero-tile-body { min-width: 0; }
+.hero-tile-label { font-size: 11px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.08em; }
+.hero-tile-value { font-size: 15px; font-weight: 600; margin-top: 3px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.btn-portfolio {
+  margin-top: 6px; padding: 14px 16px; cursor: pointer;
+  font: 600 14px var(--font); color: #051014; border: 0; border-radius: var(--radius-sm);
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  transition: transform 0.16s ease, filter 0.16s ease;
+}
+.btn-portfolio:hover { transform: translateY(-1px); filter: brightness(1.08); }
+
+.hero-leaders { display: flex; flex-direction: column; gap: 14px; }
+.hero-leaders-head { position: relative; text-align: center; }
+.hero-leaders-head h2 {
+  font-size: 14px; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 0.1em;
+}
+.hero-leaders-head #leadersMeta {
+  position: absolute; right: 0; top: 50%; transform: translateY(-50%);
+}
+
+.leaders-list { display: flex; flex-direction: column; gap: 6px; }
+.leader {
+  display: grid; grid-template-columns: 22px 1fr auto 70px 78px; align-items: center; gap: 10px;
+  padding: 8px 12px; background: var(--bg-elev); border: 1px solid var(--border);
+  border-radius: var(--radius-xs); font-size: 12.5px;
+}
+.leader-rank { color: var(--text-faint); font: 600 11px var(--mono); }
+.leader-main { min-width: 0; display: flex; flex-direction: column; }
+.leader-tk { font: 700 13px var(--mono); }
+.leader-name { color: var(--text-muted); font-size: 11px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.leader-px, .leader-chg, .leader-cap { font-family: var(--mono); text-align: right; }
+.leader-cap { color: var(--text-muted); }
+.leader-skel { height: 40px; border-radius: var(--radius-xs); background: var(--bg-elev); border: 1px solid var(--border); }
+.leaders-msg { color: var(--text-muted); font-size: 12.5px; padding: 12px; }
+
+@media (max-width: 1024px) { .hero-card { grid-template-columns: 1fr; } }
+@media (max-width: 640px) {
+  .hero-user, .hero-leaders { padding: 18px; }
+  .hero-leaders-head { display: flex; flex-direction: column; gap: 4px; }
+  .hero-leaders-head #leadersMeta { position: static; transform: none; }
+  .leader { grid-template-columns: 22px 1fr auto 64px; }
+  .leader-cap { display: none; }
+}

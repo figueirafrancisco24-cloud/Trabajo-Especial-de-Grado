@@ -1,0 +1,72 @@
+.sent-box {
+  margin-top: 14px;
+  padding: 16px;
+  background: linear-gradient(180deg, rgba(0,217,163,0.05), transparent);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+}
+.sent-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin-bottom: 14px; }
+.sent-title { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; }
+
+.sent-main { display: flex; align-items: center; gap: 16px; margin-bottom: 16px; }
+.sent-score { font: 700 44px var(--mono); letter-spacing: -0.03em; line-height: 1; min-width: 64px; }
+.sent-info { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
+.sent-pill {
+  display: inline-flex; padding: 5px 14px; border-radius: 999px;
+  font: 700 13px var(--font); letter-spacing: 0.08em; text-transform: uppercase;
+}
+.sent-pill.sent-bullish { background: var(--pos-soft); color: var(--pos); border: 1px solid rgba(0,217,163,0.3); }
+.sent-pill.sent-bearish { background: var(--neg-soft); color: var(--neg); border: 1px solid rgba(255,93,115,0.3); }
+.sent-pill.sent-neutral { background: rgba(138,148,163,0.14); color: var(--text-muted); border: 1px solid var(--border-strong); }
+.sent-score.sent-bullish { color: var(--pos); }
+.sent-score.sent-bearish { color: var(--neg); }
+
+.sent-track {
+  position: relative; height: 8px; border-radius: 999px;
+  background: linear-gradient(90deg, var(--neg) 0%, var(--neg) 35%, var(--neu) 45%, var(--neu) 55%, var(--pos) 65%, var(--pos) 100%);
+  opacity: 0.9;
+}
+.sent-marker {
+  position: absolute; top: 50%; left: 50%;
+  width: 16px; height: 16px; border-radius: 50%;
+  background: var(--text); border: 3px solid var(--bg);
+  box-shadow: 0 0 0 1px var(--border-strong);
+  transform: translate(-50%, -50%);
+  transition: left 0.5s ease;
+}
+.sent-scale { display: flex; justify-content: space-between; margin-top: 8px; font: 600 10px var(--font); text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-muted); }
+
+.sent-hist { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 14px; }
+.sent-hist > div { background: var(--bg-elev); border: 1px solid var(--border); border-radius: var(--radius-xs); padding: 8px 10px; }
+.sent-hist .h-label { font-size: 10px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; }
+.sent-hist .h-val { font: 700 15px var(--mono); margin-top: 2px; }
+.sent-hist .h-val.sent-bullish { color: var(--pos); }
+.sent-hist .h-val.sent-bearish { color: var(--neg); }
+
+/* ===== Cuadro del sentimiento: tamaño mediano, sin espacio vacío ===== */
+.sent-card { align-self: start; padding: 20px; }
+.sent-card .sent-box { margin-top: 0; padding: 0; border: 0; background: none; }
+.sent-card .sent-head { margin-bottom: 20px; }
+.sent-card .sent-title { font-size: 14px; }
+.sent-card #sentMeta { font-size: 11px; }
+
+.sent-card .sent-main { gap: 18px; margin-bottom: 22px; }
+.sent-card .sent-score { font-size: 56px; min-width: 78px; }
+.sent-card .sent-info { gap: 8px; }
+.sent-card .sent-pill { font-size: 14px; padding: 6px 18px; }
+.sent-card #sentDetail { font-size: 12.5px; line-height: 1.4; }
+
+.sent-card .sent-track { height: 10px; }
+.sent-card .sent-marker { width: 20px; height: 20px; border-width: 3px; }
+.sent-card .sent-scale { margin-top: 10px; font-size: 11px; }
+
+.sent-card .sent-hist { gap: 10px; margin-top: 20px; }
+.sent-card .sent-hist > div { padding: 11px 13px; }
+.sent-card .sent-hist .h-label { font-size: 10px; }
+.sent-card .sent-hist .h-val { font-size: 21px; margin-top: 4px; }
+
+@media (max-width: 640px) {
+  .sent-score { font-size: 36px; }
+  .sent-hist { grid-template-columns: 1fr; }
+  .sent-card .sent-score { font-size: 46px; min-width: 62px; }
+}

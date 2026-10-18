@@ -1,0 +1,33 @@
+.nf{display:flex;flex-direction:column;gap:14px;margin-top:6px}
+.nf-bar{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.nf-live{display:flex;align-items:center;gap:8px;font-family:'JetBrains Mono',monospace;font-size:12px;color:#9fb4ba}
+.nf-dot{width:8px;height:8px;border-radius:50%;background:#00d9a3;box-shadow:0 0 0 0 rgba(0,217,163,.6);animation:nfPulse 1.8s infinite}
+.nf-error .nf-dot{background:#ffb020;animation:none}
+@keyframes nfPulse{0%{box-shadow:0 0 0 0 rgba(0,217,163,.55)}70%{box-shadow:0 0 0 8px rgba(0,217,163,0)}100%{box-shadow:0 0 0 0 rgba(0,217,163,0)}}
+.nf-refresh{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;border:1px solid #16303a;background:transparent;color:#c9dadd;font-family:'Inter',sans-serif;font-size:12px;font-weight:600;cursor:pointer;transition:border-color .15s,color .15s}
+.nf-refresh:hover{border-color:#00d9a3;color:#00d9a3}
+.nf-refresh:disabled{opacity:.55;cursor:wait}
+.nf-filters{display:flex;flex-wrap:wrap;gap:8px}
+.nf-chip{display:inline-flex;align-items:center;gap:7px;padding:6px 12px;border-radius:999px;border:1px solid #16303a;background:transparent;color:#9fb4ba;font-family:'Inter',sans-serif;font-size:12px;font-weight:600;cursor:pointer;transition:all .15s}
+.nf-chip:hover{color:#e8f1f2;border-color:#2a4752}
+.nf-chip.active{background:rgba(0,217,163,.1);border-color:#00d9a3;color:#00d9a3}
+.nf-count{font-family:'JetBrains Mono',monospace;font-size:10.5px;padding:1px 6px;border-radius:999px;background:rgba(255,255,255,.06);color:#9fb4ba}
+.nf-chip.active .nf-count{background:rgba(0,217,163,.18);color:#00d9a3}
+.nf-list{display:flex;flex-direction:column;gap:10px;max-height:560px;overflow-y:auto;padding-right:6px;scrollbar-width:thin;scrollbar-color:#16303a transparent}
+.nf-list::-webkit-scrollbar{width:6px}.nf-list::-webkit-scrollbar-thumb{background:#16303a;border-radius:6px}
+.nf-item{display:block;padding:14px 16px;border:1px solid #16303a;border-radius:12px;background:#07151a;text-decoration:none;color:inherit;transition:border-color .15s,background .15s,transform .15s}
+.nf-item:hover{border-color:#00d9a3;background:#0a1d23;transform:translateY(-1px)}
+.nf-top{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:8px}
+.nf-tag{padding:3px 9px;border-radius:6px;font-size:10px;font-weight:700;letter-spacing:.08em}
+.nf-tag-mercado{color:#4aa8ff;background:rgba(0,153,255,.12)}
+.nf-tag-acciones{color:#00d9a3;background:rgba(0,217,163,.12)}
+.nf-tag-inversiones{color:#7fe3d0;background:rgba(127,227,208,.1)}
+.nf-tag-venezuela{color:#ffb020;background:rgba(255,176,32,.12)}
+.nf-co{padding:3px 8px;border-radius:6px;border:1px solid #2a4752;font-family:'JetBrains Mono',monospace;font-size:10.5px;color:#c9dadd}
+.nf-title{font-family:'Inter',sans-serif;font-size:14.5px;font-weight:600;line-height:1.45;color:#e8f1f2;margin-bottom:10px}
+.nf-meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;font-family:'Inter',sans-serif;font-size:11.5px;color:#6f878e}
+.nf-src{font-weight:700;color:#9fb4ba}
+.nf-chipmeta{display:inline-flex;align-items:center;gap:5px}
+.nf-empty{padding:28px 12px;text-align:center;font-size:13px;color:#6f878e;border:1px dashed #16303a;border-radius:12px}
+.nf-skel{height:92px;border-radius:12px;border:1px solid #16303a;background:linear-gradient(90deg,#07151a 25%,#0d2229 50%,#07151a 75%);background-size:200% 100%;animation:nfShimmer 1.3s infinite}
+@keyframes nfShimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}

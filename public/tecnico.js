@@ -115,11 +115,11 @@
     setState(card, true, demo);
     const datasets = datos.series.map((s, i) => ({
       label: s.ticker, data: s.data, borderColor: COLORS[i % COLORS.length], backgroundColor: COLORS[i % COLORS.length],
-      borderWidth: 1.8, tension: 0.2, pointRadius: 0, pointHoverRadius: 4, fill: false
+      borderWidth: 1.8, tension: 0.2, pointRadius: 3, pointHoverRadius: 4, fill: false
     }));
     datasets.push({
       label: 'Fisher', data: datos.fisher, borderColor: FISHER_COLOR, backgroundColor: FISHER_COLOR,
-      borderWidth: 3, borderDash: [6, 4], tension: 0.2, pointRadius: 0, pointHoverRadius: 4, fill: false, order: 0
+      borderWidth: 3, borderDash: [6, 4], tension: 0.2, pointRadius: 3, pointHoverRadius: 4, fill: false, order: 0
     });
     draw('tecChart', {
       type: 'line', data: { labels: datos.labels, datasets },
@@ -183,8 +183,8 @@
       data: {
         labels: datos.labels,
         datasets: [
-          { label: 'Portafolio', data: datos.portafolio, borderColor: '#00d9a3', backgroundColor: grad, borderWidth: 2, fill: true, tension: 0.18, pointRadius: 0, pointHoverRadius: 4 },
-          { label: 'Fisher', data: datos.fisherSerie, borderColor: FISHER_COLOR, borderWidth: 2.5, borderDash: [6, 4], fill: false, tension: 0.18, pointRadius: 0, pointHoverRadius: 4 }
+          { label: 'Portafolio', data: datos.portafolio, borderColor: '#00d9a3', backgroundColor: grad, borderWidth: 2, fill: true, tension: 0.18, pointRadius: 3, pointHoverRadius: 4 },
+          { label: 'Fisher', data: datos.fisherSerie, borderColor: FISHER_COLOR, borderWidth: 2.5, borderDash: [6, 4], fill: false, tension: 0.18, pointRadius: 3, pointHoverRadius: 4 }
         ]
       },
       options: {

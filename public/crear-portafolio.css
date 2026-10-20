@@ -1,5 +1,5 @@
 /* ===== Flujo "Crear portafolio" ===== */
-.cp-wrap { max-width: 880px; margin: 8px auto 40px; }
+.cp-wrap { max-width: 980px; margin: 8px auto 40px; }
 
 .cp-stepper { display: flex; align-items: center; justify-content: center; gap: 12px; margin-bottom: 26px; flex-wrap: wrap; }
 .cp-step { display: flex; align-items: center; gap: 10px; color: var(--text-faint); font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; }
@@ -12,7 +12,7 @@
 .cp-step.is-active .cp-step-n { color: #051014; border-color: transparent; background: linear-gradient(135deg, var(--accent), var(--accent-2)); box-shadow: 0 0 0 4px rgba(0,217,163,0.12); }
 .cp-step.is-done { color: var(--text-muted); }
 .cp-step.is-done .cp-step-n { color: var(--pos); border-color: rgba(0,217,163,0.4); background: var(--pos-soft); }
-.cp-step-line { width: 44px; height: 1px; background: var(--border-strong); }
+.cp-step-line { width: 36px; height: 1px; background: var(--border-strong); }
 
 .cp-card {
   background:
@@ -84,7 +84,7 @@ textarea.cp-input { min-height: 110px; resize: vertical; line-height: 1.5; }
 .cp-btn-ghost:hover { color: var(--text); border-color: var(--text-faint); }
 .cp-next { animation: cpIn 0.28s ease; }
 @keyframes cpIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
-.cp-missing { color: var(--text-faint); font-size: 12.5px; }
+.cp-missing { color: var(--text-faint); font-size: 12.5px; text-align: center; flex: 1; }
 .cp-error {
   margin-top: 14px; padding: 10px 14px; border-radius: var(--radius-xs); font-size: 13px;
   background: var(--neg-soft); color: var(--neg); border: 1px solid rgba(255,93,115,0.3);
@@ -188,10 +188,69 @@ textarea.cp-input { min-height: 110px; resize: vertical; line-height: 1.5; }
   border: 1px dashed var(--border-strong); border-radius: var(--radius-sm); background: rgba(255,255,255,0.01);
 }
 
-@media (max-width: 760px) {
+/* ----- Paso 4: detalle de compras por lote ----- */
+.cp-lotes-help {
+  margin: -8px 0 18px; padding: 10px 14px; font-size: 12.5px; color: var(--text-muted); line-height: 1.5;
+  background: var(--info-soft); border: 1px solid rgba(90,169,255,0.25); border-radius: var(--radius-xs);
+}
+.cp-lotes-help b { color: var(--info); }
+
+.cp-tk-card {
+  margin-bottom: 14px; padding: 18px;
+  background: var(--bg-elev); border: 1px solid var(--border); border-left: 3px solid var(--info); border-radius: var(--radius-sm);
+}
+.cp-tk-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+.cp-tk-id { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.cp-tk-badge {
+  font: 700 15px var(--mono); padding: 8px 12px; border-radius: 10px; flex-shrink: 0;
+  color: var(--info); background: var(--info-soft); border: 1px solid rgba(90,169,255,0.3);
+}
+.cp-tk-name { font-weight: 600; font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cp-tk-sum { font: 500 12px var(--mono); margin-top: 2px; }
+
+.cp-lote {
+  display: grid; grid-template-columns: 64px 1.25fr 1.15fr 1.4fr 1.15fr 36px; gap: 10px; align-items: center;
+}
+.cp-lote-cab { padding: 0 2px 8px; }
+.cp-lote-cab span { font-size: 10.5px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.06em; }
+.cp-lote-filas { display: flex; flex-direction: column; gap: 8px; }
+.cp-lote-filas .cp-lote { padding: 0; }
+.cp-lote.is-error .cp-readonly { border-color: rgba(255,93,115,0.4); }
+.cp-lf-label { display: none; font-size: 10.5px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 4px; }
+.cp-lote-n { font: 700 14px var(--mono); color: var(--info); }
+.cp-in-sm { padding: 11px 12px; font-size: 13.5px; color-scheme: dark; }
+.cp-readonly {
+  display: flex; flex-direction: column; justify-content: center; min-height: 44px; padding: 8px 12px;
+  font: 600 14px var(--mono); color: var(--text);
+  background: rgba(255,255,255,0.02); border: 1px dashed var(--border-strong); border-radius: var(--radius-xs);
+}
+.cp-shares { color: var(--accent); }
+.cp-dim { color: var(--text-faint); font: 500 13px var(--font); }
+.cp-bad { color: var(--neg); font: 500 13px var(--font); }
+.cp-sub-note { font: 500 10.5px var(--font); color: var(--text-muted); margin-top: 2px; }
+.cp-add-lote { margin-top: 12px; padding: 9px 16px; font-size: 13px; }
+.cp-lf-rm { display: flex; align-items: center; justify-content: center; }
+
+.cp-totales {
+  display: flex; gap: 12px; margin-top: 8px;
+}
+.cp-totales > div {
+  flex: 1; padding: 14px 16px; background: var(--bg-elev); border: 1px solid var(--border); border-radius: var(--radius-sm);
+  display: flex; flex-direction: column; gap: 4px;
+}
+.cp-tot-label { font-size: 10.5px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.08em; }
+.cp-totales b { font: 700 20px var(--mono); letter-spacing: -0.01em; }
+
+@media (max-width: 860px) {
   .cp-card { padding: 20px; }
   .cp-risk, .cp-summary, .cp-modes, .cp-assets { grid-template-columns: 1fr; }
   .cp-step span:not(.cp-step-n) { display: none; }
   .cp-actions { flex-direction: column-reverse; align-items: stretch; }
   .cp-res { grid-template-columns: 76px 1fr auto; }
+  .cp-lote-cab { display: none; }
+  .cp-lote { grid-template-columns: 1fr 1fr; gap: 12px; padding: 12px 0; border-top: 1px solid var(--border); }
+  .cp-lote-filas .cp-lote:first-child { border-top: 0; }
+  .cp-lf-label { display: block; }
+  .cp-lf-rm { justify-content: flex-end; }
+  .cp-totales { flex-direction: column; }
 }

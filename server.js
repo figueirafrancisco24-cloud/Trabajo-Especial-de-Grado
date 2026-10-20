@@ -14,6 +14,7 @@ const { getTasas } = require('./tasas');
 const { getLideres } = require('./market')
 const { registrarSentimiento } = require('./sentimiento-api');
 const { registrarPortafolios } = require('./portafolios-api');
+const { registrarAnalisis } = require('./analisis-api');
 
 const PORT = process.env.PORT || 3000;
 const JWT_SECRET = process.env.JWT_SECRET;
@@ -309,6 +310,7 @@ app.get('/api/mercado/lideres', requireAuth, async (req, res) => {
 
 registrarSentimiento(app, requireAuth);
 registrarPortafolios(app, requireAuth, pool, wrap);
+registrarAnalisis(app, requireAuth, pool, wrap, getTasas);
 
 // ---------- Estáticos ----------
 app.get('/index.html', (req, res) => res.redirect('/'));

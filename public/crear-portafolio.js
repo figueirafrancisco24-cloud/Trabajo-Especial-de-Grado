@@ -11,7 +11,14 @@
   const PERIODOS = { '3-5': 'De 3 a 5 años', '5-7': 'De 5 a 7 años', '7-10': 'De 7 a 10 años' };
   const RIESGOS = [[15, 'Más cautelosa'], [20, 'Intermedia'], [25, 'Más tolerante']];
   const MAX_ACTIVOS = 50;
-  const state = { id: null, motivo: '', periodo: '', riesgo: null, modo: null, activos: [], activosSinGuardar: false, vista: 'perfil' };
+  const MAX_LOTES = 100;
+  const MAX_LOTES_ACTIVO = 20;
+  const state = {
+    id: null, motivo: '', periodo: '', riesgo: null, modo: null,
+    activos: [], activosSinGuardar: false,
+    lotes: {}, lotesSinGuardar: false,
+    vista: 'perfil'
+  };
 
   const ICON_SEARCH = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>';
 
@@ -22,11 +29,13 @@
   panel.innerHTML = `
     <div class="cp-wrap">
       <div class="cp-stepper" aria-label="Pasos">
-        <div class="cp-step is-active" data-step="1"><span class="cp-step-n">1</span><span>Perfil del portafolio</span></div>
+        <div class="cp-step is-active" data-step="1"><span class="cp-step-n">1</span><span>Perfil</span></div>
         <div class="cp-step-line"></div>
-        <div class="cp-step" data-step="2"><span class="cp-step-n">2</span><span>Elige tu modo</span></div>
+        <div class="cp-step" data-step="2"><span class="cp-step-n">2</span><span>Modo</span></div>
         <div class="cp-step-line"></div>
         <div class="cp-step" data-step="3"><span class="cp-step-n">3</span><span id="cpStep3Label">Activos</span></div>
+        <div class="cp-step-line"></div>
+        <div class="cp-step" data-step="4"><span class="cp-step-n">4</span><span>Compras</span></div>
       </div>
 
       <!-- PASO 1: perfil -->
@@ -124,11 +133,37 @@
         <div class="cp-assets-empty" id="cpActivosVacio">Aún no has agregado activos. Usa el buscador para comenzar.</div>
 
         <div class="cp-error" id="cpErrorB1" hidden></div>
-        <div class="cp-ok" id="cpOkB1" hidden></div>
 
         <div class="cp-actions">
           <button type="button" class="cp-btn cp-btn-ghost" id="cpAtrasB1">← Atrás</button>
-          <button type="button" class="cp-btn cp-btn-primary" id="cpGuardarActivos" disabled>Guardar activos</button>
+          <button type="button" class="cp-btn cp-btn-primary" id="cpSiguienteB1" disabled>Siguiente →</button>
+        </div>
+      </div>
+
+      <!-- PASO 4: detalle de compras por lote -->
+      <div class="cp-card" id="cpPasoL" hidden>
+        <div class="cp-eyebrow">Paso 4 · Modo B1</div>
+        <h1 class="cp-title">Detalle de compras por lote</h1>
+        <p class="cp-sub">Para cada activo indica la fecha de compra y el dinero invertido. El precio unitario y la cantidad de acciones se calculan automáticamente.</p>
+
+        <div class="cp-lotes-help">
+          <span><b>Lote</b> = cada vez que compraste. Si compraste en dos momentos distintos, son el lote 1 y el lote 2.</span>
+        </div>
+
+        <div id="cpLotes"></div>
+
+        <div class="cp-totales" id="cpTotales">
+          <div><span class="cp-tot-label">Lotes</span><b id="cpTotLotes">0</b></div>
+          <div><span class="cp-tot-label">Total invertido</span><b id="cpTotMonto">$0,00</b></div>
+        </div>
+
+        <div class="cp-error" id="cpErrorL" hidden></div>
+        <div class="cp-ok" id="cpOkL" hidden></div>
+
+        <div class="cp-actions">
+          <button type="button" class="cp-btn cp-btn-ghost" id="cpAtrasL">← Atrás</button>
+          <span class="cp-missing" id="cpFaltaL"></span>
+          <button type="button" class="cp-btn cp-btn-primary" id="cpGuardarL" disabled>Guardar</button>
         </div>
       </div>
     </div>`;
@@ -149,13 +184,18 @@
     return d;
   }
 
+  const fmtUSD = (n) => '$' + Number(n).toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const fmtAcc = (n) => Number(n).toLocaleString('es-VE', { minimumFractionDigits: 0, maximumFractionDigits: 6 });
+  const fmtFecha = (iso) => { const [y, m, d] = iso.split('-'); return d + '/' + m + '/' + y; };
+  const hoyISO = () => { const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 10); };
+
   // ---------- Vistas ----------
-  const VISTAS = { perfil: 'cpPaso1', modo: 'cpPaso2', a1: 'cpPasoA1', b1: 'cpPasoB1' };
+  const VISTAS = { perfil: 'cpPaso1', modo: 'cpPaso2', a1: 'cpPasoA1', b1: 'cpPasoB1', lotes: 'cpPasoL' };
   function mostrar(v) {
     state.vista = v;
     Object.keys(VISTAS).forEach((k) => { $(VISTAS[k]).hidden = k !== v; });
-    const n = v === 'perfil' ? 1 : v === 'modo' ? 2 : 3;
-    $('cpStep3Label').textContent = v === 'a1' ? 'Modo A1' : v === 'b1' ? 'Añadir activos' : 'Activos';
+    const n = v === 'perfil' ? 1 : v === 'modo' ? 2 : v === 'lotes' ? 4 : 3;
+    $('cpStep3Label').textContent = v === 'a1' ? 'Modo A1' : 'Activos';
     panel.querySelectorAll('.cp-step').forEach((s) => {
       const k = Number(s.dataset.step);
       s.classList.toggle('is-active', k === n);
@@ -259,9 +299,9 @@
     const box = host.querySelector('.cp-results');
     let items = [], activo = -1, timer = null, ctrl = null, ultima = '';
 
-    const abrir = () => { box.hidden = false; input.setAttribute('aria-expanded', 'true'); };
-    const cerrar = () => { box.hidden = true; input.setAttribute('aria-expanded', 'false'); activo = -1; };
-    const mensaje = (t) => { box.innerHTML = ''; box.appendChild(el('div', 'cp-res-msg', t)); abrir(); };
+    const abrirLista = () => { box.hidden = false; input.setAttribute('aria-expanded', 'true'); };
+    const cerrarLista = () => { box.hidden = true; input.setAttribute('aria-expanded', 'false'); activo = -1; };
+    const mensaje = (t) => { box.innerHTML = ''; box.appendChild(el('div', 'cp-res-msg', t)); abrirLista(); };
 
     function pintar() {
       box.innerHTML = '';
@@ -276,7 +316,7 @@
         row.appendChild(el('span', 'cp-res-tag', ya ? 'Añadida' : (it.bolsa || '')));
         box.appendChild(row);
       });
-      abrir();
+      abrirLista();
     }
 
     function elegir(i) {
@@ -284,7 +324,7 @@
       if (!it || opciones.yaAgregado(it.simbolo)) return;
       opciones.alElegir(it);
       input.value = ''; items = []; ultima = '';
-      cerrar();
+      cerrarLista();
       input.focus();
     }
 
@@ -311,17 +351,17 @@
     input.addEventListener('input', () => {
       const q = input.value.trim();
       clearTimeout(timer);
-      if (!q) { if (ctrl) ctrl.abort(); items = []; ultima = ''; cerrar(); return; }
+      if (!q) { if (ctrl) ctrl.abort(); items = []; ultima = ''; cerrarLista(); return; }
       if (q === ultima) return;
       ultima = q;
       timer = setTimeout(() => buscar(q), 250);
     });
     input.addEventListener('keydown', (e) => {
-      if (box.hidden || !items.length) { if (e.key === 'Escape') cerrar(); return; }
+      if (box.hidden || !items.length) { if (e.key === 'Escape') cerrarLista(); return; }
       if (e.key === 'ArrowDown') { e.preventDefault(); activo = (activo + 1) % items.length; pintar(); }
       else if (e.key === 'ArrowUp') { e.preventDefault(); activo = (activo - 1 + items.length) % items.length; pintar(); }
       else if (e.key === 'Enter') { e.preventDefault(); elegir(activo); }
-      else if (e.key === 'Escape') { cerrar(); }
+      else if (e.key === 'Escape') { cerrarLista(); }
     });
     box.addEventListener('mousedown', (e) => {
       const row = e.target.closest('.cp-res');
@@ -330,8 +370,8 @@
       elegir(Number(row.dataset.i));
     });
     input.addEventListener('focus', () => { if (items.length) pintar(); });
-    document.addEventListener('click', (e) => { if (!host.contains(e.target)) cerrar(); });
-    return { limpiar: () => { input.value = ''; items = []; ultima = ''; cerrar(); } };
+    document.addEventListener('click', (e) => { if (!host.contains(e.target)) cerrarLista(); });
+    return { limpiar: () => { input.value = ''; items = []; ultima = ''; cerrarLista(); } };
   }
 
   // ---------- MODO B1: lista de activos ----------
@@ -341,7 +381,7 @@
       if (state.activos.length >= MAX_ACTIVOS) { mostrarErrorB1('Máximo ' + MAX_ACTIVOS + ' activos por portafolio.'); return; }
       state.activos.push({ simbolo: it.simbolo, nombre: it.nombre, bolsa: it.bolsa, moneda: it.moneda });
       state.activosSinGuardar = true;
-      $('cpOkB1').hidden = true; $('cpErrorB1').hidden = true;
+      $('cpErrorB1').hidden = true;
       pintarActivos();
     }
   });
@@ -362,7 +402,6 @@
       rm.addEventListener('click', () => {
         state.activos.splice(i, 1);
         state.activosSinGuardar = true;
-        $('cpOkB1').hidden = true;
         pintarActivos();
       });
       card.appendChild(rm);
@@ -371,32 +410,223 @@
     const n = state.activos.length;
     $('cpActivosCount').textContent = n + (n === 1 ? ' activo' : ' activos');
     $('cpActivosVacio').hidden = n > 0;
-    $('cpGuardarActivos').disabled = n === 0 || !state.activosSinGuardar;
+    $('cpSiguienteB1').disabled = n === 0;
   }
 
-  async function guardarActivos() {
-    const btn = $('cpGuardarActivos');
-    $('cpErrorB1').hidden = true; $('cpOkB1').hidden = true;
+  // "Siguiente": guarda la lista de activos y pasa al detalle de compras
+  async function siguienteDesdeActivos() {
+    const btn = $('cpSiguienteB1');
+    $('cpErrorB1').hidden = true;
     btn.disabled = true; btn.textContent = 'Guardando…';
     try {
-      const d = await api('/api/portafolios/' + state.id + '/activos', 'PUT', { activos: state.activos });
-      state.activosSinGuardar = false;
-      const ok = $('cpOkB1');
-      ok.textContent = 'Portafolio guardado con ' + d.total + (d.total === 1 ? ' activo.' : ' activos.');
-      ok.hidden = false;
+      if (state.activosSinGuardar || !state.activosGuardadosUnaVez) {
+        await api('/api/portafolios/' + state.id + '/activos', 'PUT', { activos: state.activos });
+        state.activosSinGuardar = false;
+        state.activosGuardadosUnaVez = true;
+      }
+      prepararLotes();
+      construirLotes();
+      mostrar('lotes');
     } catch (e) {
       mostrarErrorB1(e.message);
-      state.activosSinGuardar = true;
-    } finally { btn.textContent = 'Guardar activos'; pintarActivos(); }
+    } finally { btn.textContent = 'Siguiente →'; pintarActivos(); }
   }
-  $('cpGuardarActivos').addEventListener('click', guardarActivos);
+  $('cpSiguienteB1').addEventListener('click', siguienteDesdeActivos);
+
+  // ---------- PASO 4: detalle de compras por lote ----------
+  function nuevoLote(simbolo) {
+    const arr = state.lotes[simbolo];
+    const n = arr.length ? Math.max.apply(null, arr.map((l) => l.lote)) + 1 : 1;
+    const l = { lote: n, fecha: hoyISO(), monto: '', precio: null, fechaPrecio: null, moneda: 'USD', estado: 'idle', error: '', tok: 0 };
+    arr.push(l);
+    return l;
+  }
+
+  function prepararLotes() {
+    Object.keys(state.lotes).forEach((s) => { if (!state.activos.some((a) => a.simbolo === s)) delete state.lotes[s]; });
+    state.activos.forEach((a) => {
+      if (!state.lotes[a.simbolo]) state.lotes[a.simbolo] = [];
+      if (!state.lotes[a.simbolo].length) nuevoLote(a.simbolo);
+    });
+  }
+
+  const todosLosLotes = () => state.activos.reduce((acc, a) => acc.concat((state.lotes[a.simbolo] || []).map((l) => ({ s: a.simbolo, l }))), []);
+  const montoNum = (l) => { const n = Number(l.monto); return Number.isFinite(n) && n > 0 ? n : 0; };
+  const loteValido = (l) => !!l.fecha && montoNum(l) > 0 && l.estado === 'ok' && l.precio > 0;
+
+  async function cargarPrecio(simbolo, l) {
+    if (!l.fecha) { l.estado = 'idle'; l.precio = null; refrescarFila(l); return; }
+    l.tok += 1; const tok = l.tok;
+    l.estado = 'cargando'; l.precio = null; l.error = '';
+    refrescarFila(l);
+    try {
+      const d = await api('/api/activos/precio?simbolo=' + encodeURIComponent(simbolo) + '&fecha=' + encodeURIComponent(l.fecha));
+      if (tok !== l.tok) return;
+      l.precio = d.precio; l.fechaPrecio = d.fechaPrecio; l.moneda = d.moneda || 'USD'; l.estado = 'ok';
+    } catch (e) {
+      if (tok !== l.tok) return;
+      l.estado = 'error'; l.error = e.message;
+    }
+    refrescarFila(l);
+  }
+
+  function refrescarFila(l) {
+    const r = l.refs;
+    if (!r) return;
+    // precio unitario (solo lectura)
+    r.precio.innerHTML = '';
+    if (l.estado === 'cargando') { r.precio.appendChild(el('span', 'cp-dim', 'Cargando…')); }
+    else if (l.estado === 'ok') {
+      r.precio.appendChild(el('span', null, fmtUSD(l.precio)));
+      if (l.fechaPrecio && l.fechaPrecio !== l.fecha) r.precio.appendChild(el('small', 'cp-sub-note', 'cierre del ' + fmtFecha(l.fechaPrecio)));
+    } else if (l.estado === 'error') { r.precio.appendChild(el('span', 'cp-bad', 'No disponible')); r.precio.title = l.error; }
+    else { r.precio.appendChild(el('span', 'cp-dim', '—')); }
+    // cantidad de acciones calculada: dinero invertido ÷ precio unitario
+    const m = montoNum(l);
+    r.acciones.textContent = (l.estado === 'ok' && m > 0) ? fmtAcc(m / l.precio) : '—';
+    r.row.classList.toggle('is-error', l.estado === 'error');
+    resumenTarjeta(r.simbolo);
+    actualizarTotales();
+  }
+
+  function resumenTarjeta(simbolo) {
+    const card = panel.querySelector('[data-card="' + simbolo + '"]');
+    if (!card) return;
+    const ls = state.lotes[simbolo] || [];
+    const total = ls.reduce((a, l) => a + montoNum(l), 0);
+    const acc = ls.reduce((a, l) => a + ((l.estado === 'ok' && montoNum(l) > 0) ? montoNum(l) / l.precio : 0), 0);
+    card.querySelector('.cp-tk-sum').textContent = ls.length + (ls.length === 1 ? ' lote' : ' lotes') + ' · ' + fmtUSD(total) + ' · ' + fmtAcc(acc) + ' acc.';
+  }
+
+  function actualizarTotales() {
+    const todos = todosLosLotes();
+    const total = todos.reduce((a, x) => a + montoNum(x.l), 0);
+    $('cpTotLotes').textContent = String(todos.length);
+    $('cpTotMonto').textContent = fmtUSD(total);
+    const incompletos = todos.filter((x) => !loteValido(x.l)).length;
+    $('cpGuardarL').disabled = todos.length === 0 || incompletos > 0;
+    $('cpFaltaL').textContent = incompletos > 0 ? 'Completa fecha y dinero invertido en ' + incompletos + (incompletos === 1 ? ' lote.' : ' lotes.') : '';
+  }
+
+  function construirLotes() {
+    const cont = $('cpLotes'); cont.innerHTML = '';
+    $('cpErrorL').hidden = true; $('cpOkL').hidden = true;
+    state.activos.forEach((a) => {
+      const card = el('div', 'cp-tk-card'); card.dataset.card = a.simbolo;
+      const head = el('div', 'cp-tk-head');
+      const id = el('div', 'cp-tk-id');
+      id.appendChild(el('span', 'cp-tk-badge', a.simbolo));
+      const nm = el('div');
+      nm.appendChild(el('div', 'cp-tk-name', a.nombre || a.simbolo));
+      nm.appendChild(el('div', 'cp-tk-sum muted', ''));
+      id.appendChild(nm);
+      head.appendChild(id);
+      if (a.bolsa) head.appendChild(el('span', 'cp-res-tag', a.bolsa));
+      card.appendChild(head);
+
+      const cab = el('div', 'cp-lote cp-lote-cab');
+      ['Lote', 'Fecha de compra', 'Precio unitario', 'Dinero invertido (USD)', 'Acciones compradas', ''].forEach((t) => cab.appendChild(el('span', null, t)));
+      card.appendChild(cab);
+
+      const filas = el('div', 'cp-lote-filas');
+      card.appendChild(filas);
+
+      const add = el('button', 'cp-btn cp-btn-ghost cp-add-lote', '+ Agregar lote');
+      add.type = 'button';
+      add.addEventListener('click', () => {
+        if (todosLosLotes().length >= MAX_LOTES) { mostrarErrorL('Máximo ' + MAX_LOTES + ' lotes por portafolio.'); return; }
+        if ((state.lotes[a.simbolo] || []).length >= MAX_LOTES_ACTIVO) { mostrarErrorL('Máximo ' + MAX_LOTES_ACTIVO + ' lotes por activo.'); return; }
+        const l = nuevoLote(a.simbolo);
+        state.lotesSinGuardar = true;
+        $('cpOkL').hidden = true;
+        filas.appendChild(filaLote(a.simbolo, l, filas));
+        cargarPrecio(a.simbolo, l);
+        resumenTarjeta(a.simbolo); actualizarTotales();
+      });
+      card.appendChild(add);
+
+      (state.lotes[a.simbolo] || []).forEach((l) => filas.appendChild(filaLote(a.simbolo, l, filas)));
+      cont.appendChild(card);
+      resumenTarjeta(a.simbolo);
+    });
+    // precios iniciales
+    todosLosLotes().forEach((x) => { if (x.l.estado !== 'ok') cargarPrecio(x.s, x.l); else refrescarFila(x.l); });
+    actualizarTotales();
+  }
+
+  function filaLote(simbolo, l, filas) {
+    const row = el('div', 'cp-lote');
+    const campo = (rot, nodo) => { const c = el('div', 'cp-lf'); c.appendChild(el('span', 'cp-lf-label', rot)); c.appendChild(nodo); return c; };
+
+    const n = el('div', 'cp-lote-n', '#' + l.lote);
+    const fecha = el('input', 'cp-input cp-in-sm'); fecha.type = 'date'; fecha.value = l.fecha; fecha.max = hoyISO(); fecha.min = '1990-01-01';
+    fecha.setAttribute('aria-label', 'Fecha de compra de ' + simbolo + ', lote ' + l.lote);
+    const precio = el('div', 'cp-readonly');
+    const monto = el('input', 'cp-input cp-in-sm'); monto.type = 'number'; monto.min = '0'; monto.step = 'any'; monto.inputMode = 'decimal';
+    monto.placeholder = '0,00'; monto.value = l.monto;
+    monto.setAttribute('aria-label', 'Dinero invertido en ' + simbolo + ', lote ' + l.lote);
+    const acciones = el('div', 'cp-readonly cp-shares', '—');
+    const rm = el('button', 'cp-asset-rm', '✕'); rm.type = 'button'; rm.setAttribute('aria-label', 'Quitar lote ' + l.lote + ' de ' + simbolo);
+    const cRm = el('div', 'cp-lf cp-lf-rm'); cRm.appendChild(rm);
+
+    row.appendChild(campo('Lote', n));
+    row.appendChild(campo('Fecha de compra', fecha));
+    row.appendChild(campo('Precio unitario', precio));
+    row.appendChild(campo('Dinero invertido (USD)', monto));
+    row.appendChild(campo('Acciones compradas', acciones));
+    row.appendChild(cRm);
+
+    l.refs = { row, precio, acciones, simbolo };
+
+    fecha.addEventListener('change', () => {
+      l.fecha = fecha.value; state.lotesSinGuardar = true; $('cpOkL').hidden = true;
+      cargarPrecio(simbolo, l);
+    });
+    monto.addEventListener('input', () => {
+      l.monto = monto.value; state.lotesSinGuardar = true; $('cpOkL').hidden = true;
+      refrescarFila(l);
+    });
+    rm.addEventListener('click', () => {
+      const arr = state.lotes[simbolo];
+      if (arr.length <= 1) { mostrarErrorL('Cada activo necesita al menos un lote.'); return; }
+      l.tok += 1;
+      arr.splice(arr.indexOf(l), 1);
+      state.lotesSinGuardar = true; $('cpOkL').hidden = true; $('cpErrorL').hidden = true;
+      row.remove();
+      resumenTarjeta(simbolo); actualizarTotales();
+    });
+    refrescarFila(l);
+    return row;
+  }
+
+  function mostrarErrorL(t) { const e = $('cpErrorL'); e.textContent = t; e.hidden = false; }
+
+  async function guardarLotes() {
+    const btn = $('cpGuardarL');
+    $('cpErrorL').hidden = true; $('cpOkL').hidden = true;
+    btn.disabled = true; btn.textContent = 'Guardando…';
+    try {
+      const lotes = todosLosLotes().map((x) => ({ simbolo: x.s, lote: x.l.lote, fecha: x.l.fecha, monto: montoNum(x.l) }));
+      const d = await api('/api/portafolios/' + state.id + '/lotes', 'PUT', { lotes });
+      state.lotesSinGuardar = false;
+      const ok = $('cpOkL');
+      ok.textContent = 'Compras guardadas: ' + d.total + (d.total === 1 ? ' lote' : ' lotes') + ' en ' + state.activos.length + (state.activos.length === 1 ? ' activo.' : ' activos.');
+      ok.hidden = false;
+    } catch (e) {
+      mostrarErrorL(e.message);
+    } finally { btn.textContent = 'Guardar'; actualizarTotales(); }
+  }
+  $('cpGuardarL').addEventListener('click', guardarLotes);
+  $('cpAtrasL').addEventListener('click', () => mostrar('b1'));
 
   // ---------- Abrir el flujo ----------
   function abrir() {
-    state.id = null; state.modo = null; state.activos = []; state.activosSinGuardar = false;
+    state.id = null; state.modo = null; state.activos = []; state.activosSinGuardar = false; state.activosGuardadosUnaVez = false;
+    state.lotes = {}; state.lotesSinGuardar = false;
     $('cpMotivo').value = ''; $('cpPeriodo').value = '';
     riskBox.querySelectorAll('input').forEach((i) => { i.checked = false; });
-    ['cpError', 'cpErrorModo', 'cpErrorB1', 'cpOkB1'].forEach((id) => { $(id).hidden = true; });
+    ['cpError', 'cpErrorModo', 'cpErrorB1', 'cpErrorL', 'cpOkL'].forEach((id) => { $(id).hidden = true; });
+    $('cpLotes').innerHTML = '';
     buscadorB1.limpiar();
     pintarActivos();
     actualizar();
@@ -417,6 +647,7 @@
         return state.motivo.trim().length > 0 || !!state.periodo || state.riesgo !== null;
       }
       if (state.vista === 'b1') return state.activos.length > 0 && state.activosSinGuardar;
+      if (state.vista === 'lotes') return state.lotesSinGuardar && todosLosLotes().some((x) => montoNum(x.l) > 0);
       return false;
     }
   };

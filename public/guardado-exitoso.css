@@ -1,0 +1,48 @@
+/* El aviso verde interno se reemplaza por la ventana central */
+#cpOkL { display: none !important; }
+
+.ge-modal {
+  position: fixed; inset: 0; z-index: 300;
+  display: flex; align-items: center; justify-content: center; padding: 20px;
+  background: rgba(3, 5, 8, 0.74); backdrop-filter: blur(6px);
+  animation: geFade 0.2s ease;
+}
+.ge-modal[hidden] { display: none !important; }
+@keyframes geFade { from { opacity: 0; } to { opacity: 1; } }
+
+.ge-card {
+  width: 100%; max-width: 440px; text-align: center; padding: 38px 32px 30px;
+  background:
+    radial-gradient(460px 220px at 50% -30%, rgba(0,217,163,0.16), transparent 62%),
+    linear-gradient(180deg, var(--surface) 0%, var(--bg-elev) 100%);
+  border: 1px solid var(--border-strong); border-radius: var(--radius);
+  box-shadow: var(--shadow-lg);
+  animation: gePop 0.26s cubic-bezier(.2,.9,.3,1.2);
+}
+@keyframes gePop { from { opacity: 0; transform: translateY(14px) scale(0.96); } to { opacity: 1; transform: none; } }
+
+.ge-icon {
+  width: 72px; height: 72px; margin: 0 auto 20px; border-radius: 50%;
+  display: inline-flex; align-items: center; justify-content: center;
+  color: var(--accent); background: var(--pos-soft);
+  border: 1px solid rgba(0,217,163,0.35);
+  box-shadow: 0 0 0 8px rgba(0,217,163,0.08);
+}
+.ge-check { stroke-dasharray: 26; stroke-dashoffset: 26; animation: geDraw 0.45s 0.25s ease forwards; }
+@keyframes geDraw { to { stroke-dashoffset: 0; } }
+
+.ge-card h3 { font-size: 22px; font-weight: 700; letter-spacing: -0.02em; margin: 0 0 10px; }
+.ge-card p { color: var(--text-muted); font-size: 14px; line-height: 1.6; margin: 0 0 26px; }
+.ge-card p b { color: var(--accent); font-weight: 600; }
+
+.ge-btn {
+  min-width: 160px; padding: 13px 28px; cursor: pointer;
+  font: 600 14px var(--font); color: #051014; border: 0; border-radius: var(--radius-sm);
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  transition: transform 0.16s ease, filter 0.16s ease;
+}
+.ge-btn:hover { transform: translateY(-1px); filter: brightness(1.08); }
+.ge-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+@media (max-width: 480px) { .ge-card { padding: 30px 22px 24px; } .ge-btn { width: 100%; } }
+@media (prefers-reduced-motion: reduce) { .ge-card, .ge-modal, .ge-check { animation: none; } .ge-check { stroke-dashoffset: 0; } }

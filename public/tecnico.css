@@ -8,6 +8,7 @@
     "earn  .";
   gap: 16px;
   margin-bottom: 20px;
+  margin-top: 28px;
   align-items: stretch;
 }
 #tecChartCard { grid-area: chart; }

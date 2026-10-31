@@ -1,79 +1,71 @@
 (() => {
-  // Resumen: si ya tienes un portafolio, el botón pasa a "Ver portafolio" y se puede consultar todo lo guardado.
-  const btn = document.getElementById('btnCrearPortafolio');
-  const panels = document.querySelectorAll('.tab-panel');
-  if (!btn || !panels.length) return;
+  // Resumen: "Ver portafolio" / "Crear otro portafolio".
+  // Portafolio → sub-pestaña "Información": todo lo guardado, nombre editable y eliminar portafolio.
+  const panelP = document.getElementById('panel-portafolio');
+  const tabs = panelP && panelP.querySelector('.ptabs');
+  if (!panelP || !tabs) return;
 
   const lk = document.createElement('link');
-  lk.rel = 'stylesheet';
-  lk.href = 'ver-portafolio.css';
+  lk.rel = 'stylesheet'; lk.href = 'ver-portafolio.css';
   document.head.appendChild(lk);
 
   const TZ = 'America/Caracas';
   const PERIODOS = { '3-5': 'De 3 a 5 años', '5-7': 'De 5 a 7 años', '7-10': 'De 7 a 10 años' };
-  const st = { lista: [], tiene: false, id: null, cargando: false };
+  const btn = document.getElementById('btnCrearPortafolio');
+  const SEL = () => window.TEG_SEL;
+  const st = { tiene: false, cargando: false, sucio: true };
 
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
   const usd = (n) => '$' + Number(n).toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const acc = (n) => Number(n).toLocaleString('es-VE', { minimumFractionDigits: 0, maximumFractionDigits: 6 });
   const fecha = (iso) => (iso ? new Date(iso).toLocaleDateString('es-VE', { timeZone: TZ, day: '2-digit', month: '2-digit', year: 'numeric' }) : '—');
+  const fechaCorta = (iso) => { if (!iso) return '—'; const s = String(iso).slice(0, 10).split('-'); return s[2] + '/' + s[1] + '/' + s[0]; };
 
-  async function api(url) {
-    const r = await fetch(url, { credentials: 'same-origin' });
+  async function api(url, method, body) {
+    const r = await fetch(url, {
+      method: method || 'GET', credentials: 'same-origin',
+      headers: body ? { 'Content-Type': 'application/json' } : undefined,
+      body: body ? JSON.stringify(body) : undefined
+    });
     if (r.status === 401) { window.location.replace('/login'); throw new Error('Sesión expirada.'); }
     const d = await r.json().catch(() => ({}));
-    if (!r.ok) throw new Error(d.error || 'No se pudo cargar la información.');
+    if (!r.ok) throw new Error(d.error || 'No se pudo completar la acción.');
     return d;
   }
 
-  // ---------- Botones de Resumen ----------
-  const otro = el('button', 'btn-portfolio btn-portfolio-ghost', '+ Crear otro portafolio');
-  otro.type = 'button'; otro.hidden = true; otro.id = 'btnCrearOtroPortafolio';
-  btn.insertAdjacentElement('afterend', otro);
+  // ---------- Sub-pestaña "Información" (primera, a la izquierda de "Gráficos") ----------
+  const bGraf = tabs.querySelector('[data-v="graficos"]');
+  const bComp = tabs.querySelector('[data-v="composicion"]');
+  const vGraf = document.getElementById('ptGraficos');
+  const vComp = document.getElementById('ptComposicion');
+  if (!bGraf || !bComp || !vGraf || !vComp) return;
 
-  function aplicarEstado() {
-    btn.textContent = st.tiene ? 'Ver portafolio' : '+ Crear portafolio';
-    otro.hidden = !st.tiene;
+  const bInfo = el('button', 'ptab', 'Información');
+  bInfo.type = 'button'; bInfo.dataset.v = 'informacion';
+  tabs.insertBefore(bInfo, tabs.firstChild);
+  const vInfo = el('div', 'pt-view');
+  vInfo.id = 'ptInformacion';
+  panelP.insertBefore(vInfo, vGraf);
+
+  function mostrarInfo(cargar) {
+    [bGraf, bComp].forEach((b) => b.classList.remove('active'));
+    bInfo.classList.add('active');
+    vGraf.hidden = true; vComp.hidden = true; vInfo.hidden = false;
+    if (cargar) cargarInfo();
   }
+  bInfo.addEventListener('click', () => mostrarInfo(true));
+  [bGraf, bComp].forEach((b) => b.addEventListener('click', () => { bInfo.classList.remove('active'); vInfo.hidden = true; }));
+  mostrarInfo(false); // "Información" es la sub-pestaña que se abre primero
 
-  // Un portafolio se considera creado si ya tiene activos o ya se eligió un modo (los borradores a medias no cuentan)
-  async function refrescar() {
-    if (st.cargando) return;
-    st.cargando = true;
-    try {
-      const d = await api('/api/mis-portafolios');
-      st.lista = (d.portafolios || []).filter((p) => p.activos > 0 || p.modo);
-      st.tiene = st.lista.length > 0;
-    } catch (_) { /* si falla, el botón conserva su estado anterior */ }
-    finally { st.cargando = false; aplicarEstado(); }
-  }
-
-  // ---------- Vista "Ver portafolio" ----------
-  const panel = el('section', 'tab-panel');
-  panel.id = 'panel-ver-portafolio';
-  panel.setAttribute('role', 'tabpanel');
-  panel.innerHTML = `
-    <div class="vp-wrap">
-      <div class="vp-top">
-        <button type="button" class="vp-back" id="vpVolver">← Volver al inicio</button>
-        <div class="vp-selwrap" id="vpSelWrap" hidden>
-          <span class="vp-sel-label">Portafolio</span>
-          <select class="vp-select" id="vpSelect" aria-label="Elegir portafolio"></select>
-        </div>
-      </div>
-      <div id="vpContenido"></div>
-    </div>`;
-  panels[panels.length - 1].insertAdjacentElement('afterend', panel);
-  const $ = (id) => panel.querySelector('#' + id);
-
-  function mostrarPanel() {
-    document.querySelectorAll('.tab-panel').forEach((p) => p.classList.remove('active'));
-    document.querySelectorAll('.tab').forEach((t) => { t.classList.remove('active'); t.setAttribute('aria-selected', 'false'); });
-    panel.classList.add('active');
+  function irAInformacion() {
+    const t = document.querySelector('.tab[data-tab="portafolio"]');
+    if (t) t.click();
+    mostrarInfo(true);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
   const irAResumen = () => { const t = document.querySelector('.tab[data-tab="resumen"]'); if (t) t.click(); window.scrollTo({ top: 0, behavior: 'smooth' }); };
 
+  // ---------- Contenido de "Información" ----------
   function tile(label, valor, extra) {
     const t = el('div', 'vp-tile' + (extra ? ' ' + extra : ''));
     t.appendChild(el('div', 'vp-tile-l', label));
@@ -81,18 +73,60 @@
     return t;
   }
 
-  function renderDetalle(d, ordinal) {
-    const cont = $('vpContenido'); cont.innerHTML = '';
+  const ICO_LAPIZ = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>';
+
+  // Título con lapicito para cambiar el nombre
+  function dibujarTitulo(tit, item) {
+    tit.innerHTML = '';
+    const row = el('div', 'vp-titlerow');
+    row.appendChild(el('h1', 'vp-title', SEL().etiqueta(item)));
+    const pen = el('button', 'vp-pen'); pen.type = 'button'; pen.title = 'Cambiar nombre';
+    pen.setAttribute('aria-label', 'Cambiar nombre del portafolio'); pen.innerHTML = ICO_LAPIZ;
+    pen.addEventListener('click', () => dibujarEdicion(tit, item));
+    row.appendChild(pen); tit.appendChild(row);
+  }
+  function dibujarEdicion(tit, item) {
+    tit.innerHTML = '';
+    const row = el('div', 'vp-titlerow');
+    const input = el('input', 'vp-name-input'); input.type = 'text'; input.maxLength = 40;
+    input.value = SEL().etiqueta(item); input.placeholder = 'Portafolio ' + item.numero;
+    input.setAttribute('aria-label', 'Nombre del portafolio');
+    const ok = el('button', 'vp-name-ok', '✓'); ok.type = 'button'; ok.title = 'Guardar nombre'; ok.setAttribute('aria-label', 'Guardar nombre');
+    const no = el('button', 'vp-name-no', '✕'); no.type = 'button'; no.title = 'Cancelar'; no.setAttribute('aria-label', 'Cancelar');
+    row.appendChild(input); row.appendChild(ok); row.appendChild(no);
+    const msg = el('div', 'vp-name-msg'); msg.hidden = true;
+    tit.appendChild(row); tit.appendChild(msg);
+    input.focus(); input.select();
+    const volver = () => dibujarTitulo(tit, SEL().lista.find((p) => p.id === item.id) || item);
+    async function guardar() {
+      let v = input.value.trim();
+      if (v === 'Portafolio ' + item.numero) v = '';
+      ok.disabled = true; msg.hidden = true;
+      try {
+        const d = await api('/api/portafolios/' + item.id + '/nombre', 'PUT', { nombre: v });
+        SEL().setNombre(item.id, d.nombre);
+        volver();
+      } catch (e) { msg.textContent = e.message; msg.hidden = false; ok.disabled = false; }
+    }
+    ok.addEventListener('click', guardar);
+    no.addEventListener('click', volver);
+    input.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); guardar(); } else if (e.key === 'Escape') volver(); });
+  }
+
+  function pintarInfo(d, item) {
+    vInfo.innerHTML = '';
+    const wrap = el('div', 'vp-info');
     const p = d.portafolio;
 
-    // Encabezado
     const head = el('div', 'vp-card vp-head');
     head.appendChild(el('div', 'vp-eyebrow', 'Mi portafolio'));
-    head.appendChild(el('h1', 'vp-title', 'Portafolio ' + ordinal));
+    const tit = el('div', 'vp-tit');
+    dibujarTitulo(tit, item);
+    head.appendChild(tit);
     head.appendChild(el('div', 'vp-sub', 'Creado el ' + fecha(p.creado_en) + ' · Última actualización ' + fecha(p.actualizado_en)));
-    cont.appendChild(head);
+    wrap.appendChild(head);
 
-    // Perfil: lo que respondiste al crearlo
+    // Lo que respondiste al crearlo
     const perfil = el('div', 'vp-card');
     perfil.appendChild(el('h2', 'vp-h2', 'Perfil del portafolio'));
     const g = el('div', 'vp-tiles');
@@ -105,56 +139,49 @@
     if (p.modo === 'A1') { mv.appendChild(el('span', 'vp-modo vp-a1', 'A1')); mv.appendChild(document.createTextNode(' Modo IA')); }
     else if (p.modo === 'B1') { mv.appendChild(el('span', 'vp-modo vp-b1', 'B1')); mv.appendChild(document.createTextNode(' Añadir activos')); }
     else mv.textContent = '—';
-    modo.appendChild(mv);
-    g.appendChild(modo);
-    perfil.appendChild(g);
-    cont.appendChild(perfil);
+    modo.appendChild(mv); g.appendChild(modo);
+    perfil.appendChild(g); wrap.appendChild(perfil);
 
     // Activos y compras
     const lotes = d.lotes || [];
     const porSim = {};
     lotes.forEach((l) => { (porSim[l.simbolo] = porSim[l.simbolo] || []).push(l); });
-    const totalInvertido = lotes.reduce((a, l) => a + Number(l.monto), 0);
-
+    const total = lotes.reduce((a, l) => a + Number(l.monto), 0);
     const act = el('div', 'vp-card');
     act.appendChild(el('h2', 'vp-h2', 'Activos y compras'));
     const res = el('div', 'vp-resumen');
     res.appendChild(tile('Activos', String(d.activos.length)));
     res.appendChild(tile('Lotes de compra', String(lotes.length)));
-    res.appendChild(tile('Total invertido', usd(totalInvertido)));
+    res.appendChild(tile('Total invertido', usd(total)));
     act.appendChild(res);
-
     if (!d.activos.length) {
       act.appendChild(el('div', 'vp-vacio', p.modo === 'A1'
         ? 'Elegiste el Modo IA (A1). Esta sección está en construcción: aún no hay activos guardados.'
         : 'Este portafolio todavía no tiene activos guardados.'));
     }
-
     d.activos.forEach((a) => {
       const ls = (porSim[a.simbolo] || []).slice().sort((x, y) => x.lote - y.lote);
       const inv = ls.reduce((s, l) => s + Number(l.monto), 0);
       const cant = ls.reduce((s, l) => s + Number(l.cantidad), 0);
       const card = el('div', 'vp-tk');
       const th = el('div', 'vp-tk-head');
-      const id = el('div', 'vp-tk-id');
-      id.appendChild(el('span', 'vp-tk-badge', a.simbolo));
+      const idd = el('div', 'vp-tk-id');
+      idd.appendChild(el('span', 'vp-tk-badge', a.simbolo));
       const nm = el('div');
       nm.appendChild(el('div', 'vp-tk-name', a.nombre || a.simbolo));
       nm.appendChild(el('div', 'vp-tk-sum', ls.length ? (ls.length + (ls.length === 1 ? ' lote' : ' lotes') + ' · ' + usd(inv) + ' invertidos · ' + acc(cant) + ' acciones' + (cant > 0 ? ' · precio promedio ' + usd(inv / cant) : '')) : 'Sin compras registradas'));
-      id.appendChild(nm);
-      th.appendChild(id);
+      idd.appendChild(nm); th.appendChild(idd);
       if (a.bolsa) th.appendChild(el('span', 'vp-tag', a.bolsa));
       card.appendChild(th);
-
       if (ls.length) {
         const cab = el('div', 'vp-lote vp-lote-cab');
         ['Lote', 'Fecha de compra', 'Precio unitario', 'Dinero invertido', 'Acciones'].forEach((t) => cab.appendChild(el('span', null, t)));
         card.appendChild(cab);
         ls.forEach((l) => {
           const r = el('div', 'vp-lote');
-          const c = (rot, v, cls) => { const x = el('div', 'vp-lf'); x.appendChild(el('span', 'vp-lf-l', rot)); x.appendChild(el('span', 'vp-lf-v' + (cls ? ' ' + cls : ''), v)); return x; };
+          const c = (rot, v, k) => { const x = el('div', 'vp-lf'); x.appendChild(el('span', 'vp-lf-l', rot)); x.appendChild(el('span', 'vp-lf-v' + (k ? ' ' + k : ''), v)); return x; };
           r.appendChild(c('Lote', '#' + l.lote, 'vp-n'));
-          r.appendChild(c('Fecha de compra', fecha(l.fecha_compra)));
+          r.appendChild(c('Fecha de compra', fechaCorta(l.fecha_compra)));
           r.appendChild(c('Precio unitario', usd(l.precio)));
           r.appendChild(c('Dinero invertido', usd(l.monto)));
           r.appendChild(c('Acciones', acc(l.cantidad), 'vp-acc'));
@@ -163,60 +190,87 @@
       }
       act.appendChild(card);
     });
-    cont.appendChild(act);
+    wrap.appendChild(act);
 
-    // Accesos
+    // Acciones: [+ Crear otro portafolio] [Eliminar portafolio] ........ [Ver gráficos y análisis]
     const pie = el('div', 'vp-actions');
-    const graf = el('button', 'vp-btn vp-btn-primary', 'Ver gráficos y análisis'); graf.type = 'button';
-    graf.addEventListener('click', () => { const t = document.querySelector('.tab[data-tab="portafolio"]'); if (t) t.click(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
+    const izq = el('div', 'vp-actions-l');
     const nuevo = el('button', 'vp-btn vp-btn-ghost', '+ Crear otro portafolio'); nuevo.type = 'button';
-    nuevo.addEventListener('click', () => abrirAviso());
-    pie.appendChild(nuevo); pie.appendChild(graf);
-    cont.appendChild(pie);
+    nuevo.addEventListener('click', abrirAviso);
+    const borrar = el('button', 'vp-btn vp-btn-danger', 'Eliminar portafolio'); borrar.type = 'button';
+    borrar.addEventListener('click', abrirEliminar);
+    izq.appendChild(nuevo); izq.appendChild(borrar);
+    const graf = el('button', 'vp-btn vp-btn-primary', 'Ver gráficos y análisis'); graf.type = 'button';
+    graf.addEventListener('click', () => bGraf.click());
+    pie.appendChild(izq); pie.appendChild(graf);
+    wrap.appendChild(pie);
+    vInfo.appendChild(wrap);
   }
 
-  async function cargarDetalle(id) {
-    const cont = $('vpContenido');
-    cont.innerHTML = '';
-    cont.appendChild(el('div', 'vp-card vp-cargando', 'Cargando tu portafolio…'));
+  function vacioInfo() {
+    vInfo.innerHTML = '';
+    const c = el('div', 'vp-card vp-cargando');
+    c.appendChild(el('div', 'vp-error-t', 'Aún no tienes un portafolio'));
+    c.appendChild(el('div', 'vp-sub', 'Crea tu primer portafolio y aquí verás toda su información.'));
+    const b = el('button', 'vp-btn vp-btn-primary', '+ Crear portafolio'); b.type = 'button';
+    b.addEventListener('click', () => document.dispatchEvent(new CustomEvent('portfolio:create')));
+    c.appendChild(b); vInfo.appendChild(c);
+  }
+
+  async function cargarInfo() {
+    if (st.cargando) return;
+    const S = SEL();
+    const id = S && S.id;
+    if (!id) { vacioInfo(); return; }
+    st.cargando = true;
+    vInfo.innerHTML = '';
+    vInfo.appendChild(el('div', 'vp-card vp-cargando', 'Cargando tu portafolio…'));
     try {
       const d = await api('/api/portafolios/' + id);
-      const idx = st.lista.findIndex((p) => p.id === id);
-      renderDetalle(d, st.lista.length - (idx < 0 ? 0 : idx));
+      const item = S.actual;
+      if (S.id === id && item) { pintarInfo(d, item); st.sucio = false; }
     } catch (e) {
-      cont.innerHTML = '';
+      vInfo.innerHTML = '';
       const c = el('div', 'vp-card vp-error');
       c.appendChild(el('div', 'vp-error-t', 'No se pudo cargar el portafolio'));
       c.appendChild(el('div', 'vp-sub', e.message));
       const b = el('button', 'vp-btn vp-btn-primary', 'Reintentar'); b.type = 'button';
-      b.addEventListener('click', () => cargarDetalle(id));
-      c.appendChild(b); cont.appendChild(c);
+      b.addEventListener('click', cargarInfo);
+      c.appendChild(b); vInfo.appendChild(c);
+    } finally {
+      st.cargando = false;
+      if (S && S.id && S.id !== id && !vInfo.hidden) cargarInfo(); // cambió el portafolio mientras cargaba
     }
   }
 
-  async function abrirVer() {
-    mostrarPanel();
-    await refrescar();
-    if (!st.lista.length) { irAResumen(); return; }
-    const sel = $('vpSelect'); sel.innerHTML = '';
-    st.lista.forEach((p, i) => {
-      const o = el('option', null, 'Portafolio ' + (st.lista.length - i) + ' · ' + fecha(p.creado_en));
-      o.value = String(p.id); sel.appendChild(o);
-    });
-    if (!st.id || !st.lista.some((p) => p.id === st.id)) st.id = st.lista[0].id;
-    sel.value = String(st.id);
-    $('vpSelWrap').hidden = st.lista.length < 2;
-    cargarDetalle(st.id);
+  document.addEventListener('teg:portafolio', () => { st.sucio = true; if (!vInfo.hidden && panelP.classList.contains('active')) cargarInfo(); });
+  const tabP = document.querySelector('.tab[data-tab="portafolio"]');
+  if (tabP) tabP.addEventListener('click', () => { if (!vInfo.hidden) cargarInfo(); });
+
+  // ---------- Resumen: botón principal y botón secundario ----------
+  const otro = el('button', 'btn-portfolio btn-portfolio-ghost', '+ Crear un Nuevo Portafolio');
+  otro.type = 'button'; otro.hidden = true; otro.id = 'btnCrearOtroPortafolio';
+  if (btn) btn.insertAdjacentElement('afterend', otro);
+
+  function aplicarEstado() {
+    if (btn) btn.textContent = st.tiene ? 'Ver Portafolios' : '+ Crear un Nuevo Portafolio';
+    otro.hidden = !st.tiene;
   }
+  document.addEventListener('teg:lista', (e) => { st.tiene = (e.detail.lista || []).length > 0; aplicarEstado(); });
+  if (SEL() && SEL().lista.length) { st.tiene = true; aplicarEstado(); }
 
-  $('vpSelect').addEventListener('change', (e) => { st.id = Number(e.target.value); cargarDetalle(st.id); });
-  $('vpVolver').addEventListener('click', irAResumen);
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest && e.target.closest('#btnCrearPortafolio');
+    if (!b || !st.tiene) return;
+    e.stopImmediatePropagation(); e.preventDefault();
+    irAInformacion();
+  }, true);
+  otro.addEventListener('click', abrirAviso);
 
-  // ---------- Aviso al crear otro portafolio ----------
-  const modal = el('div', 'vp-modal');
-  modal.hidden = true;
-  modal.setAttribute('role', 'dialog'); modal.setAttribute('aria-modal', 'true'); modal.setAttribute('aria-labelledby', 'vpModalT');
-  modal.innerHTML = `
+  // ---------- Aviso: "A continuación vas a crear un nuevo portafolio" ----------
+  const aviso = el('div', 'vp-modal'); aviso.hidden = true;
+  aviso.setAttribute('role', 'dialog'); aviso.setAttribute('aria-modal', 'true'); aviso.setAttribute('aria-labelledby', 'vpModalT');
+  aviso.innerHTML = `
     <div class="vp-mcard">
       <div class="vp-micon" aria-hidden="true">
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
@@ -229,35 +283,79 @@
       </div>
       <button type="button" class="vp-mcerrar" id="vpCerrar">Cancelar</button>
     </div>`;
-  document.body.appendChild(modal);
-
-  const cerrarAviso = () => { modal.hidden = true; };
+  document.body.appendChild(aviso);
+  const cerrarAviso = () => { aviso.hidden = true; };
   function abrirAviso() {
-    const n = st.lista.length;
-    modal.querySelector('#vpModalP').textContent = n > 1
+    const n = SEL() ? SEL().lista.length : 1;
+    aviso.querySelector('#vpModalP').textContent = n > 1
       ? 'Ya tienes ' + n + ' portafolios creados anteriormente. ¿Quieres acceder a ellos?'
       : 'Ya tienes uno anteriormente. ¿Quieres acceder a él?';
-    modal.hidden = false;
-    modal.querySelector('#vpIr').focus();
+    aviso.hidden = false;
+    aviso.querySelector('#vpIr').focus();
   }
-  modal.querySelector('#vpIr').addEventListener('click', () => { cerrarAviso(); abrirVer(); });
-  modal.querySelector('#vpNuevo').addEventListener('click', () => { cerrarAviso(); document.dispatchEvent(new CustomEvent('portfolio:create')); });
-  modal.querySelector('#vpCerrar').addEventListener('click', cerrarAviso);
-  modal.addEventListener('click', (e) => { if (e.target === modal) cerrarAviso(); });
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !modal.hidden) cerrarAviso(); });
+  aviso.querySelector('#vpIr').addEventListener('click', () => { cerrarAviso(); irAInformacion(); });
+  aviso.querySelector('#vpNuevo').addEventListener('click', () => { cerrarAviso(); document.dispatchEvent(new CustomEvent('portfolio:create')); });
+  aviso.querySelector('#vpCerrar').addEventListener('click', cerrarAviso);
+  aviso.addEventListener('click', (e) => { if (e.target === aviso) cerrarAviso(); });
 
-  // ---------- Conexión con los botones ----------
-  // Si ya hay portafolio, el botón principal abre "Ver portafolio" en lugar de crear uno nuevo
-  document.addEventListener('click', (e) => {
-    const b = e.target.closest && e.target.closest('#btnCrearPortafolio');
-    if (!b || !st.tiene) return;
-    e.stopImmediatePropagation(); e.preventDefault();
-    abrirVer();
-  }, true);
-  otro.addEventListener('click', abrirAviso);
+  // ---------- Eliminar portafolio (confirmación con espera de 5 segundos) ----------
+  const del = el('div', 'vp-modal'); del.hidden = true;
+  del.setAttribute('role', 'alertdialog'); del.setAttribute('aria-modal', 'true'); del.setAttribute('aria-labelledby', 'vpDelT');
+  del.innerHTML = `
+    <div class="vp-mcard">
+      <div class="vp-micon vp-micon-bad" aria-hidden="true">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+      </div>
+      <h3 id="vpDelT">¿Estás seguro de que quieres eliminar este portafolio?</h3>
+      <p id="vpDelP"></p>
+      <div class="vp-error vp-del-err" id="vpDelErr" hidden></div>
+      <div class="vp-mrow">
+        <button type="button" class="vp-btn vp-btn-danger" id="vpDelNo">Cancelar</button>
+        <button type="button" class="vp-btn vp-btn-primary" id="vpDelOk" disabled>Aceptar (5)</button>
+      </div>
+    </div>`;
+  document.body.appendChild(del);
+  let timer = null;
+  const okBtn = del.querySelector('#vpDelOk'), noBtn = del.querySelector('#vpDelNo'), errBox = del.querySelector('#vpDelErr');
+  function cerrarEliminar() { clearInterval(timer); del.hidden = true; }
+  function abrirEliminar() {
+    const S = SEL(); const item = S && S.actual;
+    if (!item) return;
+    del.querySelector('#vpDelP').textContent = 'Esta acción es irreversible. Se eliminará «' + S.etiqueta(item) + '».';
+    errBox.hidden = true;
+    let n = 5;
+    okBtn.disabled = true; okBtn.textContent = 'Aceptar (' + n + ')';
+    clearInterval(timer);
+    timer = setInterval(() => {
+      n -= 1;
+      if (n <= 0) { clearInterval(timer); okBtn.disabled = false; okBtn.textContent = 'Aceptar'; }
+      else okBtn.textContent = 'Aceptar (' + n + ')';
+    }, 1000);
+    del.hidden = false;
+    noBtn.focus();
+  }
+  noBtn.addEventListener('click', cerrarEliminar);
+  del.addEventListener('click', (e) => { if (e.target === del) cerrarEliminar(); });
+  okBtn.addEventListener('click', async () => {
+    const S = SEL(); const item = S && S.actual;
+    if (!item) { cerrarEliminar(); return; }
+    okBtn.disabled = true; okBtn.textContent = 'Eliminando…'; errBox.hidden = true;
+    try {
+      await api('/api/portafolios/' + item.id, 'DELETE');
+      cerrarEliminar();
+      await S.refrescar();
+      if (!S.lista.length) { vacioInfo(); irAResumen(); } else { st.sucio = true; cargarInfo(); }
+    } catch (e) {
+      errBox.textContent = e.message; errBox.hidden = false;
+      okBtn.disabled = false; okBtn.textContent = 'Aceptar';
+    }
+  });
 
-  // Se actualiza al volver a Resumen (por ejemplo, justo después de guardar un portafolio)
-  const tabResumen = document.querySelector('.tab[data-tab="resumen"]');
-  if (tabResumen) tabResumen.addEventListener('click', () => setTimeout(refrescar, 300));
-  refrescar();
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    if (!aviso.hidden) cerrarAviso();
+    if (!del.hidden) cerrarEliminar();
+  });
+
+  window.TEG_INFO = { irAInformacion, mostrar: () => mostrarInfo(true) };
 })();

@@ -121,10 +121,8 @@
       data: {
         labels: g.labels,
         datasets: [
-          Object.assign({ label: 'BCV (devaluación)', data: g.bcv, borderColor: C.bcv, backgroundColor: C.bcv, pointBackgroundColor: C.bcv }, base),
-          Object.assign({ label: 'Inflación (INPC-BCV)', data: g.inflacion, borderColor: C.inflacion, backgroundColor: C.inflacion, pointBackgroundColor: C.inflacion, borderDash: [6, 4] }, base),
-          Object.assign({ label: 'Portafolio en Bs', data: g.portafolioBs, borderColor: C.bs, backgroundColor: C.bs, pointBackgroundColor: C.bs }, base),
-          Object.assign({ label: 'Portafolio en USD (eje derecho)', data: g.portafolioUsd, borderColor: C.usd, backgroundColor: grad, pointBackgroundColor: C.usd, fill: true, yAxisID: 'y1' }, base)
+          Object.assign({ label: 'Inflación (BCV)', data: g.inflacion, borderColor: C.inflacion, backgroundColor: C.inflacion, pointBackgroundColor: C.inflacion, borderDash: [6, 4] }, base),
+          Object.assign({ label: 'Portafolio en USD (Eje Derecho)', data: g.portafolioUsd, borderColor: C.usd, backgroundColor: grad, pointBackgroundColor: C.usd, fill: true, yAxisID: 'y1' }, base)
         ]
       },
       options: {

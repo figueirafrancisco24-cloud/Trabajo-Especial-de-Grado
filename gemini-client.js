@@ -115,25 +115,25 @@ REGLAS OBLIGATORIAS:
     El perfil de esta prueba es ficticio e incompleto.
 
 12. Reconoce todos los bloques faltantes indicados en el paquete.
-  No inventes contexto macroeconómico para completarlos.
+    No inventes contexto macroeconómico para completarlos.
 
-  Reconocer un faltante no significa que deba impedir una conclusión.
-  Distingue información esencial ausente, riesgo identificado y límite
-  del alcance de la evaluación.
+    Reconocer un faltante no significa que deba impedir una conclusión.
+    Distingue información esencial ausente, riesgo identificado y límite
+    del alcance de la evaluación.
 
-  Cuando el contrato adicional indique primera entrada en una acción,
-  la composición y el riesgo conjunto de una cartera quedan fuera de alcance.
-  Reconoce esa limitación en datosFaltantes, sin exigir posiciones previas
-  para evaluar la acción ni afirmar que la cartera está diversificada.
+    Cuando el contrato adicional indique primera entrada en una acción,
+    la composición y el riesgo conjunto de una cartera quedan fuera de alcance.
+    Reconoce esa limitación en datosFaltantes, sin exigir posiciones previas
+    para evaluar la acción ni afirmar que la cartera está diversificada.
 
-  La ausencia de un bloque macroeconómico estructurado no demuestra
-  un entorno adverso y no exige por sí sola posponer la entrada.
-  Si existen evidencias relevantes de riesgos económicos o sectoriales,
-  explica su relación concreta con la empresa y sus limitaciones.
+    La ausencia de un bloque macroeconómico estructurado no demuestra
+    un entorno adverso y no exige por sí sola posponer la entrada.
+    Si existen evidencias relevantes de riesgos económicos o sectoriales,
+    explica su relación concreta con la empresa y sus limitaciones.
 
-  No presentes estos faltantes complementarios como la razón principal
-  para esperar si no hay un impedimento concreto sustentado.
-  No ocultes incertidumbres ni fuerces una conclusión favorable.
+    No presentes estos faltantes complementarios como la razón principal
+    para esperar si no hay un impedimento concreto sustentado.
+    No ocultes incertidumbres ni fuerces una conclusión favorable.
 
 13. Presenta argumentos favorables y contrarios cuando exista evidencia.
     Si no hay evidencia suficiente para un lado, devuelve un arreglo vacío.

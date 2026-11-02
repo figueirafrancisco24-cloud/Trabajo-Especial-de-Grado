@@ -201,6 +201,13 @@
       s.classList.toggle('is-active', k === n);
       s.classList.toggle('is-done', k < n);
     });
+
+    document.dispatchEvent(new CustomEvent('portafolio:vista', {
+      detail: {
+        vista: v,
+        portafolioId: state.id
+      }
+    }));
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
@@ -241,7 +248,7 @@
     };
     chip('Periodo', PERIODOS[state.periodo] || state.periodo);
     chip('Riesgo por acción', state.riesgo + '%');
-    chip('Estado', 'Guardado');
+    chip('Estado', 'Perfil guardado · borrador');
     chip('Motivo', state.motivo.trim(), true);
   }
 
@@ -272,6 +279,7 @@
     try {
       await api('/api/portafolios/' + state.id + '/modo', 'PUT', { modo: m });
       state.modo = m;
+      window.TEG_SEL?.refrescar().catch(() => {});
       mostrar(m === 'A1' ? 'a1' : 'b1');
       if (m === 'B1') setTimeout(() => { const i = panel.querySelector('.cp-search-input'); if (i) i.focus(); }, 250);
     } catch (e) {
@@ -609,6 +617,7 @@
       const lotes = todosLosLotes().map((x) => ({ simbolo: x.s, lote: x.l.lote, fecha: x.l.fecha, monto: montoNum(x.l) }));
       const d = await api('/api/portafolios/' + state.id + '/lotes', 'PUT', { lotes });
       state.lotesSinGuardar = false;
+      window.TEG_SEL?.refrescar().catch(() => {});
       const ok = $('cpOkL');
       ok.textContent = 'Compras guardadas: ' + d.total + (d.total === 1 ? ' lote' : ' lotes') + ' en ' + state.activos.length + (state.activos.length === 1 ? ' activo.' : ' activos.');
       ok.hidden = false;
@@ -620,6 +629,94 @@
   $('cpAtrasL').addEventListener('click', () => mostrar('b1'));
 
   // ---------- Abrir el flujo ----------
+  async function continuarBorrador(valor) {
+    const id = Number(valor);
+
+    if (!Number.isSafeInteger(id) || id <= 0) {
+      throw new Error('Borrador inválido.');
+    }
+
+    if (window.TEG_CP?.haySinGuardar()) {
+      throw new Error(
+        'Tienes cambios sin guardar en el formulario actual. '
+        + 'Termina o descarta esos cambios antes de abrir otro borrador.'
+      );
+    }
+
+    const d = await api('/api/portafolios/' + id);
+    const p = d.portafolio;
+
+    if (!p || Number(p.id) !== id) {
+      throw new Error('No se recibió el borrador solicitado.');
+    }
+
+    if (!Array.isArray(d.lotes) || d.lotes.length > 0) {
+      throw new Error(
+        'Este registro no es un borrador sin compras.'
+      );
+    }
+
+    state.id = id;
+    state.motivo = p.motivo || '';
+    state.periodo = p.periodo;
+    state.riesgo = Number(p.riesgo);
+    state.modo = p.modo || null;
+
+    state.activos = (d.activos || []).map(a => ({
+      simbolo: a.simbolo,
+      nombre: a.nombre,
+      bolsa: a.bolsa,
+      moneda: a.moneda
+    }));
+
+    state.activosSinGuardar = false;
+    state.activosGuardadosUnaVez = state.activos.length > 0;
+    state.lotes = {};
+    state.lotesSinGuardar = false;
+
+    $('cpMotivo').value = state.motivo;
+    $('cpPeriodo').value = state.periodo;
+
+    riskBox.querySelectorAll('input').forEach(input => {
+      input.checked = Number(input.value) === state.riesgo;
+    });
+
+    [
+      'cpError',
+      'cpErrorModo',
+      'cpErrorB1',
+      'cpErrorL',
+      'cpOkL'
+    ].forEach(nombre => {
+      $(nombre).hidden = true;
+    });
+
+    $('cpLotes').innerHTML = '';
+    buscadorB1.limpiar();
+    pintarActivos();
+    actualizar();
+    resumen();
+
+    document.querySelectorAll('.tab-panel').forEach(p => {
+      p.classList.remove('active');
+    });
+
+    document.querySelectorAll('.tab').forEach(t => {
+      t.classList.remove('active');
+      t.setAttribute('aria-selected', 'false');
+    });
+
+    panel.classList.add('active');
+
+    mostrar(
+      state.modo === 'A1'
+        ? 'a1'
+        : state.modo === 'B1'
+          ? 'b1'
+          : 'modo'
+    );
+  }
+
   function abrir() {
     state.id = null; state.modo = null; state.activos = []; state.activosSinGuardar = false; state.activosGuardadosUnaVez = false;
     state.lotes = {}; state.lotesSinGuardar = false;
@@ -641,6 +738,7 @@
 
   // Lo consulta logo-inicio.js para saber si hay cambios sin guardar
   window.TEG_CP = {
+    continuarBorrador,
     haySinGuardar() {
       if (!panel.classList.contains('active')) return false;
       if (state.vista === 'perfil') {

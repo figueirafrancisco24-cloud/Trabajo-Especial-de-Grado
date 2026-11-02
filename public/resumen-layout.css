@@ -1,0 +1,50 @@
+/* ===== Resumen: columna izquierda (cuenta + BCV) y columna derecha (compras + sentimiento) ===== */
+.rl-left { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+.rl-left > .hero-user { align-self: stretch !important; }
+
+/* Tasa oficial BCV: mismo ancho y estilo que el cuadro "Mi cuenta" */
+.rl-left > .fx-row { margin: 0 !important; padding: 0 !important; width: 100% !important; max-width: none !important; float: none !important; position: static !important; display: block !important; }
+.rl-left .fx-card {
+  width: 100% !important; max-width: none !important; margin: 0 !important; min-width: 0 !important; padding: 24px !important;
+  background:
+    radial-gradient(500px 240px at 100% -20%, rgba(0,217,163,0.08), transparent 60%),
+    linear-gradient(180deg, var(--surface) 0%, var(--bg-elev) 100%) !important;
+  border: 1px solid var(--border-strong) !important; border-radius: var(--radius) !important;
+}
+.rl-left .fx-head { text-align: center; margin-bottom: 16px; }
+.rl-left .fx-title { font-size: 13px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; }
+.rl-left .fx-line {
+  display: flex; align-items: center; gap: 14px; padding: 14px 16px; margin-bottom: 10px;
+  background: var(--bg-elev); border: 1px solid var(--border); border-radius: var(--radius-sm);
+}
+.rl-left .fx-ico { width: 40px; height: 40px; font-size: 18px; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; }
+.rl-left .fx-name { flex: 1; font-size: 15px; font-weight: 600; }
+.rl-left .fx-val { font: 700 22px var(--mono); letter-spacing: -0.01em; text-align: right; }
+.rl-left .fx-foot { text-align: center; font-size: 12px; color: var(--text-muted); margin-top: 6px; }
+
+/* Los 10 renglones de "Empresas que dominan el mercado" se reparten el alto disponible */
+.hero-card .hero-leaders .leaders-list { flex: 1; display: grid; grid-auto-rows: 1fr; gap: 6px; }
+
+/* Columna derecha inferior: compras arriba, sentimiento lo más abajo posible */
+.rl-right { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.rl-right > .sent-card { align-self: stretch !important; }
+.rl-compras { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+.rl-compras .card-head h2 { font-size: 14px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; }
+.rl-list { display: flex; flex-direction: column; gap: 8px; flex: 1; }
+.rl-row {
+  display: grid; grid-template-columns: 74px 1fr auto; align-items: center; gap: 12px;
+  padding: 11px 14px; background: var(--bg-elev); border: 1px solid var(--border); border-left: 3px solid var(--info); border-radius: var(--radius-sm);
+}
+.rl-tk { font: 700 14px var(--mono); color: var(--info); }
+.rl-mid { min-width: 0; }
+.rl-nombre { font-weight: 600; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rl-fecha { font: 500 11px var(--mono); color: var(--text-muted); margin-top: 2px; }
+.rl-val { text-align: right; }
+.rl-costo { font: 700 14px var(--mono); }
+.rl-cant { font: 500 11px var(--mono); color: var(--accent); margin-top: 2px; }
+.rl-vacio { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 6px; padding: 24px 12px; border: 1px dashed var(--border-strong); border-radius: var(--radius-sm); }
+.rl-vacio-t { font-weight: 700; font-size: 14px; }
+.rl-vacio-p { color: var(--text-muted); font-size: 12.5px; }
+
+/* OPCIONAL — "ficha" a eliminar (captura 2): si son las 8 fichas P/E, EPS, Market cap…, quita los símbolos de comentario de la línea siguiente */
+.kpi-strip { display: none !important; }

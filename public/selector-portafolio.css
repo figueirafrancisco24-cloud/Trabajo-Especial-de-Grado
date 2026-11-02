@@ -1,0 +1,8 @@
+/* ===== Selector de portafolio (Resumen, Técnico, Noticias y Portafolio) ===== */
+.sp-bar { display: flex; justify-content: flex-end; margin: 22px 0 4px; }
+.sp-selwrap { display: flex; align-items: center; gap: 10px; }
+.sp-selwrap[hidden] { display: none !important; }
+.sp-label { font-size: 11px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.08em; }
+.sp-select { max-width: 300px; }
+#panel-portafolio .pt-bar .sp-selwrap { margin-left: auto; }
+#panel-resumen > .sp-bar { margin-bottom: 20px; }

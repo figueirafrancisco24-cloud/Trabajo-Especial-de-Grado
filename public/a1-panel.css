@@ -1,0 +1,38 @@
+#a1Panel { --a1-borde: rgba(150,170,190,.2); color: inherit; }
+#a1Panel [hidden] { display: none !important; }
+#a1Panel .a1v-perfil { font-size: .9rem; opacity: .8; margin: 12px 0; }
+#a1Panel .a1v-preferencias { margin: 12px 0 22px; font-size: .85rem; }
+#a1Panel .a1v-preferencias summary { cursor: pointer; }
+#a1Panel .a1v-preferencias label { display: block; margin: 10px 0; }
+#a1Panel .a1v-preferencias p { max-width: 78ch; line-height: 1.5; }
+#a1Panel .a1v-etiqueta { display: block; margin-bottom: 10px; }
+#a1Panel .a1v-buscador { position: relative; max-width: 820px; }
+#a1Panel .a1v-sugerencias { position: absolute; z-index: 20; top: 100%; left: 0; right: 0; max-height: 330px; overflow-y: auto; background: #111b25; border: 1px solid var(--a1-borde); border-radius: 10px; box-shadow: 0 12px 30px #0005; }
+#a1Panel .a1v-opcion { display: flex; justify-content: space-between; gap: 16px; width: 100%; padding: 14px; border: 0; border-bottom: 1px solid var(--a1-borde); color: #edf4f8; background: transparent; text-align: left; cursor: pointer; font: inherit; }
+#a1Panel .a1v-opcion:hover, #a1Panel .a1v-opcion.activa { background: #213644; }
+#a1Panel .a1v-ver { color: #00d9a3; white-space: nowrap; font-size: .85rem; }
+#a1Panel .a1v-cabecera { margin: 18px 0; display: grid; grid-template-columns: 1fr auto; gap: 4px 20px; }
+#a1Panel .a1v-cabecera h2 { margin: 0; font-size: 1.3rem; }
+#a1Panel .a1v-cabecera .a1v-precio { grid-column: 2; grid-row: 1; font-size: 1.35rem; }
+#a1Panel .a1v-tabs { display: flex; gap: 8px; overflow-x: auto; margin: 16px 0; border-bottom: 1px solid var(--a1-borde); }
+#a1Panel .a1v-tabs button { padding: 12px 16px; background: transparent; color: inherit; border: 0; border-bottom: 3px solid transparent; font: inherit; white-space: nowrap; cursor: pointer; }
+#a1Panel .a1v-tabs button[aria-selected="true"] { border-bottom-color: #00d9a3; color: #00d9a3; }
+#a1Panel .a1v-grid { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 18px; align-items: start; }
+#a1Panel .a1v-card { border: 1px solid var(--a1-borde); border-radius: 14px; padding: 18px; min-width: 0; }
+#a1Panel .a1v-card h3 { margin: 0 0 14px; font-size: 1.05rem; }
+#a1Panel .a1v-conclusion { font-size: 1.15rem; }
+#a1Panel .a1v-texto-analisis { line-height: 1.6; }
+#a1Panel .a1v-nota { font-size: .8rem; line-height: 1.5; opacity: .75; }
+#a1Panel .a1v-error { font-size: .85rem; color: #ffb4a8; }
+#a1Panel .a1v-entrada { line-height: 1.5; font-size: .85rem; border-top: 1px solid var(--a1-borde); padding-top: 12px; }
+#a1Panel .a1v-controles { display: flex; gap: 12px; }
+#a1Panel .a1v-controles label { display: grid; gap: 6px; min-width: 0; flex: 1; font-size: .8rem; }
+#a1Panel .a1v-grafica { display: block; width: 100%; max-width: 650px; height: auto; margin: 10px auto; }
+#a1Panel .a1v-sim-totales { display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: .85rem; margin-top: 16px; }
+#a1Panel .a1v-financieros { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 14px; }
+#a1Panel .a1v-metrica { padding: 16px; border: 1px solid var(--a1-borde); border-radius: 12px; }
+#a1Panel .a1v-metrica dt { font-size: .85rem; opacity: .8; }
+#a1Panel .a1v-metrica dd { margin: 10px 0; font-size: 1.2rem; }
+#a1Simulacion > .a1v-card { max-width: 780px; margin: auto; }
+@media(max-width:900px) { #a1Panel .a1v-grid { grid-template-columns: 1fr; } #a1Panel .a1v-financieros { grid-template-columns: repeat(2,minmax(0,1fr)); } }
+@media(max-width:540px) { #a1Panel .a1v-cabecera { grid-template-columns: 1fr; } #a1Panel .a1v-cabecera .a1v-precio { grid-column: 1; grid-row: auto; } #a1Panel .a1v-financieros { grid-template-columns: 1fr; } #a1Panel .a1v-opcion { font-size: .85rem; } }

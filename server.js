@@ -16,6 +16,8 @@ const { registrarSentimiento } = require('./sentimiento-api');
 const { registrarPortafolios } = require('./portafolios-api');
 const { registrarAnalisis } = require('./analisis-api');
 const { registrarNoticias } = require('./noticias-api');
+const { registrarA1 } = require('./a1-api');
+const { registrarExtras } = require('./portafolios-extra-api');
 
 const PORT = process.env.PORT || 3000;
 const JWT_SECRET = process.env.JWT_SECRET;
@@ -313,6 +315,8 @@ registrarSentimiento(app, requireAuth);
 registrarPortafolios(app, requireAuth, pool, wrap);
 registrarAnalisis(app, requireAuth, pool, wrap, getTasas);
 registrarNoticias(app, requireAuth, pool, wrap);
+registrarExtras(app, requireAuth, pool, wrap);
+registrarA1(app, requireAuth, pool);
 
 // ---------- Estáticos ----------
 app.get('/index.html', (req, res) => res.redirect('/'));

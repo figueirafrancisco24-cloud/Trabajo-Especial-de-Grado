@@ -1,0 +1,136 @@
+.a1-integracion section {
+  margin: 24px 0;
+}
+
+.a1-integracion .a1i-busqueda {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  margin-top: 10px;
+}
+
+.a1-integracion .a1i-busqueda input {
+  flex: 1;
+  min-width: 0;
+}
+
+.a1-integracion .a1i-resultados {
+  display: grid;
+  gap: 8px;
+}
+
+.a1-integracion .a1i-resultado {
+  justify-content: flex-start;
+  text-align: left;
+  white-space: normal;
+}
+
+.a1-integracion .a1i-metricas {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 16px;
+}
+
+.a1-integracion .a1i-metrica {
+  padding: 12px 0;
+  border-bottom: 1px solid currentColor;
+}
+
+.a1-integracion .a1i-metrica dt {
+  font-size: 0.9rem;
+  opacity: 0.8;
+}
+
+.a1-integracion .a1i-metrica dd {
+  margin: 6px 0;
+  font-size: 1.1rem;
+}
+
+@media (max-width: 600px) {
+  .a1-integracion .a1i-busqueda {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
+
+.a1-integracion .a1s-panel {
+  margin-top: 32px;
+  padding-top: 20px;
+  border-top: 1px solid currentColor;
+}
+
+.a1-integracion .a1s-controles {
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin: 20px 0;
+}
+
+.a1-integracion .a1s-controles label {
+  display: grid;
+  gap: 8px;
+  flex: 1 1 180px;
+}
+
+.a1-integracion .a1s-grafica {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 20px 0;
+}
+
+.a1-integracion .a1s-aviso {
+  padding: 12px;
+  border: 1px solid currentColor;
+}
+
+.a1-integracion .a1s-panel li {
+  margin-bottom: 6px;
+}
+
+.a1-integracion .a1e-panel {
+  margin-top: 32px;
+  padding-top: 20px;
+  border-top: 1px solid currentColor;
+}
+
+.a1-integracion .a1e-tabla-scroll {
+  overflow-x: auto;
+}
+
+.a1-integracion .a1e-tabla {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 16px 0;
+}
+
+.a1-integracion .a1e-tabla th,
+.a1-integracion .a1e-tabla td {
+  padding: 12px;
+  text-align: left;
+  border-bottom: 1px solid currentColor;
+}
+
+.a1-integracion .a1e-noticia {
+  margin: 20px 0;
+  padding: 16px 0;
+  border-bottom: 1px solid currentColor;
+}
+
+.a1-integracion .a1e-noticia h4 {
+  margin: 0 0 10px;
+}
+
+.a1-integracion .a1e-enlace {
+  color: inherit;
+  text-decoration: underline;
+}
+
+.a1-integracion .a1e-panel li {
+  margin-bottom: 8px;
+}
+
+.a1-integracion .a1e-panel summary {
+  cursor: pointer;
+}

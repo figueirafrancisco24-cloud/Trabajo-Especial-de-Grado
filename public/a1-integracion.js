@@ -79,8 +79,13 @@
       <section aria-labelledby="a1BuscarTitulo">
         <h2 id="a1BuscarTitulo">Consulta una empresa</h2>
         <p class="cp-hint">
-          Consultar una empresa no la agrega al portafolio
-          ni representa una compra.
+            Al abrir una ficha se buscará primero un análisis guardado.
+            Si no existe uno vigente para tu perfil, se enviarán a Google
+            Gemini las evidencias de la empresa y tu perfil, incluido el
+            propósito escrito. Esto puede consumir cuota.
+            No incluyas datos personales en el propósito.
+            Consultar una empresa no la agrega al portafolio
+            ni representa una compra.
         </p>
 
         <label class="cp-label" for="a1Consulta">

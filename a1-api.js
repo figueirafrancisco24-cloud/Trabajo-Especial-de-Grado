@@ -1,4 +1,6 @@
 'use strict';
+  // LUMEN_SIMULACION_SWITCH_V1
+  const SIMULACION_ACTIVA = false;
 
 const express = require('express');
 const rateLimit = require('express-rate-limit');
@@ -258,6 +260,13 @@ function registrarA1(app, requireAuth, pool) {
   });
 
     router.get('/simulacion/:ticker', async (req, res) => {
+    if (!SIMULACION_ACTIVA) {
+      return res.status(503).json({
+        simulacionSuspendida: true,
+        error: 'La simulación histórica está suspendida temporalmente. El análisis A1 sigue disponible.'
+      });
+    }
+
     const ticker = String(req.params.ticker || '')
       .trim()
       .toUpperCase();

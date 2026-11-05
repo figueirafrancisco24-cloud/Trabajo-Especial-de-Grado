@@ -43,11 +43,11 @@
 
     <div class="card tec-card" id="tecRebalCard">
       <div class="card-head">
-        <div><h2>Rebalanceo</h2><div class="muted small">Candidatas a rebalancear</div></div>
+        <div><h2>Rebalanceo</h2><div class="muted small">Seguimiento de pérdida</div></div>
         <span class="tec-count" hidden></span>
       </div>
       <div class="tec-body" hidden><div class="rebal-list"></div></div>
-      ${empty(ICON_LIST, 'Sin candidatas por ahora', 'Aquí aparecerán las acciones en pérdida que convenga rebalancear, con su porcentaje y el motivo.')}
+      ${empty(ICON_LIST, 'Sin posiciones en vigilancia', 'Al alcanzar la mitad de tu tolerancia, la posición entra en vigilancia. Esto no implica vender ni redistribuir automáticamente.')}
     </div>
 
     <div class="card tec-card" id="tecRealCard">
@@ -140,24 +140,22 @@
     const card = $c('tecRebalCard');
     const list = card.querySelector('.rebal-list');
     const count = card.querySelector('.tec-count');
-    list.innerHTML = '';
-    if (!items || !items.length) { setState(card, false); count.hidden = true; return; }
-    setState(card, true);
-    count.hidden = false;
-    count.textContent = items.length + (items.length === 1 ? ' candidata' : ' candidatas');
-    items.forEach((it) => {
-      const row = el('div', 'rebal-item');
-      const top = el('div', 'rebal-top');
-      top.appendChild(el('span', 'rebal-tk', it.ticker));
-      top.appendChild(el('span', 'rebal-pct neg', fmtPct(it.pct)));
+    const sub = card.querySelector('.card-head .muted');
+    if (sub) sub.textContent = 'Seguimiento de pérdida · no son órdenes ni destinos automáticos';
+    list.replaceChildren();
+    if (!items || !items.length) { setState(card, false); count.hidden=true; return; }
+    setState(card,true); count.hidden=false;
+    count.textContent=items.length+(items.length===1?' posición':' posiciones');
+    items.forEach(it=>{
+      const row=el('div','rebal-item');
+      const top=el('div','rebal-top');
+      top.appendChild(el('span','rebal-tk',it.ticker));
+      const valor=typeof it.pct==='number' && Number.isFinite(it.pct)?fmtPct(it.pct):'No evaluable';
+      top.appendChild(el('span','rebal-pct'+(typeof it.pct==='number' && it.pct<0?' neg':''),valor));
       row.appendChild(top);
-      row.appendChild(el('div', 'rebal-why', it.motivo || ''));
-      if (it.destino) {
-        const d = el('div', 'rebal-dest');
-        d.appendChild(el('span', 'muted', 'Candidata para rebalancear hacia'));
-        d.appendChild(el('span', 'rebal-dest-tk', it.destino));
-        row.appendChild(d);
-      }
+      const titulo={critica:'Tolerancia alcanzada o excedida',vigilancia:'En vigilancia',no_evaluable:'Datos insuficientes'}[it.estado];
+      if(titulo) row.appendChild(el('div','rebal-why',titulo));
+      row.appendChild(el('div','rebal-why',it.motivo || ''));
       list.appendChild(row);
     });
   }

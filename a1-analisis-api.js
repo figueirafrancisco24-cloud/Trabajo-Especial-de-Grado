@@ -1,6 +1,10 @@
 'use strict';
 
 const rateLimit = require('express-rate-limit');
+const {
+  diaCaracas,
+  obtenerAnalisisDiario
+} = require('./a1-analisis-cache');
 
 const {
   analizarConGemini
@@ -125,6 +129,7 @@ function registrarAnalisisA1(router, pool, obtenerBase) {
       const firma = JSON.stringify({
         id,
         ticker,
+        fechaLocal: diaCaracas(),
         incluirProposito,
         motivo: portafolio.motivo,
         periodo: portafolio.periodo,
@@ -179,41 +184,58 @@ function registrarAnalisisA1(router, pool, obtenerBase) {
       solicitudes.set(claveSolicitud, registro);
       usuariosOcupados.add(req.user.id);
 
-      let etapa = 'evidencias';
+      let etapa = 'cache';
 
       try {
-        const base = await obtenerBase(ticker);
-        const paquete = structuredClone(base.paquete);
+        const resultadoDiario = await obtenerAnalisisDiario({
+          pool,
+          usuarioId: req.user.id,
+          portafolio,
+          ticker,
+          incluirProposito,
 
-        paquete.contextoPortafolio = {
-          portafolioId: portafolio.id,
-          origen: 'postgresql',
-          perfilObjetivo: 'moderado',
-          proposito: portafolio.motivo.trim(),
-          horizonte: portafolio.periodo,
-          toleranciaPorAccion: portafolio.riesgo_por_accion,
-          unidadTolerancia: 'porcentaje',
-          evaluacionDeIdoneidadCompleta: false
-        };
+          generar: async () => {
+            etapa = 'evidencias';
 
-        paquete.faltantes = paquete.faltantes.filter(
-          item => item.bloque !== 'perfil_usuario'
-        );
+            const base = await obtenerBase(ticker);
+            const paquete = structuredClone(base.paquete);
 
-        etapa = 'gemini';
+            paquete.contextoPortafolio = {
+              portafolioId: portafolio.id,
+              origen: 'postgresql',
+              perfilObjetivo: 'moderado',
+              proposito: portafolio.motivo.trim(),
+              horizonte: portafolio.periodo,
+              toleranciaPorAccion: portafolio.riesgo_por_accion,
+              unidadTolerancia: 'porcentaje',
+              evaluacionDeIdoneidadCompleta: false
+            };
 
-        const analisis = await analizarConGemini({
-          paquete,
-          consentimientoIA,
-          incluirProposito
+            paquete.faltantes = paquete.faltantes.filter(
+              item => item.bloque !== 'perfil_usuario'
+            );
+
+            etapa = 'gemini';
+
+            const analisis = await analizarConGemini({
+              paquete,
+              consentimientoIA,
+              incluirProposito
+            });
+
+            etapa = 'cache';
+
+            return analisis;
+          }
         });
 
         const salida = {
           portafolioId: id,
           solicitudId,
-          analisis,
-          guardadoEnPostgreSQL: false,
-          respuestaReutilizada: false
+          analisis: resultadoDiario.analisis,
+          guardadoEnPostgreSQL: true,
+          respuestaReutilizada: resultadoDiario.reutilizado,
+          fechaAnalisisLocal: resultadoDiario.fechaLocal
         };
 
         registro.estado = 'completado';
@@ -222,10 +244,12 @@ function registrarAnalisisA1(router, pool, obtenerBase) {
 
         res.json(salida);
       } catch (error) {
-        let mensaje = etapa === 'evidencias'
+        let mensaje = etapa === 'cache'
+        ? 'No se pudo completar el acceso al análisis guardado. '
+          + 'Puede haber otra consulta en curso. Espera antes de repetir.'
+        : etapa === 'evidencias'
           ? 'No se pudo preparar el paquete de evidencias.'
           : 'No se obtuvo un análisis válido.';
-
         if (etapa === 'gemini' && typeof error.message === 'string') {
           const clave = process.env.GEMINI_API_KEY || '';
 

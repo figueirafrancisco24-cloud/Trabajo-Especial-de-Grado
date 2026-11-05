@@ -305,6 +305,8 @@ function registrarEvidenciasA1(router, pool) {
     }
   );
     registrarAnalisisA1(router, pool, obtenerBase);
+    require('./rebalanceo-salud-api').registrarSaludRebalanceo(router, pool, obtenerBase);
+    require('./rebalanceo-comparativa-api').registrarComparativa(router, pool, obtenerBase);
 }
 
 module.exports = { registrarEvidenciasA1 };

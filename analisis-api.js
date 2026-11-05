@@ -1,6 +1,8 @@
 // analisis-api.js — Análisis del portafolio: BCV vs inflación vs portafolio, crecimiento por acción, informe,
 // y datos de la pestaña Técnico (acciones vs Fisher, rebalanceo, rendimiento real y calendario de earnings)
 const { INPC_MENSUAL, BCV_CIERRES, FUENTES } = require('./datos-economicos');
+// LUMEN_SEGUIMIENTO_V1
+const { crearSeguimiento } = require('./rebalanceo-seguimiento');
 
 const TIMEOUT_MS = 9000;
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36';
@@ -218,22 +220,9 @@ function calcular({ portafolio, activos, lotes, series, tasaHoy, hoy }) {
       fisherSerie
     };
 
-    // Rebalanceo: pérdidas frente al límite que el usuario eligió tolerar por acción
-    const umbralVigilancia = limite / 2;
-    const candidatas = conRend.filter((b) => b.rendimiento <= -umbralVigilancia).sort((a, b) => a.rendimiento - b.rendimiento);
-    const nombresCand = new Set(candidatas.map((c) => c.simbolo));
-    const destino = conRend.filter((b) => !nombresCand.has(b.simbolo) && b.rendimiento > 0).sort((a, b) => b.rendimiento - a.rendimiento)[0] || null;
-    const fmt = (n) => String(Math.abs(n).toFixed(1)).replace('.', ',');
-    tec.rebalanceo = candidatas.map((c) => {
-      const critica = c.rendimiento <= -limite;
-      let motivo = critica
-        ? 'Supera el límite de pérdida que elegiste tolerar (−' + limite + '%). Conviene evaluar reducir o salir de esta posición.'
-        : 'En vigilancia: ya perdió más de la mitad de tu límite de pérdida (−' + limite + '%).';
-      const rBsAccion = (() => { const inv = invertidoBsHasta(hoy, c.simbolo); return inv > 0 && bHoy ? (valorEn(hoy, c.simbolo) * bHoy) / inv - 1 : null; })();
-      if (inflPeriodo != null && rBsAccion != null && rBsAccion < inflPeriodo) motivo += ' Además rinde por debajo de la inflación del periodo (' + fmt(inflPeriodo * 100) + '%).';
-      if (destino) motivo += ' Opción: redistribuir hacia ' + destino.simbolo + ' (+' + fmt(destino.rendimiento) + '% desde tu compra).';
-      return { ticker: c.simbolo, pct: c.rendimiento, motivo, destino: destino ? destino.simbolo : null };
-    });
+    const seguimiento = crearSeguimiento({ portafolio, activos, lotes, series, hoy });
+    tec.seguimiento = seguimiento;
+    tec.rebalanceo = seguimiento.items;
   }
 
   return { grafico, mensual, barras, informe, tecnico: tec };
@@ -264,7 +253,11 @@ function parsearSerie(resp) {
   }
   const meta = res.meta || {};
   const actual = Number.isFinite(meta.regularMarketPrice) && meta.regularMarketPrice > 0 ? meta.regularMarketPrice : (bars.length ? bars[bars.length - 1].c : null);
-  return { bars, actual };
+  const tienePrecioMeta = Number.isFinite(meta.regularMarketPrice) && meta.regularMarketPrice > 0;
+  const fechaMeta = Number.isFinite(meta.regularMarketTime) && meta.regularMarketTime > 0
+    ? new Date(meta.regularMarketTime * 1000).toISOString().slice(0, 10) : null;
+  const fechaActual = tienePrecioMeta ? fechaMeta : (bars.length ? bars[bars.length - 1].d : null);
+  return { bars, actual, fechaActual };
 }
 
 const cacheSeries = new Map();

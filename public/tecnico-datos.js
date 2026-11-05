@@ -92,6 +92,7 @@
       if (d.sinCompras) { vaciarTodo('Este portafolio aún no tiene compras guardadas', 'Completa el detalle de compras por lote para ver estos datos.'); return; }
       st.id = id; st.ultimo = Date.now();
       const t = d.tecnico;
+      document.dispatchEvent(new CustomEvent('rebalanceo:datos', { detail: { portafolio: d.portafolio, tecnico: t } }));
 
       const hayFisher = (t.accionesVsFisher.fisher || []).filter((v) => v != null).length > 1;
       const sub = card('tecChartCard').querySelector('.card-head .muted');
@@ -113,7 +114,7 @@ if (subReal) subReal.textContent = hayFisher
       if (t.rebalanceo && t.rebalanceo.length) T().renderRebalanceo(t.rebalanceo);
       else {
         T().renderRebalanceo(null);
-        mensaje('tecRebalCard', 'Sin candidatas por ahora', 'Ninguna acción ha perdido más de la mitad de tu límite de pérdida (−' + d.portafolio.riesgo + '%).');
+        mensaje('tecRebalCard', 'Sin posiciones en vigilancia', 'Ninguna posición evaluable alcanza el umbral de vigilancia (−' + (d.portafolio.riesgo / 2) + '%). Tolerancia máxima: ' + d.portafolio.riesgo + '%.');
       }
 
       T().renderReal(t.rendimientoReal);

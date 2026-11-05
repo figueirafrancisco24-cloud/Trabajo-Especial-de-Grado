@@ -419,6 +419,7 @@
     $('cpActivosCount').textContent = n + (n === 1 ? ' activo' : ' activos');
     $('cpActivosVacio').hidden = n > 0;
     $('cpSiguienteB1').disabled = n === 0;
+    document.dispatchEvent(new CustomEvent('portafolio:activos'));
   }
 
   // "Siguiente": guarda la lista de activos y pasa al detalle de compras
@@ -626,7 +627,7 @@
     } finally { btn.textContent = 'Guardar'; actualizarTotales(); }
   }
   $('cpGuardarL').addEventListener('click', guardarLotes);
-  $('cpAtrasL').addEventListener('click', () => mostrar('b1'));
+  $('cpAtrasL').addEventListener('click', () => mostrar(state.modo === 'A1' ? 'a1' : 'b1'));
 
   // ---------- Abrir el flujo ----------
   async function continuarBorrador(valor) {
@@ -752,4 +753,87 @@
 
   pintarActivos();
   actualizar();
+
+  // LUMEN_ACTIVOS_BRIDGE_V1
+  const copiarActivosCompartidos = () => state.activos.map(a => ({
+    simbolo: a.simbolo, nombre: a.nombre || '',
+    bolsa: a.bolsa || '', moneda: a.moneda || ''
+  }));
+  let operacionActivosCompartidos = false;
+  function avisarActivosCompartidos() {
+    document.dispatchEvent(new CustomEvent('portafolio:activos', {
+      detail: { id: state.id, activos: copiarActivosCompartidos(),
+        ocupado: operacionActivosCompartidos }
+    }));
+  }
+  async function persistirActivosCompartidos() {
+    const id = state.id;
+    const activos = copiarActivosCompartidos();
+    await api('/api/portafolios/' + id + '/activos', 'PUT', { activos });
+    if (state.id === id && JSON.stringify(copiarActivosCompartidos()) === JSON.stringify(activos)) {
+      state.activosSinGuardar = false;
+      state.activosGuardadosUnaVez = true;
+    }
+  }
+  window.TEG_ACTIVOS = {
+    leer() {
+      return { id: state.id, modo: state.modo, vista: state.vista,
+        activos: copiarActivosCompartidos(), ocupado: operacionActivosCompartidos };
+    },
+    async agregar(activo, esperado) {
+      if (!state.id || state.id !== esperado || state.vista !== 'a1') throw new Error('El portafolio activo cambió.');
+      if (operacionActivosCompartidos) throw new Error('Espera a que termine el guardado actual.');
+      const simbolo = String(activo.simbolo || '').trim().toUpperCase();
+      if (!/^[A-Z][A-Z0-9.-]{0,14}$/.test(simbolo)) throw new Error('Símbolo inválido.');
+      if (!state.activos.some(a => a.simbolo === simbolo)) {
+        if (state.activos.length >= MAX_ACTIVOS) throw new Error('Máximo ' + MAX_ACTIVOS + ' activos.');
+        state.activos.push({ simbolo, nombre: String(activo.nombre || '').slice(0,120),
+          bolsa: String(activo.bolsa || '').slice(0,30), moneda: String(activo.moneda || '').slice(0,8) });
+        state.activosSinGuardar = true;
+      }
+      operacionActivosCompartidos = true;
+      pintarActivos(); avisarActivosCompartidos();
+      try { await persistirActivosCompartidos(); }
+      catch (e) { throw new Error('El activo sigue en la lista local, pero no se confirmó su guardado. Pulsa Siguiente para reintentar. ' + e.message); }
+      finally { operacionActivosCompartidos = false; avisarActivosCompartidos(); }
+    },
+    async quitar(simbolo, esperado) {
+      if (!state.id || state.id !== esperado || state.vista !== 'a1') throw new Error('El portafolio activo cambió.');
+      if (operacionActivosCompartidos) throw new Error('Espera a que termine el guardado actual.');
+      if ((state.lotes[simbolo] || []).some(l => Number(l.monto) > 0)) {
+        if (!window.confirm('Quitar ' + simbolo + ' también descartará sus entradas al continuar. ¿Deseas quitarlo?')) return;
+      }
+      state.activos = state.activos.filter(a => a.simbolo !== simbolo);
+      state.activosSinGuardar = true;
+      operacionActivosCompartidos = true;
+      pintarActivos(); avisarActivosCompartidos();
+      try { await persistirActivosCompartidos(); }
+      catch (e) { throw new Error('El cambio solo está confirmado en la lista local. ' + e.message); }
+      finally { operacionActivosCompartidos = false; avisarActivosCompartidos(); }
+    },
+    async siguiente(esperado) {
+      if (state.id !== esperado || !state.id) throw new Error('El portafolio activo cambió.');
+      if (operacionActivosCompartidos) throw new Error('Espera a que termine el guardado actual.');
+      if (!state.activos.length) throw new Error('Agrega al menos un activo.');
+      operacionActivosCompartidos = true; avisarActivosCompartidos();
+      try {
+        await siguienteDesdeActivos();
+        if (state.vista !== 'lotes') throw new Error($('cpErrorB1').textContent || 'No se pudo abrir el paso 4.');
+      } finally { operacionActivosCompartidos = false; avisarActivosCompartidos(); }
+    }
+  };
+  document.addEventListener('portafolio:vista', () => {
+    const paso = $('cpPasoL');
+    const esA1 = state.modo === 'A1';
+    paso.querySelector('.cp-eyebrow').textContent = esA1 ? 'Paso 4 · Modo A1' : 'Paso 4 · Modo B1';
+    paso.querySelector('.cp-title').textContent = esA1 ? 'Configura tus entradas por activo' : 'Detalle de compras por lote';
+    paso.querySelector('.cp-sub').textContent = esA1
+      ? 'Indica fecha y monto de referencia para cada entrada. El sistema calcula el precio de referencia y la cantidad. Guardar no ejecuta una compra real.'
+      : 'Para cada activo indica la fecha de compra y el dinero invertido. El precio unitario y la cantidad de acciones se calculan automáticamente.';
+    paso.querySelector('.cp-lotes-help span').textContent = esA1
+      ? 'Cada lote representa una entrada de referencia. Solo se admiten las fechas que permite el formulario actual; no se ejecutan órdenes de inversión.'
+      : 'Lote = cada vez que compraste. Si compraste en dos momentos distintos, son el lote 1 y el lote 2.';
+    avisarActivosCompartidos();
+  });
+
 })();

@@ -135,6 +135,7 @@
         }
       }
     });
+    if (window.TEG_EJE) window.TEG_EJE.aplicar(state.charts.ptLinea, g);
   }
 
   function graficoBarras(barras) {

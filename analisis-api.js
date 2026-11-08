@@ -88,9 +88,10 @@ function calcular({ portafolio, activos, lotes, series, tasaHoy, hoy }) {
   inflAcum['2025-12'] = 0;
   Object.keys(INPC_MENSUAL).sort().forEach((ym) => { acumInpc *= 1 + INPC_MENSUAL[ym] / 100; inflAcum[ym] = (acumInpc - 1) * 100; });
 
-  const grafico = { labels: [], bcv: [], inflacion: [], portafolioUsd: [], portafolioBs: [] };
+    const grafico = { fechas: [], inicio: primera, hoy, labels: [], bcv: [], inflacion: [], portafolioUsd: [], portafolioBs: [] };
   puntos.forEach((p) => {
     grafico.labels.push(p.etiqueta);
+        grafico.fechas.push(p.fecha);
     const b = p.hoy ? (tasaHoy > 0 ? tasaHoy : null) : BCV_CIERRES[p.ym];
     grafico.bcv.push(b ? r2((b / bcvBase - 1) * 100) : null);
     grafico.inflacion.push(!p.hoy && inflAcum[p.ym] != null ? r2(inflAcum[p.ym]) : null);
@@ -209,13 +210,13 @@ function calcular({ portafolio, activos, lotes, series, tasaHoy, hoy }) {
     };
     const simbolos = barras.map((b) => b.simbolo);
     tec.accionesVsFisher = {
-      labels: pts.map((p) => p.etiqueta),
+            labels: pts.map((p) => p.etiqueta), fechas: pts.map((p) => p.fecha), inicio: primera, hoy,
       series: simbolos.map((s) => ({ ticker: s, data: pts.map((p) => rendBs(p.fecha, s)) })),
       fisher: fisherSerie
     };
     tec.rendimientoReal = {
       nominal: informe.rendimientoBs, real: informe.rendimientoReal, fisher: informe.inflacionPeriodo,
-      labels: pts.map((p) => p.etiqueta),
+            labels: pts.map((p) => p.etiqueta), fechas: pts.map((p) => p.fecha), inicio: primera, hoy,
       portafolio: pts.map((p) => rendBs(p.fecha, null)),
       fisherSerie
     };

@@ -197,7 +197,7 @@
     const izq = el('div', 'vp-actions-l');
     const nuevo = el('button', 'vp-btn vp-btn-ghost', '+ Crear otro portafolio'); nuevo.type = 'button';
     nuevo.addEventListener('click', abrirAviso);
-    const borrar = el('button', 'vp-btn vp-btn-danger', 'Eliminar portafolio'); borrar.type = 'button';
+    const borrar = el('button', 'vp-btn vp-btn-danger', 'Inactivar portafolio'); borrar.type = 'button';
     borrar.addEventListener('click', abrirEliminar);
     izq.appendChild(nuevo); izq.appendChild(borrar);
     const esBorrador = lotes.length === 0;
@@ -351,7 +351,7 @@
       <div class="vp-micon vp-micon-bad" aria-hidden="true">
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
       </div>
-      <h3 id="vpDelT">¿Estás seguro de que quieres eliminar este portafolio?</h3>
+      <h3 id="vpDelT">¿Estás seguro de que quieres inactivar este portafolio?</h3>
       <p id="vpDelP"></p>
       <div class="vp-error vp-del-err" id="vpDelErr" hidden></div>
       <div class="vp-mrow">
@@ -366,7 +366,7 @@
   function abrirEliminar() {
     const S = SEL(); const item = S && S.actual;
     if (!item) return;
-    del.querySelector('#vpDelP').textContent = 'Esta acción es irreversible. Se eliminará «' + S.etiqueta(item) + '».';
+        del.querySelector('#vpDelP').textContent = 'Se inactivará «' + S.etiqueta(item) + '». No se borra: quedará en la lista «Portafolio inactivado» y podrás activarlo cuando quieras.';
     errBox.hidden = true;
     let n = 5;
     okBtn.disabled = true; okBtn.textContent = 'Aceptar (' + n + ')';
@@ -384,9 +384,10 @@
   okBtn.addEventListener('click', async () => {
     const S = SEL(); const item = S && S.actual;
     if (!item) { cerrarEliminar(); return; }
-    okBtn.disabled = true; okBtn.textContent = 'Eliminando…'; errBox.hidden = true;
+    okBtn.disabled = true; okBtn.textContent = 'Inactivando…'; errBox.hidden = true;
     try {
-      await api('/api/portafolios/' + item.id, 'DELETE');
+          await api('/api/portafolios/' + item.id + '/inactivar', 'PUT');
+    if (window.TEG_INACTIVOS) window.TEG_INACTIVOS.refrescar();
       cerrarEliminar();
       await S.refrescar();
       if (!S.lista.length) { vacioInfo(); irAResumen(); } else { st.sucio = true; cargarInfo(); }

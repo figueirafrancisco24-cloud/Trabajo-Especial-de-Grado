@@ -59,20 +59,33 @@
     lista.appendChild(v);
   }
 
-  let seq = 0, ultimoId = null, ultimaVez = 0;
+    let seq = 0, ultimoId = null, ultimaVez = 0;
+  async function resolverId() {
+    for (let i = 0; i < 12; i++) {
+      const S = window.TEG_SEL;
+      if (S && S.id) return S.id;
+      await new Promise((ok) => setTimeout(ok, 250));
+    }
+    try {
+      const d = await api('/api/portafolios-lista');
+      const p = (d.portafolios || []).find((x) => x.lotes > 0) || (d.portafolios || [])[0];
+      return p ? p.id : null;
+    } catch (_) { return null; }
+  }
   async function cargar(forzar) {
     if (!lista) return;
+    const id = await resolverId();
     const S = window.TEG_SEL;
-    const id = S && S.id;
     if (!id) { ultimoId = null; sub.textContent = 'De tu portafolio'; mensaje('Aún no tienes compras registradas', 'Cuando guardes un portafolio, aquí verás tus últimas 5 compras.'); return; }
     if (!forzar && id === ultimoId && Date.now() - ultimaVez < 4000) return;
     const tok = ++seq;
     ultimoId = id; ultimaVez = Date.now();
-    sub.textContent = S.etiqueta(S.actual);
+    const item = S && S.lista.find((p) => p.id === id);
+    sub.textContent = item ? S.etiqueta(item) : 'De tu portafolio';
     try {
       const d = await api('/api/portafolios/' + id + '/ultimas-compras');
       if (tok !== seq) return;
-      if (!d.items.length) { mensaje('Sin compras registradas', 'Este portafolio todavía no tiene compras guardadas.'); return; }
+      if (!d.items.length) { mensaje('Sin compras registradas', 'Este portafolio no tiene compras guardadas. Ábrelo en Portafolio y completa el detalle de compras.'); return; }
       lista.innerHTML = '';
       d.items.forEach((c) => {
         const row = el('div', 'rl-row');

@@ -151,7 +151,7 @@
     act.appendChild(el('h2', 'vp-h2', 'Activos y compras'));
     const res = el('div', 'vp-resumen');
     res.appendChild(tile('Activos', String(d.activos.length)));
-    res.appendChild(tile('Lotes de compra', String(lotes.length)));
+    res.appendChild(tile('Lotes de compra', String(new Set(lotes.map((l) => String(l.fecha_compra).slice(0, 10))).size)));
     res.appendChild(tile('Total invertido', usd(total)));
     act.appendChild(res);
     if (!d.activos.length) {
@@ -169,7 +169,7 @@
       idd.appendChild(el('span', 'vp-tk-badge', a.simbolo));
       const nm = el('div');
       nm.appendChild(el('div', 'vp-tk-name', a.nombre || a.simbolo));
-      nm.appendChild(el('div', 'vp-tk-sum', ls.length ? (ls.length + (ls.length === 1 ? ' lote' : ' lotes') + ' · ' + usd(inv) + ' invertidos · ' + acc(cant) + ' acciones' + (cant > 0 ? ' · precio promedio ' + usd(inv / cant) : '')) : 'Sin compras registradas'));
+      if (!ls.length) nm.appendChild(el('div', 'vp-tk-sum', 'Sin compras registradas'));
       idd.appendChild(nm); th.appendChild(idd);
       if (a.bolsa) th.appendChild(el('span', 'vp-tag', a.bolsa));
       card.appendChild(th);

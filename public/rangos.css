@@ -1,0 +1,24 @@
+/* rangos.css — botones de rango y composición del portafolio */
+.rg-wrap { margin-top: 14px; }
+.rg-bar { display: flex; justify-content: space-between; gap: 6px; }
+.rg-btn {
+  flex: 1; background: transparent; border: 0; border-radius: 999px; padding: 7px 0; cursor: pointer;
+  color: var(--text-muted, #8a94a3); font: 600 13px var(--font, 'Inter', sans-serif); transition: background .15s, color .15s;
+}
+.rg-btn:hover { color: var(--text, #e7ecf2); }
+.rg-btn.active { background: #00d9a3; color: #04110d; }
+.cp-chart.is-neg .rg-btn.active { background: #ff5d73; color: #fff; }
+.rg-msg { margin-top: 8px; text-align: center; font-size: 12px; color: var(--text-muted, #8a94a3); line-height: 1.5; }
+.rg-wrap.is-loading .rg-bar { opacity: .6; }
+
+.cp-grid { align-items: start; }
+.cp-estado { padding: 28px 12px; text-align: center; color: var(--text-muted, #8a94a3); font-size: 13px; }
+.cp-row { cursor: pointer; }
+.cp-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 18px; }
+.cp-stats .istat .big { font-size: 18px; }
+.cp-precio { font: 700 32px var(--mono, 'JetBrains Mono', monospace); letter-spacing: -0.01em; }
+.cp-cambio { margin-top: 4px; font: 600 14px var(--mono, 'JetBrains Mono', monospace); }
+.cp-cambio.pos { color: #00d9a3; }
+.cp-cambio.neg { color: #ff5d73; }
+.cp-canvas { position: relative; height: 260px; margin-top: 12px; }
+@media (max-width: 900px) { .cp-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

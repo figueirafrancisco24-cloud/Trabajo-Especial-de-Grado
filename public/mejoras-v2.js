@@ -111,7 +111,7 @@
       body.appendChild(g);
       const r = el('div', 'inx-tiles');
       r.appendChild(tile('Activos', String(d.activos.length)));
-      r.appendChild(tile('Lotes de compra', String(lotes.length)));
+      r.appendChild(tile('Lotes de compra', String(new Set(lotes.map((l) => String(l.fecha_compra || l.fecha).slice(0, 10))).size)));
       r.appendChild(tile('Total invertido', usd(lotes.reduce((a, l) => a + Number(l.monto), 0))));
       body.appendChild(r);
       d.activos.forEach((a) => {

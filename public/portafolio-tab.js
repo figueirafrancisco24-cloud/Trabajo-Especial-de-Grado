@@ -34,7 +34,7 @@
   const tabs = el('div', 'ptabs');
   tabs.setAttribute('role', 'tablist');
   const bGraf = el('button', 'ptab active', 'Gráficos'); bGraf.type = 'button'; bGraf.dataset.v = 'graficos';
-  const bComp = el('button', 'ptab', 'Composición (ejemplo)'); bComp.type = 'button'; bComp.dataset.v = 'composicion';
+  const bComp = el('button', 'ptab', 'Composición'); bComp.type = 'button'; bComp.dataset.v = 'composicion';
   tabs.appendChild(bGraf); tabs.appendChild(bComp);
   barra.appendChild(tabs);
   const selWrap = el('div', 'pt-selwrap'); selWrap.hidden = true;

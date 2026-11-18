@@ -167,7 +167,7 @@ function calcular({ portafolio, activos, lotes, series, tasaHoy, hoy }) {
   const fuera = conRend.filter((b) => b.rendimiento <= -limite).map((b) => ({ simbolo: b.simbolo, rendimiento: b.rendimiento }));
 
   const informe = {
-    primeraCompra: primera, lotes: lotesOrd.length, activos: barras.length,
+    primeraCompra: primera, lotes: new Set(lotesOrd.map((l) => l.fecha)).size, activos: barras.length,
     invertido: r2(invertido), valorActual: r2(valorActual),
     ganancia: r2(valorActual - invertido), rendimientoUsd: r2(rUsd == null ? null : rUsd * 100),
     rendimientoBs: r2(rBs == null ? null : rBs * 100),

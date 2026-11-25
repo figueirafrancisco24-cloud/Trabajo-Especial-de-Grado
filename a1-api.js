@@ -1,6 +1,7 @@
 'use strict';
+const { simularDesdeBD } = require('./a1-simulacion-db');
   // LUMEN_SIMULACION_SWITCH_V1
-  const SIMULACION_ACTIVA = false;
+const SIMULACION_ACTIVA = false;
 
 const express = require('express');
 const rateLimit = require('express-rate-limit');
@@ -259,14 +260,7 @@ function registrarA1(app, requireAuth, pool) {
     }
   });
 
-    router.get('/simulacion/:ticker', async (req, res) => {
-    if (!SIMULACION_ACTIVA) {
-      return res.status(503).json({
-        simulacionSuspendida: true,
-        error: 'La simulación histórica está suspendida temporalmente. El análisis A1 sigue disponible.'
-      });
-    }
-
+  router.get('/simulacion/:ticker', async (req, res) => {
     const ticker = String(req.params.ticker || '')
       .trim()
       .toUpperCase();
@@ -275,83 +269,47 @@ function registrarA1(app, requireAuth, pool) {
       ? Number(req.query.anios)
       : NaN;
 
-    const montoCentavos = typeof req.query.centavos === 'string'
-      ? Number(req.query.centavos)
-      : NaN;
+    // Capital fijo de la simulación: 1.000 USD.
+    const montoCentavos = 100000;
 
     if (
       !/^[A-Z][A-Z0-9.-]{0,14}$/.test(ticker) ||
-      ![1,2, 3].includes(anios) ||
+      ![1, 2, 3].includes(anios) ||
       !Number.isSafeInteger(montoCentavos) ||
       montoCentavos <= 0 ||
       montoCentavos > 10000000000
     ) {
       return res.status(400).json({
         error:
-          'Revisa el ticker, el periodo de uno, dos o tres años '
-          + 'y el monto expresado en centavos.'
-      });
-    }
-
-    if (!process.env.FINNHUB_API_KEY?.trim()) {
-      return res.status(503).json({
-        error: 'El servicio de datos de empresa no está configurado.'
+          'Revisa el ticker y el periodo de uno, dos o tres años.'
       });
     }
 
     try {
-      const datosEmpresa = await conCache(
-        'perfil-simulacion:' + ticker,
-        async () => ({
-          empresa: await obtenerEmpresa(ticker)
-        })
-      );
-
-      if (datosEmpresa.empresa.moneda !== 'USD') {
-        return res.status(422).json({
-          error:
-            'Esta versión solo permite simular empresas '
-            + 'identificadas en USD.'
-        });
-      }
-
-      const carga = await obtenerHistoricoConCache(ticker);
-
-      const resultado = simularInversion({
-        historico: carga.historico,
+      const resultado = await simularDesdeBD({
+        pool,
+        ticker,
         montoCentavos,
         anios
       });
 
-      if (
-        !Array.isArray(resultado.puntos) ||
-        resultado.puntos.length < 2 ||
-        !Number.isFinite(resultado.valorFinal) ||
-        !Number.isFinite(resultado.ganancia) ||
-        !Number.isFinite(resultado.rendimientoPorcentual)
-      ) {
-        throw new Error('Resultado de simulación inválido.');
+      return res.json(resultado);
+    } catch (error) {
+      if (error.status === 400 || error.status === 422) {
+        return res.status(error.status).json({
+          codigo: error.codigo || 'PARAMETROS_INVALIDOS',
+          error: error.message
+        });
       }
 
-      res.json({
-        ...resultado,
-        moneda: 'USD',
-        historicoReutilizado: carga.reutilizado,
-        actualizacionFallida: carga.actualizacionFallida,
-        advertenciaHistorico: carga.advertencia,
-        permitirAsignacionCapital: false,
-        representaCompraReal: false
-      });
-    } catch {
       console.error(
-        `[A1 simulación ${ticker}] No se pudo completar la simulación.`
+        `[A1 simulación BD ${ticker}]`,
+        error.code || 'ERROR_INTERNO'
       );
 
-      res.status(502).json({
+      return res.status(500).json({
         error:
-          'No se pudo completar la simulación. '
-          + 'Puede faltar histórico suficiente o existir un problema '
-          + 'de acceso, cuota o disponibilidad del proveedor.'
+          'No se pudo consultar el histórico local de la simulación.'
       });
     }
   });

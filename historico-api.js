@@ -124,8 +124,8 @@ function construirRango({ lotes, series, tasaHoy }) {
     const base = indiceDesde(primera[s]);
     const data = new Array(n).fill(null);
     if (base >= 0) {
-      const b = precios[s][base] * bcv(fechas[base]);
-      for (let k = base; k < n; k++) data[k] = r2(((precios[s][k] * bcv(fechas[k])) / b - 1) * 100);
+      const b = precios[s][base];
+      for (let k = base; k < n; k++) data[k] = r2((precios[s][k] / b - 1) * 100);
     }
     return { ticker: s, data };
   });
@@ -135,7 +135,7 @@ function construirRango({ lotes, series, tasaHoy }) {
     lotes.forEach((l) => { if (l.fecha <= f) h[l.simbolo] = (h[l.simbolo] || 0) + Number(l.cantidad); });
     return h;
   };
-  const valor = (h, k) => Object.keys(h).reduce((a, s) => (precios[s] ? a + h[s] * precios[s][k] * bcv(fechas[k]) : a), 0);
+  const valor = (h, k, bs) => Object.keys(h).reduce((a, s) => (precios[s] ? a + h[s] * precios[s][k] * (bs ? bcv(fechas[k]) : 1) : a), 0);
 
   const port = new Array(n).fill(null);
   let cum = 1, iniciado = false, k0 = -1;
@@ -150,15 +150,111 @@ function construirRango({ lotes, series, tasaHoy }) {
     port[k] = r2((cum - 1) * 100);
   }
 
+  // LUMEN_FISHER_PERIODO_V2
+  // Acciones y portafolio en USD. Solo Fisher (inflacion y rendimiento real) en Bs.
+  const serieValor = (bs) => {
+    const val = new Array(n).fill(null), ap = new Array(n).fill(0);
+    if (k0 >= 0) {
+      let hPrev = tenencias(fechas[k0]);
+      val[k0] = valor(hPrev, k0, bs);
+      for (let k = k0 + 1; k < n; k++) {
+        const h = tenencias(fechas[k]);
+        val[k] = valor(h, k, bs);
+        ap[k] = val[k] - valor(hPrev, k, bs);   // compras nuevas (aportes)
+        hPrev = h;
+      }
+    }
+    return { val, ap };
+  };
+  const U = serieValor(false), B = serieValor(true);
+  const gananciaEntre = (S, a, b) => {
+    if (a < 0 || b < a || S.val[a] == null || S.val[b] == null) return null;
+    let ap = 0;
+    for (let k = a + 1; k <= b; k++) ap += S.ap[k];
+    return S.val[b] - S.val[a] - ap;
+  };
+  const rendCadena = (S, a, b) => {
+    if (a < 0 || b < a || S.val[a] == null) return null;
+    let cum = 1;
+    for (let k = a + 1; k <= b; k++) { const p = S.val[k - 1]; if (p > 0) cum *= (S.val[k] - S.ap[k]) / p; }
+    return (cum - 1) * 100;
+  };
+  const ganancia = U.val.map((v, k) => (k0 >= 0 && k >= k0 ? r2(gananciaEntre(U, k0, k)) : null));
+
+  // Ganancia o perdida en USD de cada posicion
+  out.forEach((o) => {
+    const s = o.ticker;
+    const b = indiceDesde(primera[s]);
+    o.ganancia = new Array(n).fill(null);
+    if (b < 0) return;
+    const cant = (f) => lotes.reduce((a, l) => (l.simbolo === s && l.fecha <= f ? a + Number(l.cantidad) : a), 0);
+    const v = (q, k) => q * precios[s][k];
+    let qPrev = cant(fechas[b]);
+    let ap = 0;
+    const v0 = v(qPrev, b);
+    o.ganancia[b] = 0;
+    for (let k = b + 1; k < n; k++) {
+      const q = cant(fechas[k]);
+      ap += v(q - qPrev, k);
+      qPrev = q;
+      o.ganancia[k] = r2(v(q, k) - v0 - ap);
+    }
+  });
+
+  // Fisher: se dibuja en los dias del periodo con INPC publicado (no se inventa inflacion)
   const pts = indiceInpc();
   const kb = k0 >= 0 ? k0 : indiceDesde(primeraGlobal);
   const fisher = new Array(n).fill(null);
+  let kF0 = -1, kF1 = -1;
   if (kb >= 0) {
-    const i0 = indiceEn(pts, T[kb]);
-    if (i0) for (let k = kb; k < n; k++) { const ik = indiceEn(pts, T[k]); if (ik) fisher[k] = r2((ik / i0 - 1) * 100); }
+    for (let k = kb; k < n; k++) {
+      if (indiceEn(pts, T[k]) != null) { if (kF0 < 0) kF0 = k; kF1 = k; }
+    }
+  }
+  if (kF0 >= 0) {
+    const i0 = indiceEn(pts, T[kF0]);
+    for (let k = kF0; k <= kF1; k++) {
+      const ik = indiceEn(pts, T[k]);
+      if (ik != null) fisher[k] = r2((ik / i0 - 1) * 100);
+    }
   }
 
-  return { ts: T.map((x) => x * 1000), series: out, portafolio: port, fisher, fisherDisponible: fisher.some((v) => v != null), hoy, desde: fechas[0] };
+  // Periodo completo en USD
+  const periodo = k0 >= 0 ? {
+    desde: fechas[k0], hasta: fechas[n - 1], rendimiento: r2(rendCadena(U, k0, n - 1)),
+    ganancia: r2(gananciaEntre(U, k0, n - 1)), valorInicial: r2(U.val[k0]), valorFinal: r2(U.val[n - 1])
+  } : null;
+
+  // Fisher en Bs: rendimiento del portafolio en Bs frente al INPC, misma ventana de fechas
+  let comparacion = null;
+  if (kF0 >= 0 && kF1 > kF0 && B.val[kF0] != null) {
+    const R = rendCadena(B, kF0, kF1);
+    const iA = indiceEn(pts, T[kF0]), iB = indiceEn(pts, T[kF1]);
+    const F = (iB / iA - 1) * 100;
+    let requerido = B.val[kF0] * (iB / iA - 1);
+    for (let k = kF0 + 1; k <= kF1; k++) {
+      if (B.ap[k]) requerido += B.ap[k] * (iB / indiceEn(pts, T[k]) - 1);
+    }
+    const gan = gananciaEntre(B, kF0, kF1);
+    comparacion = {
+      desde: fechas[kF0], hasta: fechas[kF1],
+      rendimientoBs: r2(R), gananciaBs: r2(gan),
+      fisher: r2(F),
+      real: r2(((1 + R / 100) / (1 + F / 100) - 1) * 100),
+      inflacionSupera: F > R,
+      inflacionBs: r2(requerido),
+      realBs: gan == null ? null : r2(gan - requerido)
+    };
+  }
+  const mesesInpc = Object.keys(INPC_MENSUAL).sort();
+
+  return {
+    ts: T.map((x) => x * 1000), series: out, portafolio: port, fisher,
+    fisherDisponible: kF0 >= 0 && kF1 > kF0, hoy, desde: fechas[0],
+    ganancia, valor: U.val.map(r2), bcv: fechas.map((f) => r2(bcv(f))),
+    periodo, comparacion,
+    inpc: { desde: mesesInpc[0] || null, hasta: mesesInpc[mesesInpc.length - 1] || null }
+  };
 }
 
 async function enLotes(items, tam, fn) {

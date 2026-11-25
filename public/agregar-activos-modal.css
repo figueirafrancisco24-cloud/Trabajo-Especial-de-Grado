@@ -1,0 +1,27 @@
+.alta-modal .alta-modal-detalle {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  max-height: 220px;
+  overflow-y: auto;
+  text-align: left;
+  margin: 0 0 24px;
+  padding: 14px;
+  color: var(--text, #e7ecf2);
+  background: var(--surface-2, #161c25);
+  border: 1px solid var(--border, #1f2733);
+  border-radius: 10px;
+  font-size: 13px;
+  line-height: 1.7;
+}
+.alta-modal .alta-modal-botones {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+.alta-modal .alta-modal-botones button { min-height: 44px; }
+.alta-modal .ge-card { max-height: calc(100dvh - 40px); overflow-y: auto; }
+@media(max-width:480px) {
+  .alta-modal .alta-modal-botones { flex-direction: column; }
+  .alta-modal .alta-modal-botones button { width: 100%; }
+}

@@ -1,0 +1,18 @@
+
+html.lumen-restaurando-vista main {
+  visibility: hidden !important;
+}
+html.lumen-restaurando-vista main * {
+  visibility: hidden !important;
+}
+html.lumen-restaurando-vista::after {
+  content: "Cargando…";
+  position: fixed;
+  top: 45%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  color: #8a94a3;
+  font: 400 14px system-ui, sans-serif;
+  pointer-events: none;
+  z-index: 100;
+}

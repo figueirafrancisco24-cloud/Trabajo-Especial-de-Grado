@@ -24,6 +24,7 @@ const PORT = process.env.PORT || 3000;
 const JWT_SECRET = process.env.JWT_SECRET;
 if (!JWT_SECRET) { console.error('Falta JWT_SECRET en .env'); process.exit(1); }
 const isProd = process.env.NODE_ENV === 'production';
+const sesionesLocales = require('./sesiones-locales.cjs')(JWT_SECRET);
 const pool = new Pool({ connectionString: process.env.DATABASE_URL });
 
 const CODE_TTL_MIN = 10;
@@ -104,14 +105,14 @@ async function validarCodigo(usuarioId, proposito, codigo) {
 }
 
 // ---------- Sesiones (varias cuentas) ----------
-const cookieOpts = { httpOnly: true, sameSite: 'strict', secure: isProd, maxAge: 7 * 24 * 3600 * 1000 };
+const cookieOpts = { httpOnly: true, sameSite: 'strict', secure: isProd, maxAge: 8 * 3600 * 1000 };
 function getAccounts(req) {
   let tokens = [];
   try { tokens = JSON.parse(req.cookies.lumen_accounts || '[]'); } catch (_) { tokens = []; }
   if (!Array.isArray(tokens)) tokens = [];
   const out = [];
   for (const t of tokens) {
-    try { const p = jwt.verify(t, JWT_SECRET); out.push({ token: t, id: p.id, usuario: p.usuario }); } catch (_) {}
+    try { const p = sesionesLocales.verificar(t); out.push({ token: t, id: p.id, usuario: p.usuario }); } catch (_) {}
   }
   return out;
 }
@@ -119,7 +120,7 @@ function writeAccounts(res, list) {
   res.cookie('lumen_accounts', JSON.stringify(list.map((a) => a.token)), cookieOpts);
 }
 function setSession(req, res, user) {
-  const token = jwt.sign({ id: user.id, usuario: user.usuario }, JWT_SECRET, { expiresIn: '7d' });
+  const token = sesionesLocales.crear(user);
   const list = getAccounts(req).filter((a) => a.id !== user.id);
   list.push({ token, id: user.id, usuario: user.usuario });
   while (list.length > MAX_ACCOUNTS) list.shift();
@@ -127,8 +128,8 @@ function setSession(req, res, user) {
   res.cookie('lumen_session', token, cookieOpts);
 }
 function requireAuth(req, res, next) {
-  try { req.user = jwt.verify(req.cookies.lumen_session, JWT_SECRET); next(); }
-  catch { res.status(401).json({ error: 'No autenticado.' }); }
+  try { req.user = sesionesLocales.verificar(req.cookies.lumen_session); next(); }
+  catch { res.clearCookie('lumen_session'); res.clearCookie('lumen_accounts'); res.status(401).json({ error: 'Sesion vencida. Inicia sesion nuevamente.' }); }
 }
 const wrap = (fn) => (req, res) => fn(req, res).catch((e) => {
   if (e.status) return res.status(e.status).json({ error: e.message });
@@ -261,6 +262,22 @@ app.post('/api/auth/reset', wrap(async (req, res) => {
 }));
 
 // ---------- Cuentas y sesión ----------
+
+// LUMEN_SESIONES_LOCALES_V1: solo proceso local; no usar en multiples instancias.
+app.get('/api/auth/estado', requireAuth, (req, res) => {
+  res.set('Cache-Control','no-store');
+  res.json(sesionesLocales.estado(req.cookies.lumen_session));
+});
+app.post('/api/auth/actividad', requireAuth, (req, res) => {
+  const origen=req.get('origin');
+  const esperado=req.protocol+'://'+req.get('host');
+  if (req.get('X-Lumen-Activity') !== '1' || (origen && origen!==esperado)) {
+    return res.status(403).json({error:'Origen de actividad no permitido.'});
+  }
+  res.set('Cache-Control','no-store');
+  res.json(sesionesLocales.actividad(req.cookies.lumen_session));
+});
+
 app.get('/api/auth/me', requireAuth, (req, res) => res.json({ usuario: req.user.usuario, id: req.user.id }));
 
 app.get('/api/auth/accounts', requireAuth, (req, res) => {
@@ -279,8 +296,13 @@ app.post('/api/auth/switch', requireAuth, (req, res) => {
 app.post('/api/auth/logout', (req, res) => {
   const all = !!(req.body && req.body.all);
   let actualId = null;
-  try { actualId = jwt.verify(req.cookies.lumen_session, JWT_SECRET).id; } catch (_) {}
-  const restantes = all ? [] : getAccounts(req).filter((a) => a.id !== actualId);
+  try { actualId = sesionesLocales.verificar(req.cookies.lumen_session).id; } catch (_) {}
+  const cuentasDisponibles = getAccounts(req);
+  for (const cuenta of cuentasDisponibles) {
+    if (all || cuenta.id === actualId) sesionesLocales.revocar(cuenta.token);
+  }
+  sesionesLocales.revocar(req.cookies.lumen_session);
+  const restantes = all ? [] : cuentasDisponibles.filter((a) => a.id !== actualId);
   if (!restantes.length) {
     res.clearCookie('lumen_session'); res.clearCookie('lumen_accounts');
     return res.json({ ok: true, next: null });
@@ -324,7 +346,7 @@ registrarA1(app, requireAuth, pool);
 app.get('/index.html', (req, res) => res.redirect('/'));
 app.use(express.static(path.join(__dirname, 'public'), { index: false }));
 app.get('/', (req, res) => {
-  try { jwt.verify(req.cookies.lumen_session, JWT_SECRET); res.sendFile(path.join(__dirname, 'public', 'index.html')); }
+  try { sesionesLocales.verificar(req.cookies.lumen_session); res.sendFile(path.join(__dirname, 'public', 'index.html')); }
   catch { res.redirect('/login'); }
 });
 app.get('/login', (req, res) => res.sendFile(path.join(__dirname, 'public', 'login.html')));

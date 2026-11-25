@@ -1,7 +1,7 @@
 (() => {
   'use strict';
   // LUMEN_SIMULACION_SWITCH_V1
-  const SIMULACION_ACTIVA = false;
+  const SIMULACION_ACTIVA = true;
 
   const S = {
     perfil: null,
@@ -723,114 +723,187 @@
         : null;
   }
 
-  function grafica(puntos) {
+  function grafica(puntos, capitalInicial) {
     if (
-      !Array.isArray(puntos)
+      !Number.isFinite(capitalInicial)
+      || capitalInicial <= 0
+      || !Array.isArray(puntos)
       || puntos.length < 2
       || puntos.length > 1000
-      || puntos.some(punto =>
-        !Number.isFinite(punto.valor)
-        || punto.valor <= 0
+      || puntos.some(p =>
+        !Number.isFinite(p.valor) || p.valor <= 0
       )
     ) {
       throw new Error('Serie histórica no válida.');
     }
 
-    const tiempos = puntos.map(punto =>
-      Date.parse(punto.fecha + 'T00:00:00Z')
+    const tiempos = puntos.map(p =>
+      Date.parse(p.fecha + 'T00:00:00Z')
     );
 
-    if (
-      tiempos.some((tiempo, indice) =>
-        !Number.isFinite(tiempo)
-        || (
-          indice > 0
-          && tiempo <= tiempos[indice - 1]
-        )
-      )
-    ) {
+    if (tiempos.some((t, i) =>
+      !Number.isFinite(t) || (i > 0 && t <= tiempos[i - 1])
+    )) {
       throw new Error('Fechas históricas no válidas.');
     }
 
-    function crear(tag, atributos = {}, texto) {
-      const nodo = document.createElementNS(
-        'http://www.w3.org/2000/svg',
-        tag
+    if (Math.abs(puntos[0].valor - capitalInicial) > 0.011) {
+      throw new Error(
+        'El primer punto no coincide con el capital inicial.'
+      );
+    }
+
+    const rendimientos = puntos.map(p =>
+      (p.valor / capitalInicial - 1) * 100
+    );
+
+    if (rendimientos.some(r => !Number.isFinite(r))) {
+      throw new Error('Rendimientos históricos no válidos.');
+    }
+
+    function crear(tag, atributos = {}, contenido) {
+      const n = document.createElementNS(
+        'http://www.w3.org/2000/svg', tag
       );
 
       for (const [clave, valor] of Object.entries(atributos)) {
-        nodo.setAttribute(clave, String(valor));
+        n.setAttribute(clave, String(valor));
       }
 
-      if (texto) nodo.textContent = texto;
-      return nodo;
+      if (contenido != null) n.textContent = String(contenido);
+      return n;
     }
 
-    const maximo = Math.max(
-      ...puntos.map(punto => punto.valor)
-    ) * 1.05;
+    const formato = valor => {
+      const v = Math.abs(valor) < 0.005 ? 0 : valor;
+      return (v > 0 ? '+' : '') + num(v) + ' %';
+    };
 
-    const x = indice => 85 + 445
-      * (tiempos[indice] - tiempos[0])
+    const minimo = Math.min(0, ...rendimientos);
+    const maximo = Math.max(0, ...rendimientos);
+    const margen = Math.max((maximo - minimo) * 0.12, 1);
+    const inferior = minimo - margen;
+    const superior = maximo + margen;
+
+    const izquierda = 92;
+    const derecha = 620;
+    const arriba = 36;
+    const abajo = 240;
+
+    const x = i => izquierda
+      + (derecha - izquierda)
+      * (tiempos[i] - tiempos[0])
       / (tiempos[tiempos.length - 1] - tiempos[0]);
 
-    const y = valor => 175 - 150 * valor / maximo;
+    const y = valor => abajo
+      - (valor - inferior)
+      / (superior - inferior)
+      * (abajo - arriba);
 
     const svg = crear('svg', {
-      viewBox: '0 0 550 215',
+      viewBox: '0 0 650 285',
       role: 'img',
       class: 'a1v-grafica'
     });
 
-    svg.append(crear(
-      'title',
-      {},
-      'Evolución mensual del capital hipotético; eje vertical desde cero.'
-    ));
+    svg.append(
+      crear('title', {},
+        'Rendimiento acumulado del precio, en porcentaje'
+      ),
+      crear('desc', {},
+        'Cada punto compara el valor hipotético con el capital inicial. '
+        + 'La línea de cero separa ganancias y pérdidas. '
+        + 'Son observaciones mensuales, sin dividendos, comisiones '
+        + 'ni impuestos.'
+      ),
+      crear('text', {
+        x: izquierda,
+        y: 18,
+        fill: 'currentColor',
+        'font-size': 12
+      }, 'Rendimiento acumulado (%)')
+    );
 
-    for (const proporcion of [0, 0.5, 1]) {
-      const posicion = y(maximo * proporcion);
+    for (let i = 0; i <= 4; i++) {
+      const valor = inferior + (superior - inferior) * i / 4;
 
       svg.append(
         crear('line', {
-          x1: 85,
-          x2: 530,
-          y1: posicion,
-          y2: posicion,
+          x1: izquierda,
+          x2: derecha,
+          y1: y(valor),
+          y2: y(valor),
           stroke: 'currentColor',
-          'stroke-opacity': 0.18
+          'stroke-opacity': 0.15
         }),
         crear('text', {
-          x: 78,
-          y: posicion + 4,
+          x: izquierda - 12,
+          y: y(valor) + 4,
           'text-anchor': 'end',
           fill: 'currentColor',
-          'font-size': 11
-        }, dinero(maximo * proporcion))
+          'font-size': 12
+        }, formato(valor))
       );
     }
 
     svg.append(
-      crear('path', {
-        d: puntos.map((punto, indice) =>
-          `${indice ? 'L' : 'M'} ${x(indice)} ${y(punto.valor)}`
-        ).join(' '),
-        fill: 'none',
-        stroke: '#00d9a3',
-        'stroke-width': 2.5
+      crear('line', {
+        x1: izquierda,
+        x2: derecha,
+        y1: y(0),
+        y2: y(0),
+        stroke: 'currentColor',
+        'stroke-opacity': 0.65,
+        'stroke-dasharray': '5 4'
       }),
       crear('text', {
-        x: 85,
-        y: 204,
+        x: derecha - 4,
+        y: y(0) - 7,
+        'text-anchor': 'end',
         fill: 'currentColor',
         'font-size': 11
+      }, '0 % · capital inicial')
+    );
+
+    const curva = crear('path', {
+      d: rendimientos.map((r, i) =>
+        `${i ? 'L' : 'M'} ${x(i)} ${y(r)}`
+      ).join(' '),
+      fill: 'none',
+      stroke: '#00d9a3',
+      'stroke-width': 2.5
+    });
+
+    svg.append(curva);
+
+    rendimientos.forEach((r, i) => {
+      const punto = crear('circle', {
+        cx: x(i),
+        cy: y(r),
+        r: 4,
+        fill: r < 0 ? '#ff8585' : '#00d9a3'
+      });
+
+      punto.append(crear('title', {},
+        fecha(puntos[i].fecha) + ': ' + formato(r)
+      ));
+
+      svg.append(punto);
+    });
+
+    svg.append(
+      crear('text', {
+        x: izquierda,
+        y: 270,
+        fill: 'currentColor',
+        'font-size': 12
       }, fecha(puntos[0].fecha)),
       crear('text', {
-        x: 530,
-        y: 204,
+        x: derecha,
+        y: 270,
+        'text-anchor': 'end',
         fill: 'currentColor',
-        'font-size': 11,
-        'text-anchor': 'end'
+        'font-size': 12
       }, fecha(puntos[puntos.length - 1].fecha))
     );
 
@@ -846,17 +919,10 @@
     panel.innerHTML = `
       <h3>Simulación histórica</h3>
       <div class="a1v-controles">
-        <label>
-          Monto USD
-          <input
-            class="cp-input"
-            data-monto
-            inputmode="decimal"
-            type="text"
-            maxlength="12"
-            value="1000"
-          >
-        </label>
+        <div class="a1v-capital-fijo">
+          <span>Capital hipotético inicial</span>
+          <strong>1.000 USD</strong>
+        </div>
         <label>
           Periodo
           <select class="cp-select" data-periodo>
@@ -868,12 +934,13 @@
       </div>
     `;
 
-    const monto = panel.querySelector('[data-monto]');
+    const CAPITAL_CENTAVOS = 100000;
     const periodo = panel.querySelector('[data-periodo]');
     const estado = el('p', 'a1v-nota');
     const salida = el('div');
 
     estado.setAttribute('role', 'status');
+    estado.setAttribute('aria-live', 'polite');
     panel.append(estado, salida);
     $('a1SimResumenHost').append(panel);
 
@@ -884,15 +951,14 @@
       if (!vigente(empresa)) return;
 
       const numero = ++secuencia;
-      const centavos = montoCentavos(monto.value);
+      const centavos = CAPITAL_CENTAVOS;
       const anios = Number(periodo.value);
 
       salida.replaceChildren();
 
-      if (centavos === null) {
+      if (![1, 2, 3].includes(anios)) {
         estado.textContent =
-          'Monto positivo, hasta dos decimales '
-          + 'y sin separadores de miles.';
+          'Selecciona un periodo de uno, dos o tres años.';
         return;
       }
 
@@ -932,17 +998,17 @@
           throw new Error('Simulación no válida.');
         }
 
-        const grafico = grafica(datos.puntos);
+        const grafico = grafica(datos.puntos, datos.capitalInicial);
         guardarLimitado(cacheSim, clave, datos);
 
         const resumen = el('div', 'a1v-sim-totales');
 
         resumen.append(
-          el('div', '', 'Valor final: ' + dinero(datos.valorFinal)),
+          el('div', '', 'Valor hipotético final: ' + dinero(datos.valorFinal)),
           el(
             'div',
             '',
-            (datos.ganancia >= 0 ? 'Ganancia: ' : 'Pérdida: ')
+            (datos.ganancia >= 0 ? 'Ganancia hipotética: ' : 'Pérdida hipotética: ')
               + dinero(Math.abs(datos.ganancia))
           ),
           el(
@@ -952,32 +1018,35 @@
           )
         );
 
-        salida.append(
-          resumen,
-          grafico,
-          el(
-            'p',
-            'a1v-nota',
-            `${fecha(datos.desde)} a ${fecha(datos.hasta)}`
-              + ' · Observaciones mensuales. '
-              + 'Sin comisiones ni impuestos. '
-              + 'Histórico, no proyección.'
-          )
+        const formatoUSD = valor =>
+          new Intl.NumberFormat('es-VE', {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
+          }).format(valor) + ' USD';
+
+        const variacion = datos.rendimientoPorcentual;
+        const signo = variacion > 0 ? '+' : '';
+        const accion = datos.ganancia > 0
+          ? 'habrías ganado'
+          : datos.ganancia < 0
+            ? 'habrías perdido'
+            : 'no habrías ganado ni perdido';
+
+        const leyenda = el(
+          'p',
+          'a1v-sim-leyenda',
+          datos.ganancia === 0
+            ? `Si hubieras invertido 1.000 USD el ${fecha(datos.desde)}, `
+              + `al ${fecha(datos.hasta)} ${accion} (0 %).`
+            : `Si hubieras invertido 1.000 USD el ${fecha(datos.desde)}, `
+              + `al ${fecha(datos.hasta)} ${accion} `
+              + `${formatoUSD(Math.abs(datos.ganancia))} `
+              + `(${signo}${num(variacion)} %).`
         );
 
-        if (
-          datos.advertenciaHistorico
-          || datos.actualizacionFallida
-        ) {
-          salida.append(el(
-            'p',
-            'a1v-error',
-            datos.advertenciaHistorico
-              || 'Se utiliza una descarga anterior.'
-          ));
-        }
-
+        salida.append(resumen, grafico, leyenda);
         estado.textContent = '';
+
       } catch (error) {
         if (
           vigente(empresa)
@@ -988,13 +1057,6 @@
       }
     }
 
-    monto.addEventListener('input', () => {
-      secuencia++;
-      clearTimeout(espera);
-      salida.replaceChildren();
-      estado.textContent = 'Actualizando monto…';
-      espera = setTimeout(calcular, 650);
-    });
 
     periodo.addEventListener('change', () => {
       clearTimeout(espera);
@@ -1004,7 +1066,6 @@
     if (empresa.moneda === 'USD') {
       calcular();
     } else {
-      monto.disabled = true;
       periodo.disabled = true;
       estado.textContent =
         'Simulación disponible solo para empresas identificadas en USD.';

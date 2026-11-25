@@ -739,6 +739,7 @@
 
   // Lo consulta logo-inicio.js para saber si hay cambios sin guardar
   window.TEG_CP = {
+    crearBuscadorActivos: crearBuscador,
     continuarBorrador,
     haySinGuardar() {
       if (!panel.classList.contains('active')) return false;

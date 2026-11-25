@@ -113,6 +113,7 @@
     input.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); guardar(); } else if (e.key === 'Escape') volver(); });
   }
 
+
   function pintarInfo(d, item) {
     vInfo.innerHTML = '';
     const wrap = el('div', 'vp-info');
@@ -193,6 +194,21 @@
     wrap.appendChild(act);
 
     // Acciones: [+ Crear otro portafolio] [Eliminar portafolio] ........ [Ver gráficos y análisis]
+    // LUMEN_ALTA_MULTIPLE_V2
+    const agregar = el('button', 'vp-btn vp-btn-primary', '+ Agregar activos');
+    agregar.type = 'button';
+    agregar.addEventListener('click', async () => {
+      agregar.disabled = true;
+      try {
+        if (typeof window.TEG_ALTA?.abrir !== 'function') {
+          throw new Error('No se cargo la pantalla de agregar activos. Recarga la pagina.');
+        }
+        await window.TEG_ALTA.abrir(Number(p.id), SEL().etiqueta(item));
+      } catch (error) { window.alert(error.message); }
+      finally { agregar.disabled = false; }
+    });
+    act.append(agregar);
+
     const pie = el('div', 'vp-actions');
     const izq = el('div', 'vp-actions-l');
     const nuevo = el('button', 'vp-btn vp-btn-ghost', '+ Crear otro portafolio'); nuevo.type = 'button';

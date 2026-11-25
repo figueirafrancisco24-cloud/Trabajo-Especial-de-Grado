@@ -97,8 +97,8 @@
       const hayFisher = (t.accionesVsFisher.fisher || []).filter((v) => v != null).length > 1;
       const sub = card('tecChartCard').querySelector('.card-head .muted');
 if (sub) sub.textContent = hayFisher
-  ? 'Rendimiento en Bs acumulado (%) · Fisher (inflación INPC) en naranja'
-  : 'Rendimiento en Bs acumulado (%) · Fisher aparecerá cuando el BCV publique la inflación del mes de tu compra';
+  ? 'Rendimiento en USD acumulado (%) · Fisher (inflación INPC) en naranja'
+  : 'Rendimiento en USD acumulado (%) · Fisher aparecerá cuando el BCV publique la inflación del mes de tu compra';
 const subReal = card('tecRealCard').querySelector('.card-head .muted');
 if (subReal) subReal.textContent = hayFisher
   ? 'Rendimiento total del portafolio frente a la inflación'

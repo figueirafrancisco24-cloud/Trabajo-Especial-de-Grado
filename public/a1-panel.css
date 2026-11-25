@@ -36,3 +36,112 @@
 #a1Simulacion > .a1v-card { max-width: 780px; margin: auto; }
 @media(max-width:900px) { #a1Panel .a1v-grid { grid-template-columns: 1fr; } #a1Panel .a1v-financieros { grid-template-columns: repeat(2,minmax(0,1fr)); } }
 @media(max-width:540px) { #a1Panel .a1v-cabecera { grid-template-columns: 1fr; } #a1Panel .a1v-cabecera .a1v-precio { grid-column: 1; grid-row: auto; } #a1Panel .a1v-financieros { grid-template-columns: 1fr; } #a1Panel .a1v-opcion { font-size: .85rem; } }
+
+
+/* LUMEN_SIMULACION_CAPITAL_FIJO_V1 */
+#a1Panel .a1v-capital-fijo {
+  display: grid;
+  gap: 6px;
+  flex: 1 1 210px;
+  padding: 16px;
+  border: 1px solid rgba(0, 217, 163, .35);
+  border-radius: 12px;
+  background: rgba(0, 217, 163, .06);
+}
+#a1Panel .a1v-capital-fijo strong {
+  font-size: clamp(1.3rem, 3vw, 1.8rem);
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+#a1Panel .a1v-capital-fijo small {
+  opacity: .8;
+}
+#a1Panel .a1v-sim .a1v-controles {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 16px;
+}
+#a1Panel .a1v-sim .a1v-controles label {
+  display: grid;
+  gap: 8px;
+  align-content: center;
+  flex: 1 1 170px;
+}
+#a1Panel .a1v-sim-totales {
+  display: grid;
+  gap: 10px;
+  margin: 18px 0;
+  font-variant-numeric: tabular-nums;
+}
+#a1Panel .a1v-sim .a1v-grafica {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+
+/* LUMEN_SIMULACION_COMPACTA_V2 */
+#a1Panel .a1v-sim .a1v-controles {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 16px;
+  margin: 16px 0;
+}
+#a1Panel .a1v-sim .a1v-capital-fijo {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+#a1Panel .a1v-sim .a1v-capital-fijo > span,
+#a1Panel .a1v-sim .a1v-controles > label {
+  font-size: 13px;
+  line-height: 20px;
+}
+#a1Panel .a1v-sim .a1v-controles > label {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
+  align-content: start;
+}
+#a1Panel .a1v-sim .a1v-capital-fijo > strong {
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--border-strong, #2a3441);
+  border-radius: 8px;
+  background: rgba(0, 217, 163, .04);
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+}
+#a1Panel .a1v-sim .a1v-controles select {
+  box-sizing: border-box;
+  width: 100%;
+  height: 44px;
+  min-height: 44px;
+  margin: 0;
+}
+#a1Panel .a1v-sim p[role="status"]:empty {
+  display: none;
+}
+#a1Panel .a1v-sim .a1v-sim-leyenda {
+  margin: 10px 0 0;
+  color: var(--text-muted, #8a94a3);
+  font-size: 12px;
+  line-height: 1.55;
+}
+@media (max-width: 420px) {
+  #a1Panel .a1v-sim .a1v-controles {
+    grid-template-columns: 1fr;
+  }
+}

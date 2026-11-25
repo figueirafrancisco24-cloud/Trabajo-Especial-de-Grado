@@ -69,33 +69,115 @@
     tecRealChart: { card: 'tecRealCard', tipo: 'real', rango: RANGO_TEC, seq: 0 }
   };
 
+  // LUMEN_FISHER_PERIODO_V2
+  const PALETA = ['#00d9a3', '#5aa9ff', '#b18cff', '#ff6fae', '#ffd166', '#4dd0e1'];
+  const FISHER_COL = '#ff8a3d';
+  const okN = (v) => v != null && Number.isFinite(Number(v));
+  const sgn = (v) => (v > 0 ? '+' : v < 0 ? '−' : '');
+  const pctTxt = (v) => (okN(v) ? sgn(v) + num(Math.abs(v), 2) + ' %' : '—');
+  const usdTxt = (v) => (okN(v) ? sgn(v) + '$' + num(Math.abs(v), 2) : '—');
+  const bsTxt = (v) => (okN(v) ? sgn(v) + 'Bs ' + num(Math.abs(v), 2) : '—');
+  const fIso = (f) => (f ? f.slice(8, 10) + '/' + f.slice(5, 7) + '/' + f.slice(0, 4) : '');
+  const mIso = (ym) => (ym ? ym.slice(5, 7) + '/' + ym.slice(0, 4) : '');
+
+  // Reconstruye los datasets desde cero: no quedan restos de la serie anterior
   function aplicarDatos(chart, d, cfg) {
     const n = d.ts.length;
-    const pts = (arr) => arr.map((v, i) => ({ x: i, y: v }));
-    chart.data.labels = [];
-    chart.data.datasets.forEach((ds) => {
-      let arr = null;
-      if (ds.label === 'Fisher') arr = d.fisher;
-      else if (cfg.tipo === 'acciones') { const s = d.series.find((x) => x.ticker === ds.label); arr = s ? s.data : null; }
-      else arr = d.portafolio;
-      ds.data = arr ? pts(arr) : [];
-      ds.pointRadius = n > 60 ? 0 : 3; ds.pointHoverRadius = 4; ds.spanGaps = false;
-    });
+    const pts = (arr) => (arr || []).map((v, i) => ({ x: i, y: okN(v) ? Number(v) : null }));
+    const previos = new Map(chart.data.datasets.map((ds) => [ds.label, ds]));
+    const comunes = { pointRadius: n > 60 ? 0 : 2, pointHoverRadius: 4, pointHitRadius: 8, spanGaps: false, tension: 0.15 };
+    const crear = (label, data, i, extra) => {
+      const p = previos.get(label) || {};
+      const color = p.borderColor || (label === 'Fisher' ? FISHER_COL : PALETA[i % PALETA.length]);
+      return Object.assign({
+        label, data: pts(data), borderColor: color,
+        backgroundColor: p.backgroundColor || color, pointBackgroundColor: color,
+        borderWidth: p.borderWidth || 2, fill: !!p.fill, order: p.order
+      }, comunes, extra || {});
+    };
+    const datasets = cfg.tipo === 'acciones'
+      ? d.series.map((s, i) => crear(s.ticker, s.data, i, { _usd: s.ganancia || null }))
+      : [crear('Portafolio', d.portafolio, 0, { _usd: d.ganancia || null })];
+    datasets.push(crear('Fisher', d.fisher, 0, { borderDash: [6, 4], fill: false, order: 0, borderWidth: 2.5 }));
+    chart.data = { labels: [], datasets };
+
     const o = chart.options;
     o.scales.x = {
       type: 'linear', min: 0, max: Math.max(1, n - 1),
       ticks: { display: false }, grid: { color: 'rgba(255,255,255,0.03)', drawTicks: false }, border: { color: '#1f2733' }
     };
     o.scales.y = {
-      suggestedMin: 0, suggestedMax: 100,
-      ticks: { stepSize: 20, color: COL.faint, callback: (v) => v + '%', font: { family: MONO, size: 11 } },
+      grace: '5%',
+      ticks: { maxTicksLimit: 8, color: COL.faint, callback: (v) => Math.round(v) + '%', font: { family: MONO, size: 11 } },
       grid: { color: 'rgba(255,255,255,0.04)' }, border: { color: '#1f2733' }
     };
     const tt = (o.plugins && o.plugins.tooltip) || {};
-    o.plugins.tooltip = Object.assign({}, tt, { callbacks: Object.assign({}, tt.callbacks, {
-      title: (items) => (items.length ? fmtFecha(d.ts[Math.round(items[0].parsed.x)], cfg.rango) : '')
-    }) });
+    o.plugins.tooltip = Object.assign({}, tt, {
+      filter: (it) => it.parsed && it.parsed.y != null,
+      callbacks: Object.assign({}, tt.callbacks, {
+        title: (items) => (items.length ? fmtFecha(d.ts[Math.round(items[0].parsed.x)], cfg.rango) : ''),
+        label: (c) => {
+          const y = c.parsed.y;
+          if (c.dataset.label === 'Fisher') return ' Fisher (inflación en Bs): ' + pctTxt(y);
+          const m = c.dataset._usd ? c.dataset._usd[c.dataIndex] : null;
+          return ' ' + c.dataset.label + ': ' + pctTxt(y) + (okN(m) ? ' · ' + usdTxt(m) : '');
+        }
+      })
+    });
     chart.update('none');
+  }
+
+  // Resumen breve bajo la grafica y tarjetas de Rendimiento real vs. Fisher
+  function resumirPeriodo(card, wrap, d, cfg) {
+    let nota = wrap.querySelector('.rg-nota');
+    if (!nota) { nota = el('div', 'rg-msg rg-nota'); wrap.appendChild(nota); }
+    const c = d.comparacion, p = d.periodo;
+    const lineas = [];
+    if (p) lineas.push('Periodo ' + cfg.rango + ' (' + fIso(p.desde) + ' – ' + fIso(p.hasta) + '): portafolio ' + pctTxt(p.rendimiento) + ' · ' + usdTxt(p.ganancia) + '.');
+    if (c) {
+      lineas.push('Fisher en Bs (' + fIso(c.desde) + ' – ' + fIso(c.hasta) + '): '
+        + (c.inflacionSupera
+          ? 'la inflación (' + pctTxt(c.fisher) + ') supera al portafolio en Bs (' + pctTxt(c.rendimientoBs) + ').'
+          : 'el portafolio en Bs (' + pctTxt(c.rendimientoBs) + ') supera a la inflación (' + pctTxt(c.fisher) + ').')
+        + ' Rendimiento real: ' + pctTxt(c.real) + ' · ' + bsTxt(c.realBs) + '.');
+    } else {
+      lineas.push('Fisher no se dibuja en este periodo: el BCV ha publicado el INPC hasta ' + mIso(d.inpc && d.inpc.hasta) + '.');
+    }
+    nota.replaceChildren(...lineas.map((t) => el('div', null, t)));
+    nota.hidden = false;
+
+    if (!card) return;
+    const sub = card.querySelector('.card-head .muted');
+    if (cfg.tipo === 'acciones') {
+      if (sub) sub.textContent = 'Rendimiento en USD acumulado (%) · Fisher (inflación INPC en Bs) en naranja';
+      return;
+    }
+    if (sub) sub.textContent = 'Rendimiento del portafolio en USD · Fisher y rendimiento real en Bs';
+    const cls = (v) => (v == null ? '' : v >= 0 ? 'pos' : 'neg');
+    const set = (k, rot, v, linea, clase) => {
+      const nodo = card.querySelector('[data-k="' + k + '"]');
+      if (!nodo) return;
+      nodo.textContent = pctTxt(v);
+      nodo.className = 'real-tile-val' + (clase ? ' ' + clase : '');
+      const lab = nodo.parentElement.querySelector('.real-tile-label');
+      if (lab) lab.textContent = rot;
+      let s = nodo.parentElement.querySelector('.real-tile-bs');
+      if (!s) {
+        s = el('div', 'real-tile-bs');
+        s.style.cssText = 'margin-top:6px;font-size:12px;color:var(--text-muted,#8a94a3);font-variant-numeric:tabular-nums';
+        nodo.after(s);
+      }
+      s.textContent = linea || '';
+    };
+    set('nominal', 'Rendimiento (' + cfg.rango + ', USD)', p ? p.rendimiento : null, p ? usdTxt(p.ganancia) : '', cls(p && p.rendimiento));
+    if (c) {
+      set('real', 'Rendimiento real (Bs)', c.real,
+        c.realBs == null ? '' : bsTxt(c.realBs) + (c.inflacionSupera ? ' frente a la inflación' : ' sobre la inflación'), cls(c.real));
+      set('fisher', 'Fisher (inflación, Bs)', c.fisher, bsTxt(c.inflacionBs) + ' para igualarla', '');
+    } else {
+      set('real', 'Rendimiento real (Bs)', null, 'Sin INPC publicado en el periodo', '');
+      set('fisher', 'Fisher (inflación, Bs)', null, 'INPC hasta ' + mIso(d.inpc && d.inpc.hasta), '');
+    }
   }
 
   async function cargarTec(canvasId) {
@@ -106,6 +188,7 @@
     const msg = wrap.querySelector('.rg-msg');
     const seq = ++cfg.seq;
     wrap.classList.add('is-loading'); msg.hidden = true;
+    const notaPrev = wrap.querySelector('.rg-nota'); if (notaPrev) notaPrev.hidden = true;
     const pid = TEC.id || (window.TEG_SEL && window.TEG_SEL.id);
     try {
       if (!pid) throw new Error('Elige un portafolio para ver la gráfica.');
@@ -115,7 +198,7 @@
       if (!chart) return;
       if (d.sinCompras || d.vacio) { msg.textContent = 'No hay precios disponibles para este periodo.'; msg.hidden = false; return; }
       aplicarDatos(chart, d, cfg);
-      if (!d.fisherDisponible) { msg.textContent = 'Fisher no se muestra en este periodo: el BCV aún no publica la inflación de estos meses.'; msg.hidden = false; }
+      resumirPeriodo(card, wrap, d, cfg);
     } catch (e) { if (seq === cfg.seq) { msg.textContent = e.message; msg.hidden = false; } }
     finally { if (seq === cfg.seq) wrap.classList.remove('is-loading'); }
   }

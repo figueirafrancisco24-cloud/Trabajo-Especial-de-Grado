@@ -320,6 +320,80 @@ function registrarPortafolios(app, requireAuth, pool, wrap) {
     res.json({ ok: true, id, modo });
   }));
 
+
+
+  // LUMEN_ALTA_MULTIPLE_V2: activos nuevos, una primera compra por simbolo.
+  app.post('/api/portafolios/:id/incorporaciones', requireAuth, wrap(async (req,res)=>{
+    const id=idParam(req);
+    if (!id) return res.status(400).json({error:'Portafolio inválido.'});
+    if (excedeLimite('incorporar:'+req.user.id,10)) return res.status(429).json({error:'Espera un minuto antes de repetir.'});
+    const entradas=req.body?.compras;
+    if (!Array.isArray(entradas) || !entradas.length || entradas.length>MAX_ACTIVOS) {
+      return res.status(400).json({error:'Selecciona entre 1 y '+MAX_ACTIVOS+' activos nuevos.'});
+    }
+    const propietario=await pool.query('SELECT id FROM portafolios WHERE id=$1 AND usuario_id=$2 AND activo=TRUE',[id,req.user.id]);
+    if (!propietario.rowCount) return res.status(404).json({error:'Portafolio no encontrado o inactivo.'});
+    const vistos=new Set(); const preparados=[];
+    for (const entrada of entradas) {
+      const validacion=validarActivos([entrada?.activo]);
+      if (validacion.error || validacion.activos.length!==1) return res.status(400).json({error:validacion.error || 'Activo inválido.'});
+      const activo=validacion.activos[0];
+      const fecha=String(entrada.fecha || '');const monto=Number(entrada.monto);const esperado=Number(entrada.precioConfirmado);
+      if (vistos.has(activo.simbolo)) return res.status(400).json({error:'Activo repetido: '+activo.simbolo});
+      vistos.add(activo.simbolo);
+      if ('lote' in entrada || 'lotes' in entrada) return res.status(400).json({error:'El primer lote se asigna automáticamente. No se admiten recompras.'});
+      if (!fechaValida(fecha) || !fechaNoAntigua(fecha) || fecha>hoyUTC() ||
+        !Number.isFinite(monto) || monto<=0 || monto>MONTO_MAX ||
+        Math.abs(monto*100-Math.round(monto*100))>0.00001 || !Number.isFinite(esperado) || esperado<=0) {
+        return res.status(400).json({error:'Revisa fecha, monto y precio de '+activo.simbolo+'.'});
+      }
+      preparados.push({activo,fecha,monto:Math.round(monto*100)/100,esperado});
+    }
+    const previos=(await pool.query(`SELECT simbolo FROM portafolio_activos WHERE portafolio_id=$1
+      UNION SELECT simbolo FROM portafolio_lotes WHERE portafolio_id=$1`,[id])).rows;
+    const repetidos=previos.filter(x=>vistos.has(x.simbolo)).map(x=>x.simbolo);
+    if (repetidos.length) return res.status(409).json({error:'Ya registrados: '+repetidos.join(', ')+'. No se guardó ningún activo.'});
+    let calculados;
+    try {
+      calculados=await enLotes(preparados,4,async x=>{
+        const p=await precioEnFecha(x.activo.simbolo,x.fecha);
+        if (p.moneda!=='USD' || !Number.isFinite(p.precio) || p.precio<=0) throw new Error('Cotización USD no disponible para '+x.activo.simbolo+'.');
+        if (Math.abs(p.precio-x.esperado)>0.000001) throw new Error('Cambió el precio de '+x.activo.simbolo+'. Actualiza la referencia y confirma nuevamente.');
+        const cantidad=calcularCantidad(x.monto,p.precio);
+        if (!Number.isFinite(cantidad) || cantidad<=0) throw new Error('Cantidad inválida para '+x.activo.simbolo+'.');
+        return {...x,precio:p.precio,cantidad};
+      });
+    } catch(e) { return res.status(422).json({error:e.message+' No se guardó ningún activo.'}); }
+    const c=await pool.connect();
+    try {
+      await c.query('BEGIN');
+      await c.query("SET LOCAL lock_timeout='8s'");
+      await c.query('LOCK TABLE portafolio_activos, portafolio_lotes IN SHARE ROW EXCLUSIVE MODE');
+      const p=(await c.query('SELECT id,activo FROM portafolios WHERE id=$1 AND usuario_id=$2 FOR UPDATE',[id,req.user.id])).rows[0];
+      const fallo=async(status,error)=>{await c.query('ROLLBACK');return res.status(status).json({error});};
+      if (!p || !p.activo) return await fallo(404,'Portafolio no encontrado o inactivo. No se guardó nada.');
+      const activos=(await c.query('SELECT simbolo FROM portafolio_activos WHERE portafolio_id=$1',[id])).rows;
+      const lotes=(await c.query('SELECT simbolo FROM portafolio_lotes WHERE portafolio_id=$1',[id])).rows;
+      const existentes=new Set([...activos,...lotes].map(x=>x.simbolo));
+      const duplicados=[...vistos].filter(x=>existentes.has(x));
+      if (duplicados.length) return await fallo(409,'Ya registrados: '+duplicados.join(', ')+'. No se guardó ningún activo.');
+      if (activos.length+calculados.length>MAX_ACTIVOS || lotes.length+calculados.length>MAX_LOTES) return await fallo(400,'Se supera el límite de activos o compras del portafolio.');
+      for (const x of calculados) {
+        const a=x.activo;
+        await c.query('INSERT INTO portafolio_activos(portafolio_id,simbolo,nombre,bolsa,moneda) VALUES($1,$2,$3,$4,$5)',[id,a.simbolo,a.nombre,a.bolsa,'USD']);
+        await c.query(`INSERT INTO portafolio_lotes(portafolio_id,simbolo,lote,fecha_compra,monto,precio_unitario,cantidad,moneda)
+          VALUES($1,$2,1,$3,$4,$5,$6,'USD')`,[id,a.simbolo,x.fecha,x.monto,x.precio,x.cantidad]);
+      }
+      await c.query('UPDATE portafolios SET actualizado_en=NOW() WHERE id=$1',[id]);
+      await c.query('COMMIT');
+      res.status(201).json({ok:true,id,total:calculados.length,simbolos:calculados.map(x=>x.activo.simbolo)});
+    } catch(e) {
+      await c.query('ROLLBACK').catch(()=>{});
+      if (e.code==='23505') return res.status(409).json({error:'Un activo ya está registrado. No se guardó ningún activo.'});
+      throw e;
+    } finally {c.release();}
+  }));
+
   // Guardar la lista de activos (reemplaza la lista completa; descarta lotes de activos quitados)
   app.put('/api/portafolios/:id/activos', requireAuth, wrap(async (req, res) => {
     const id = idParam(req);

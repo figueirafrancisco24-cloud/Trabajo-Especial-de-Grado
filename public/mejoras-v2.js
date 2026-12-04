@@ -214,60 +214,23 @@
     T.renderReal = (d, demo) => { rr(d, demo); if (d) EJE.aplicar(window.Chart.getChart('tecRealChart'), d); };
   });
 
-  /* ========== 3) Guía con pasos: Rendimiento real vs. Fisher ========== */
+  /* ========== 3) Guía de la gráfica (compacta, dos columnas) ========== */ // LUMEN_COMPACTO_V1
   esperar(() => document.getElementById('tecRealCard'), () => {
     const real = document.getElementById('tecRealCard');
     if (document.getElementById('fxCard')) return;
-    const card = el('div', 'card tec-card'); card.id = 'fxCard';
-    const head = el('div', 'card-head'); const hd = el('div');
-    hd.appendChild(el('h2', null, 'Guía de la gráfica'));
-    hd.appendChild(el('div', 'muted small', 'Cómo leer Rendimiento real vs. Fisher, paso a paso'));
-    head.appendChild(hd); card.appendChild(head);
-
-    const leyenda = el('div', 'fx-legend');
-    const item = (clase, titulo, texto) => {
-      const r = el('div', 'fx-leg-item');
-      r.appendChild(el('span', 'fx-sw ' + clase));
-      const t = el('div'); t.appendChild(el('b', null, titulo)); t.appendChild(el('span', null, texto));
-      r.appendChild(t); leyenda.appendChild(r);
+    const card = el('div', 'card tec-card fxc-card'); card.id = 'fxCard';
+    card.appendChild(el('div', 'fxc-t', 'Guía de la gráfica'));
+    const cols = el('div', 'fxc-cols');
+    const col = (titulo, filas) => {
+      const c = el('div', 'fxc-col'); c.appendChild(el('div', 'fxc-h', titulo));
+      filas.forEach((f) => { const r = el('div', 'fxc-row'); r.appendChild(el('span', 'fxc-sw ' + f[0])); r.appendChild(el('span', null, f[1])); c.appendChild(r); });
+      return c;
     };
-    item('is-line', 'Línea verde', 'Tu portafolio, medido en bolívares.');
-    item('is-dash', 'Línea naranja punteada', 'Fisher: cuánto subieron los precios.');
-    item('is-axis', 'Eje horizontal', 'El tiempo, con una marca cada 90 días.');
-    item('is-axis', 'Eje vertical', 'Porcentaje acumulado desde tu primera compra.');
-    card.appendChild(leyenda);
-
-    const sec = (titulo, textos, fisher) => {
-      const s = el('div', 'fx-sec'); const t = el('h3', 'fx-t');
-      t.appendChild(el('span', 'fx-dot' + (fisher ? ' is-fisher' : ''))); t.appendChild(document.createTextNode(titulo));
-      s.appendChild(t); textos.forEach((x) => s.appendChild(el('p', 'fx-p', x)));
-      card.appendChild(s);
-    };
-    sec('Rendimiento total', [
-      'Cuánto creció tu dinero, en bolívares, desde que compraste.',
-      'Tiene dos motores: el precio de tus acciones y la subida del dólar (tasa del BCV).'
-    ]);
-    sec('Fisher (inflación)', [
-      'Cuánto subieron los precios en ese mismo tiempo. Es la meta mínima.',
-      'Si tu dinero crece menos que esto, compras menos que antes.'
-    ], true);
-    sec('Rendimiento real', [
-      'Lo que ganaste de verdad, ya descontada la inflación.',
-      'Fórmula: (1 + total) ÷ (1 + inflación) − 1. Positivo = ganas poder de compra; negativo = lo pierdes.'
-    ]);
-
-    const pasos = el('div', 'fx-steps');
-    [['Mira dónde termina la línea verde.', 'Ese es tu rendimiento total.'],
-     ['Compárala con la naranja.', 'Es lo que subieron los precios.'],
-     ['¿Verde arriba o abajo?', 'Arriba: ganas poder de compra. Abajo: lo pierdes.']].forEach((x, i) => {
-      const s = el('div', 'fx-step'); s.appendChild(el('span', 'fx-step-n', String(i + 1)));
-      const t = el('div'); t.appendChild(el('b', null, x[0])); t.appendChild(el('span', null, x[1]));
-      s.appendChild(t); pasos.appendChild(s);
-    });
-    card.appendChild(pasos);
-
-    const ej = el('div', 'fx-sec fx-ej'); const ejBox = el('div'); ej.appendChild(ejBox); card.appendChild(ej);
-    card.appendChild(el('p', 'fx-nota', 'La línea naranja termina antes de «Hoy» porque el BCV publica la inflación de cada mes con retraso. Información educativa, no asesoría de inversión.'));
+    cols.appendChild(col('Qué ves', [['is-line', 'Verde: tu portafolio en bolívares.'], ['is-dash', 'Naranja: la inflación (Fisher).']]));
+    cols.appendChild(col('Cómo leerla', [['is-up', 'Verde arriba: ganas poder de compra.'], ['is-down', 'Verde abajo: lo pierdes.']]));
+    card.appendChild(cols);
+    const ejBox = el('p', 'fxc-ej'); card.appendChild(ejBox);
+    card.appendChild(el('p', 'fxc-nota', 'Fisher termina antes de «Hoy»: el BCV publica con retraso. Información educativa.'));
     real.insertAdjacentElement('afterend', card);
 
     const leer = (k) => {
@@ -278,10 +241,8 @@
     const p = (v) => (v < 0 ? '-' : '+') + num(Math.abs(v), 2) + '%';
     function ejemplo() {
       const nom = leer('nominal'), fis = leer('fisher'), rea = leer('real');
-      ejBox.innerHTML = '';
-      if (nom == null || fis == null || rea == null) { ejBox.appendChild(el('p', 'fx-p', 'Tu ejemplo aparecerá cuando el BCV publique la inflación del mes de tu primera compra.')); return; }
-      ejBox.appendChild(el('p', 'fx-p', 'Con tus números: tu dinero creció ' + p(nom) + ' y los precios subieron ' + p(fis) + '. Resultado real: ' + p(rea) + '. '
-        + (rea > 0 ? 'Tu portafolio le gana a la inflación.' : rea < 0 ? 'Tu portafolio pierde poder de compra.' : 'Tu portafolio apenas sigue a la inflación.')));
+      if (nom == null || fis == null || rea == null) { ejBox.textContent = 'Tu caso aparecerá cuando el BCV publique la inflación de tu primer mes.'; return; }
+      ejBox.textContent = 'Tu caso: crecías ' + p(nom) + ', los precios ' + p(fis) + ' → real ' + p(rea) + (rea > 0 ? ' (ganas poder de compra).' : rea < 0 ? ' (pierdes poder de compra).' : '.');
     }
     let pend = false;
     new MutationObserver(() => { if (pend) return; pend = true; requestAnimationFrame(() => { pend = false; ejemplo(); }); })
@@ -302,7 +263,7 @@
       card.appendChild(el('h2', 'vp-h2', 'Acciones invertidas'));
       const cont = el('div', 'ai-grid'); card.appendChild(cont);
       act.insertAdjacentElement('afterend', card);
-      cargar(S.id, cont);
+      (window.TEG_FICHAS ? window.TEG_FICHAS.cargar(S.id, cont) : cargar(S.id, cont)); // LUMEN_FICHAS_V1
     }
     async function cargar(id, cont) {
       cont.appendChild(el('div', 'ai-msg', 'Calculando el retorno de tus acciones…'));

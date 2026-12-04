@@ -91,6 +91,17 @@ function indiceEn(pts, t) {
   return null;
 }
 
+// LUMEN_FISHER_USD_V3
+// Meses sin INPC publicado: se continua con el promedio geometrico de los ultimos 3 meses (solo estimacion, siempre marcada)
+function extensionInpc(pts) {
+  const claves = Object.keys(INPC_MENSUAL).sort().slice(-3);
+  const ult = pts.length ? pts[pts.length - 1] : null;
+  if (!ult || !claves.length) return null;
+  const g = Math.pow(claves.reduce((a, k) => a * (1 + INPC_MENSUAL[k] / 100), 1), 1 / claves.length) - 1;
+  const MES = 30.4375 * 86400;
+  return { mensual: g * 100, en: (t) => ult.v * Math.pow(1 + g, (t - ult.t) / MES) };
+}
+
 // ---------- Cálculo para las gráficas de Técnico (función pura) ----------
 // lotes: [{simbolo, fecha:'YYYY-MM-DD', cantidad}] · series: { SIM: { t:[seg], c:[precio] } }
 function construirRango({ lotes, series, tasaHoy }) {
@@ -201,23 +212,24 @@ function construirRango({ lotes, series, tasaHoy }) {
     }
   });
 
-  // Fisher: se dibuja en los dias del periodo con INPC publicado (no se inventa inflacion)
+  // LUMEN_FISHER_USD_V3
+  // Fisher en USD = inflacion (INPC) / devaluacion (BCV) - 1, desde el inicio de la ventana con INPC publicado.
   const pts = indiceInpc();
+  const ext = extensionInpc(pts);
   const kb = k0 >= 0 ? k0 : indiceDesde(primeraGlobal);
-  const fisher = new Array(n).fill(null);
   let kF0 = -1, kF1 = -1;
   if (kb >= 0) {
     for (let k = kb; k < n; k++) {
       if (indiceEn(pts, T[k]) != null) { if (kF0 < 0) kF0 = k; kF1 = k; }
     }
   }
+  const indiceAny = (k) => { const v = indiceEn(pts, T[k]); return v != null ? v : (ext ? ext.en(T[k]) : null); };
+  const factorFisher = (a, b) => (indiceAny(b) / indiceAny(a)) / (bcv(fechas[b]) / bcv(fechas[a]));
+  const fisher = new Array(n).fill(null);
   if (kF0 >= 0) {
-    const i0 = indiceEn(pts, T[kF0]);
-    for (let k = kF0; k <= kF1; k++) {
-      const ik = indiceEn(pts, T[k]);
-      if (ik != null) fisher[k] = r2((ik / i0 - 1) * 100);
-    }
+    for (let k = kF0; k < n; k++) { const f = factorFisher(kF0, k); if (Number.isFinite(f)) fisher[k] = r2((f - 1) * 100); }
   }
+  const estimadoDesde = kF0 >= 0 && ext && kF1 < n - 1 ? kF1 : -1;
 
   // Periodo completo en USD
   const periodo = k0 >= 0 ? {
@@ -225,32 +237,29 @@ function construirRango({ lotes, series, tasaHoy }) {
     ganancia: r2(gananciaEntre(U, k0, n - 1)), valorInicial: r2(U.val[k0]), valorFinal: r2(U.val[n - 1])
   } : null;
 
-  // Fisher en Bs: rendimiento del portafolio en Bs frente al INPC, misma ventana de fechas
+  // Rendimiento real: solo con INPC oficial, mismo tramo para portafolio e inflacion (identico en USD o Bs)
   let comparacion = null;
-  if (kF0 >= 0 && kF1 > kF0 && B.val[kF0] != null) {
-    const R = rendCadena(B, kF0, kF1);
-    const iA = indiceEn(pts, T[kF0]), iB = indiceEn(pts, T[kF1]);
-    const F = (iB / iA - 1) * 100;
-    let requerido = B.val[kF0] * (iB / iA - 1);
-    for (let k = kF0 + 1; k <= kF1; k++) {
-      if (B.ap[k]) requerido += B.ap[k] * (iB / indiceEn(pts, T[k]) - 1);
-    }
-    const gan = gananciaEntre(B, kF0, kF1);
+  if (kF0 >= 0 && kF1 > kF0 && U.val[kF0] != null) {
+    const fl = factorFisher(kF0, kF1);
+    const R = rendCadena(U, kF0, kF1);
+    const F = (fl - 1) * 100;
+    let requerido = U.val[kF0] * (fl - 1);
+    for (let k = kF0 + 1; k <= kF1; k++) { if (U.ap[k]) requerido += U.ap[k] * (factorFisher(k, kF1) - 1); }
+    const gan = gananciaEntre(U, kF0, kF1);
     comparacion = {
-      desde: fechas[kF0], hasta: fechas[kF1],
-      rendimientoBs: r2(R), gananciaBs: r2(gan),
-      fisher: r2(F),
+      desde: fechas[kF0], hasta: fechas[kF1], moneda: 'USD',
+      rendimiento: r2(R), ganancia: r2(gan), fisher: r2(F),
       real: r2(((1 + R / 100) / (1 + F / 100) - 1) * 100),
-      inflacionSupera: F > R,
-      inflacionBs: r2(requerido),
-      realBs: gan == null ? null : r2(gan - requerido)
+      inflacionSupera: F > R, inflacionUsd: r2(requerido),
+      realUsd: gan == null ? null : r2(gan - requerido)
     };
   }
   const mesesInpc = Object.keys(INPC_MENSUAL).sort();
 
   return {
     ts: T.map((x) => x * 1000), series: out, portafolio: port, fisher,
-    fisherDisponible: kF0 >= 0 && kF1 > kF0, hoy, desde: fechas[0],
+    fisherDisponible: kF0 >= 0 && kF1 > kF0, fisherEstimadoDesde: estimadoDesde,
+    tasaEstimada: ext ? r2(ext.mensual) : null, hoy, desde: fechas[0],
     ganancia, valor: U.val.map(r2), bcv: fechas.map((f) => r2(bcv(f))),
     periodo, comparacion,
     inpc: { desde: mesesInpc[0] || null, hasta: mesesInpc[mesesInpc.length - 1] || null }

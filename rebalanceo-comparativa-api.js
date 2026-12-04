@@ -21,7 +21,7 @@ function registrarComparativa(router,pool,obtenerBase){
     const firma={version:'salud-individual-1',uid:req.user.id,id,ticker,modelo:process.env.GEMINI_MODEL,
       motivo:p.motivo.trim(),periodo:p.periodo,riesgo:Number(p.riesgo_por_accion),lotes};
     const saludKey=crypto.createHash('sha256').update(JSON.stringify(firma)).digest('hex');
-    const clave=crypto.createHash('sha256').update('comparativa-cualitativa-1|'+saludKey).digest('hex');
+    const clave=crypto.createHash('sha256').update('comparativa-candidata-1|'+saludKey).digest('hex');
     return{id,ticker,p,lotes,saludKey,clave};
   }
   async function guardar(clave,estado,resultado){
@@ -34,7 +34,7 @@ function registrarComparativa(router,pool,obtenerBase){
       conn=await pool.connect();locked=(await conn.query('SELECT pg_try_advisory_lock($1::int,$2::int) AS ok',lock)).rows[0].ok;
       if(!locked)return;
       const terminado=(await conn.query("SELECT estado,actualizado_en FROM rebalanceo_comparativa_cache WHERE clave=$1",[c.clave])).rows[0];
-      if(terminado?.estado==='completa' && Date.now()-new Date(terminado.actualizado_en).getTime()<3600000)return;
+      if(terminado?.estado==='completa')return;
       const simbolos=[...new Set(c.lotes.map(l=>l.simbolo))];
       const empresas=[],faltantes=[];
       const hoy=new Date(Date.now()-4*3600000).toISOString().slice(0,10);
@@ -44,10 +44,10 @@ function registrarComparativa(router,pool,obtenerBase){
         try{
           if(ls.some(l=>l.moneda!=='USD'||!Number.isFinite(l.monto)||l.monto<=0||!Number.isFinite(l.cantidad)||l.cantidad<=0||l.fecha>hoy))throw new Error('Lotes no válidos en USD o fechas futuras.');
           empresas.push(prepararEmpresa(await obtenerBase(ticker),c.p,ticker));
-        }catch(e){faltantes.push({ticker,motivo:sanear(e)});}
+        }catch(e){faltantes.push({ticker,motivo:sanear(e)});console.warn('[Comparativa]',JSON.stringify({ticker,etapa:'evidencias',motivo:sanear(e)}));}
         await guardar(c.clave,'preparando',{total:simbolos.length,procesadas:empresas.length+faltantes.length,faltantes});
       }
-      if(faltantes.length){await guardar(c.clave,'incompleta',{faltantes,resumen:'No se comparó toda la cartera porque faltan evidencias utilizables. No se seleccionó un destino.'});return;}
+      if(faltantes.some(f=>f.ticker===c.ticker)||empresas.length<2){await guardar(c.clave,'incompleta',{faltantes,resumen:'No se comparó toda la cartera porque faltan evidencias utilizables. No se seleccionó un destino.'});return;}
       const posiciones=empresas.map(e=>{
         const ls=c.lotes.filter(l=>l.simbolo===e.ticker),coste=ls.reduce((s,l)=>s+l.monto,0),cantidad=ls.reduce((s,l)=>s+l.cantidad,0);
         return{ticker:e.ticker,industria:e.industria,costeRegistrado:coste,cantidad,valorActual:cantidad*e.precio,fechaPrecio:e.fechaPrecio,
@@ -61,9 +61,9 @@ function registrarComparativa(router,pool,obtenerBase){
       await guardar(c.clave,'evaluando',{total:simbolos.length,procesadas:simbolos.length});
       const resultado=await comparar({perfil:c.p,origen:c.ticker,empresas,posiciones,salud:salud.resultado});
       await guardar(c.clave,'completa',{resultado,posiciones,generadoEn:new Date().toISOString(),
-        coberturaEmpresasCompleta:true,menorRiesgoCuantitativoDemostrado:false,automatizarOperacion:false,
+        coberturaEmpresasCompleta:faltantes.length===0,excluidas:faltantes,menorRiesgoCuantitativoDemostrado:false,automatizarOperacion:false,
         validacion:'Estructura y referencias comprobadas; afirmaciones no certificadas. Comparación cualitativa, no optimización de cartera.'});
-    }catch(e){try{await guardar(c.clave,'error',{error:sanear(e)});}catch{console.warn('[Comparativa] No se pudo guardar el diagnóstico.');}}
+    }catch(e){console.warn('[Comparativa]',JSON.stringify({ticker:c.ticker,etapa:'comparacion',motivo:sanear(e)}));try{await guardar(c.clave,'error',{error:sanear(e)});}catch{console.warn('[Comparativa] No se pudo guardar el diagnóstico.');}}
     finally{if(conn){if(locked)try{await conn.query('SELECT pg_advisory_unlock($1::int,$2::int)',lock);}catch{descartar=true;}conn.release(descartar);}privados.delete(c.clave);}
   }
   router.post('/portafolios/:id/comparativa/:ticker',async(req,res)=>{
@@ -75,11 +75,11 @@ function registrarComparativa(router,pool,obtenerBase){
         const edad=Date.now()-new Date(previa.actualizado_en).getTime();
         if(['pendiente','preparando','evaluando'].includes(previa.estado)&&edad<10*60000)return res.status(202).json({estado:previa.estado,resultado:previa.resultado});
         if(['pendiente','preparando','evaluando'].includes(previa.estado)&&privados.has(c.clave))return res.status(202).json({estado:previa.estado,resultado:previa.resultado});
-        if(previa.estado==='completa'&&edad<3600000)return res.json({...previa,desdeCache:true});
+        if(previa.estado==='completa')return res.json({...previa,desdeCache:true});
         if(['error','incompleta'].includes(previa.estado)&&edad<15*60000)return res.json({...previa,desdeCache:true});
       }
-      const registro=(await pool.query("SELECT resultado FROM rebalanceo_salud_cache WHERE clave=$1 AND creado_en>NOW()-INTERVAL '1 hour'",[c.saludKey])).rows[0];
-      if(registro?.resultado?.resultado?.accion!=='evaluar_reduccion')return res.status(409).json({error:'Se necesita un estudio vigente de este contexto que indique evaluar una reducción.'});
+      const registro=(await pool.query("SELECT resultado FROM rebalanceo_salud_cache WHERE clave=$1",[c.saludKey])).rows[0];
+      if(!registro?.resultado?.resultado?.accion)return res.status(409).json({error:'Se necesita el estudio individual vigente de este contexto.'});
       if(privados.has(c.clave))return res.status(202).json({estado:'pendiente'});
       await pool.query(`INSERT INTO rebalanceo_comparativa_cache(clave,portafolio_id,ticker,estado,resultado) VALUES($1,$2,$3,'pendiente','{}'::jsonb)
         ON CONFLICT(clave) DO UPDATE SET estado='pendiente',resultado='{}'::jsonb,actualizado_en=NOW()`,[c.clave,c.id,c.ticker]);

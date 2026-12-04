@@ -511,5 +511,7 @@ function registrarPortafolios(app, requireAuth, pool, wrap) {
 
 module.exports = {
   registrarPortafolios, validar, validarActivos, validarLotes, calcularCantidad,
-  normalizarTV, normalizarYahoo, extraerPrecio
+  normalizarTV, normalizarYahoo, extraerPrecio,
+  // LUMEN_FICHAS_V1
+  precioEnFecha, fechaValida, fechaNoAntigua, hoyUTC, MONTO_MAX, MAX_LOTES, MAX_LOTES_POR_ACTIVO, excedeLimite
 };

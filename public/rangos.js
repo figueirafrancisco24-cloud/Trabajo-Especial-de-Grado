@@ -88,7 +88,7 @@
     const comunes = { pointRadius: n > 60 ? 0 : 2, pointHoverRadius: 4, pointHitRadius: 8, spanGaps: false, tension: 0.15 };
     const crear = (label, data, i, extra) => {
       const p = previos.get(label) || {};
-      const color = p.borderColor || (label === 'Fisher' ? FISHER_COL : PALETA[i % PALETA.length]);
+      const color = p.borderColor || (String(label).indexOf('Fisher') === 0 ? FISHER_COL : PALETA[i % PALETA.length]);
       return Object.assign({
         label, data: pts(data), borderColor: color,
         backgroundColor: p.backgroundColor || color, pointBackgroundColor: color,
@@ -98,7 +98,10 @@
     const datasets = cfg.tipo === 'acciones'
       ? d.series.map((s, i) => crear(s.ticker, s.data, i, { _usd: s.ganancia || null }))
       : [crear('Portafolio', d.portafolio, 0, { _usd: d.ganancia || null })];
-    datasets.push(crear('Fisher', d.fisher, 0, { borderDash: [6, 4], fill: false, order: 0, borderWidth: 2.5 }));
+    const eD = d.fisherEstimadoDesde;
+    const fOf = eD >= 0 ? (d.fisher || []).map((v, i) => (i <= eD ? v : null)) : d.fisher;
+    datasets.push(crear('Fisher', fOf, 0, { borderDash: [6, 4], fill: false, order: 0, borderWidth: 2.5 }));
+    if (eD >= 0) datasets.push(crear('Fisher (estimado)', (d.fisher || []).map((v, i) => (i >= eD ? v : null)), 0, { borderDash: [2, 4], fill: false, order: 0, borderWidth: 2 }));
     chart.data = { labels: [], datasets };
 
     const o = chart.options;
@@ -118,7 +121,7 @@
         title: (items) => (items.length ? fmtFecha(d.ts[Math.round(items[0].parsed.x)], cfg.rango) : ''),
         label: (c) => {
           const y = c.parsed.y;
-          if (c.dataset.label === 'Fisher') return ' Fisher (inflación en Bs): ' + pctTxt(y);
+          if (String(c.dataset.label).indexOf('Fisher') === 0) return ' ' + c.dataset.label + ' (inflación en USD): ' + pctTxt(y);
           const m = c.dataset._usd ? c.dataset._usd[c.dataIndex] : null;
           return ' ' + c.dataset.label + ': ' + pctTxt(y) + (okN(m) ? ' · ' + usdTxt(m) : '');
         }
@@ -135,13 +138,16 @@
     const lineas = [];
     if (p) lineas.push('Periodo ' + cfg.rango + ' (' + fIso(p.desde) + ' – ' + fIso(p.hasta) + '): portafolio ' + pctTxt(p.rendimiento) + ' · ' + usdTxt(p.ganancia) + '.');
     if (c) {
-      lineas.push('Fisher en Bs (' + fIso(c.desde) + ' – ' + fIso(c.hasta) + '): '
+      lineas.push('Fisher en USD (' + fIso(c.desde) + ' – ' + fIso(c.hasta) + '): '
         + (c.inflacionSupera
-          ? 'la inflación (' + pctTxt(c.fisher) + ') supera al portafolio en Bs (' + pctTxt(c.rendimientoBs) + ').'
-          : 'el portafolio en Bs (' + pctTxt(c.rendimientoBs) + ') supera a la inflación (' + pctTxt(c.fisher) + ').')
-        + ' Rendimiento real: ' + pctTxt(c.real) + ' · ' + bsTxt(c.realBs) + '.');
+          ? 'la inflación medida en dólares (' + pctTxt(c.fisher) + ') supera al portafolio (' + pctTxt(c.rendimiento) + ').'
+          : 'el portafolio (' + pctTxt(c.rendimiento) + ') supera a la inflación medida en dólares (' + pctTxt(c.fisher) + ').')
+        + ' Rendimiento real: ' + pctTxt(c.real) + ' · ' + usdTxt(c.realUsd) + '.');
     } else {
       lineas.push('Fisher no se dibuja en este periodo: el BCV ha publicado el INPC hasta ' + mIso(d.inpc && d.inpc.hasta) + '.');
+    }
+    if (d.fisherEstimadoDesde >= 0 && okN(d.tasaEstimada)) {
+      lineas.push('Tramo punteado: estimación con ' + num(d.tasaEstimada, 1) + ' % mensual (promedio de los últimos 3 meses publicados). El dato oficial del BCV lo reemplazará.');
     }
     nota.replaceChildren(...lineas.map((t) => el('div', null, t)));
     nota.hidden = false;
@@ -149,10 +155,10 @@
     if (!card) return;
     const sub = card.querySelector('.card-head .muted');
     if (cfg.tipo === 'acciones') {
-      if (sub) sub.textContent = 'Rendimiento en USD acumulado (%) · Fisher (inflación INPC en Bs) en naranja';
+      if (sub) sub.textContent = 'Rendimiento en USD acumulado (%) · Fisher (inflación medida en USD) en naranja';
       return;
     }
-    if (sub) sub.textContent = 'Rendimiento del portafolio en USD · Fisher y rendimiento real en Bs';
+    if (sub) sub.textContent = 'Rendimiento del portafolio y Fisher, ambos en USD';
     const cls = (v) => (v == null ? '' : v >= 0 ? 'pos' : 'neg');
     const set = (k, rot, v, linea, clase) => {
       const nodo = card.querySelector('[data-k="' + k + '"]');
@@ -171,12 +177,12 @@
     };
     set('nominal', 'Rendimiento (' + cfg.rango + ', USD)', p ? p.rendimiento : null, p ? usdTxt(p.ganancia) : '', cls(p && p.rendimiento));
     if (c) {
-      set('real', 'Rendimiento real (Bs)', c.real,
-        c.realBs == null ? '' : bsTxt(c.realBs) + (c.inflacionSupera ? ' frente a la inflación' : ' sobre la inflación'), cls(c.real));
-      set('fisher', 'Fisher (inflación, Bs)', c.fisher, bsTxt(c.inflacionBs) + ' para igualarla', '');
+      set('real', 'Rendimiento real (USD)', c.real,
+        c.realUsd == null ? '' : usdTxt(c.realUsd) + (c.inflacionSupera ? ' frente a la inflación' : ' sobre la inflación'), cls(c.real));
+      set('fisher', 'Fisher (inflación, USD)', c.fisher, usdTxt(c.inflacionUsd) + ' para igualarla', '');
     } else {
-      set('real', 'Rendimiento real (Bs)', null, 'Sin INPC publicado en el periodo', '');
-      set('fisher', 'Fisher (inflación, Bs)', null, 'INPC hasta ' + mIso(d.inpc && d.inpc.hasta), '');
+      set('real', 'Rendimiento real (USD)', null, 'Sin INPC publicado en el periodo', '');
+      set('fisher', 'Fisher (inflación, USD)', null, 'INPC hasta ' + mIso(d.inpc && d.inpc.hasta), '');
     }
   }
 

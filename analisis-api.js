@@ -417,4 +417,4 @@ function registrarAnalisis(app, requireAuth, pool, wrap, getTasas) {
   }));
 }
 
-module.exports = { registrarAnalisis, calcular, bcvEn, anclasBCV, parsearSerie, normalizarNasdaq, parsearEps, calendarioEarnings };
+module.exports = { serieDiaria, enLotes, hoyUTC, registrarAnalisis, calcular, bcvEn, anclasBCV, parsearSerie, normalizarNasdaq, parsearEps, calendarioEarnings };

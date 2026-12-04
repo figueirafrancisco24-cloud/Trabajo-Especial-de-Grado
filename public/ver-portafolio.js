@@ -160,37 +160,7 @@
         ? 'Borrador de investigación A1. Todavía no hay compras registradas. Puedes continuar investigando.'
         : 'Este portafolio todavía no tiene activos guardados.'));
     }
-    d.activos.forEach((a) => {
-      const ls = (porSim[a.simbolo] || []).slice().sort((x, y) => x.lote - y.lote);
-      const inv = ls.reduce((s, l) => s + Number(l.monto), 0);
-      const cant = ls.reduce((s, l) => s + Number(l.cantidad), 0);
-      const card = el('div', 'vp-tk');
-      const th = el('div', 'vp-tk-head');
-      const idd = el('div', 'vp-tk-id');
-      idd.appendChild(el('span', 'vp-tk-badge', a.simbolo));
-      const nm = el('div');
-      nm.appendChild(el('div', 'vp-tk-name', a.nombre || a.simbolo));
-      if (!ls.length) nm.appendChild(el('div', 'vp-tk-sum', 'Sin compras registradas'));
-      idd.appendChild(nm); th.appendChild(idd);
-      if (a.bolsa) th.appendChild(el('span', 'vp-tag', a.bolsa));
-      card.appendChild(th);
-      if (ls.length) {
-        const cab = el('div', 'vp-lote vp-lote-cab');
-        ['Lote', 'Fecha de compra', 'Precio unitario', 'Dinero invertido', 'Acciones'].forEach((t) => cab.appendChild(el('span', null, t)));
-        card.appendChild(cab);
-        ls.forEach((l) => {
-          const r = el('div', 'vp-lote');
-          const c = (rot, v, k) => { const x = el('div', 'vp-lf'); x.appendChild(el('span', 'vp-lf-l', rot)); x.appendChild(el('span', 'vp-lf-v' + (k ? ' ' + k : ''), v)); return x; };
-          r.appendChild(c('Lote', '#' + l.lote, 'vp-n'));
-          r.appendChild(c('Fecha de compra', fechaCorta(l.fecha_compra)));
-          r.appendChild(c('Precio unitario', usd(l.precio)));
-          r.appendChild(c('Dinero invertido', usd(l.monto)));
-          r.appendChild(c('Acciones', acc(l.cantidad), 'vp-acc'));
-          card.appendChild(r);
-        });
-      }
-      act.appendChild(card);
-    });
+    // LUMEN_FICHAS_V1: el detalle de compras por accion ahora vive en las fichas de «Acciones invertidas».
     wrap.appendChild(act);
 
     // Acciones: [+ Crear otro portafolio] [Eliminar portafolio] ........ [Ver gráficos y análisis]

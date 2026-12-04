@@ -12,6 +12,42 @@ function registrarSaludRebalanceo(router,pool,obtenerBase) {
       .catch(e=>{tabla=null;throw e;});
     return tabla;
   }
+  // LUMEN_COMPACTO_V1: un estudio guardado se descarta solo si la posicion se recupera por encima de -5 % o ya no existe.
+  router.post('/portafolios/:id/salud-vigencia',async(req,res)=>{
+    const id=Number(req.params.id);
+    if(!/^[1-9]\d*$/.test(req.params.id)||!Number.isSafeInteger(id)||id>2147483647) return res.status(400).json({error:'Portafolio inválido.'});
+    if(req.get('origin')!==`${req.protocol}://${req.get('host')}`) return res.status(403).json({error:'Origen no permitido.'});
+    const lista=Array.isArray(req.body&&req.body.tickers)?req.body.tickers:[];
+    const tickers=[...new Set(lista.map(t=>String(t||'').trim().toUpperCase()))].filter(t=>/^[A-Z][A-Z0-9.-]{0,14}$/.test(t)).slice(0,60);
+    if(!tickers.length) return res.json({eliminados:[]});
+    try {
+      if(!(await pool.query('SELECT 1 FROM portafolios WHERE id=$1 AND usuario_id=$2',[id,req.user.id])).rowCount) return res.status(404).json({error:'Portafolio no encontrado.'});
+      await asegurar();
+      const con=(await pool.query('SELECT DISTINCT ticker FROM rebalanceo_salud_cache WHERE portafolio_id=$1 AND ticker=ANY($2::text[])',[id,tickers])).rows.map(r=>r.ticker);
+      const eliminados=[];
+      if(con.length){
+        const lotes=(await pool.query('SELECT simbolo,monto::float8 AS monto,cantidad::float8 AS cantidad FROM portafolio_lotes WHERE portafolio_id=$1 AND simbolo=ANY($2::text[])',[id,con])).rows;
+        for(const t of con){
+          try {
+            const propios=lotes.filter(l=>l.simbolo===t);
+            let borrar=!propios.length;
+            if(!borrar){
+              const coste=propios.reduce((s,l)=>s+l.monto,0),cant=propios.reduce((s,l)=>s+l.cantidad,0);
+              const cot=await obtenerCotizacion(t);
+              const edad=Date.now()-Date.parse(cot.fechaCotizacion);
+              const rend=(cant*cot.precio/coste-1)*100;
+              borrar=Number.isFinite(rend)&&Number.isFinite(edad)&&edad>=-300000&&edad<=7*86400000&&rend>-5;
+            }
+            if(borrar){await pool.query('DELETE FROM rebalanceo_salud_cache WHERE portafolio_id=$1 AND ticker=$2',[id,t]);try{await pool.query('DELETE FROM rebalanceo_comparativa_cache WHERE portafolio_id=$1 AND ticker=$2',[id,t]);}catch(_){/* tabla aun no creada */}eliminados.push(t);}
+          } catch(e) { console.warn('[Rebalanceo salud]',JSON.stringify({ticker:t,etapa:'vigencia',motivo:String(e&&e.message||'').replace(/(?:https?|postgresql?):\/\/\S+/gi,'[URL_OCULTA]').slice(0,200)})); }
+        }
+      }
+      res.json({eliminados});
+    } catch(e) {
+      console.warn('[Rebalanceo salud]',JSON.stringify({etapa:'vigencia',motivo:String(e&&e.message||'').replace(/(?:https?|postgresql?):\/\/\S+/gi,'[URL_OCULTA]').slice(0,200)}));
+      res.status(502).json({error:'No se pudo revisar la vigencia de los estudios.'});
+    }
+  });
   router.post('/portafolios/:id/salud/:ticker',async(req,res)=>{
     const id=Number(req.params.id), ticker=String(req.params.ticker||'').trim().toUpperCase();
     if(!/^[1-9]\d*$/.test(req.params.id)||!Number.isSafeInteger(id)||id>2147483647||!/^[A-Z][A-Z0-9.-]{0,14}$/.test(ticker))
@@ -37,7 +73,7 @@ function registrarSaludRebalanceo(router,pool,obtenerBase) {
       const clave=crypto.createHash('sha256').update(firma).digest('hex');
       stage='almacenamiento'; await asegurar();
       // Puede haber como máximo una generación simultánea de este contexto en esta base.
-      const previa=(await pool.query("SELECT resultado FROM rebalanceo_salud_cache WHERE clave=$1 AND creado_en>NOW()-INTERVAL '1 hour'",[clave])).rows[0];
+      const previa=(await pool.query("SELECT resultado FROM rebalanceo_salud_cache WHERE clave=$1",[clave])).rows[0];
       if(previa) return res.json({portafolioId:id,desdeCache:true,alcance:'salud_individual',salud:previa.resultado});
       const fallo=enfriamiento.get(clave);
       if(fallo&&Date.now()-fallo<15*60000) return res.status(429).json({error:'Este estudio falló recientemente. Espera quince minutos antes de repetirlo.'});
@@ -49,7 +85,7 @@ function registrarSaludRebalanceo(router,pool,obtenerBase) {
         conn=await pool.connect();
         bloqueado=(await conn.query('SELECT pg_try_advisory_lock($1::int,$2::int) AS ok',lock)).rows[0].ok;
         if(!bloqueado) return res.status(409).json({error:'Este contexto ya está siendo evaluado por otro proceso.'});
-        const otra=(await conn.query("SELECT resultado FROM rebalanceo_salud_cache WHERE clave=$1 AND creado_en>NOW()-INTERVAL '1 hour'",[clave])).rows[0];
+        const otra=(await conn.query("SELECT resultado FROM rebalanceo_salud_cache WHERE clave=$1",[clave])).rows[0];
         if(otra) return res.json({portafolioId:id,desdeCache:true,alcance:'salud_individual',salud:otra.resultado});
         stage='cotizacion';
         const cot=await obtenerCotizacion(ticker);
@@ -79,6 +115,7 @@ function registrarSaludRebalanceo(router,pool,obtenerBase) {
         await conn.query(`INSERT INTO rebalanceo_salud_cache(clave,portafolio_id,ticker,resultado)
           VALUES($1,$2,$3,$4::jsonb) ON CONFLICT(clave) DO UPDATE SET resultado=EXCLUDED.resultado,creado_en=NOW()`,
           [clave,id,ticker,JSON.stringify(salud)]);
+        try{await conn.query('DELETE FROM rebalanceo_salud_cache WHERE portafolio_id=$1 AND ticker=$2 AND clave<>$3',[id,ticker,clave]);}catch(_){/* limpieza opcional */}
         res.json({portafolioId:id,desdeCache:false,alcance:'salud_individual',salud});
       } catch(e) {
         if(enfriamiento.size>500) enfriamiento.clear();

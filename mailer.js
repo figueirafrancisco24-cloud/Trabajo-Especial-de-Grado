@@ -1,5 +1,6 @@
 const nodemailer = require('nodemailer');
 const path = require('path');
+const APP_URL = (process.env.APP_URL || ('http://localhost:' + (process.env.PORT || 3000))).replace(/\/$/, '');
 
 const CODE_TTL_MIN = 10;
 let transporter = null;
@@ -15,7 +16,7 @@ function emailHtml(proposito, codigo, usuario) {
   const esVerif = proposito === 'verificar_correo';
   const titulo = esVerif ? 'Verifica tu correo electrónico' : 'Restablece tu contraseña';
   const intro = esVerif
-    ? 'Gracias por registrarte en Lumen Capital. Para activar tu cuenta, ingresa el siguiente código de verificación en la página:'
+    ? 'Gracias por registrarte en Senda. Para activar tu cuenta, ingresa el siguiente código de verificación en la página:'
     : 'Recibimos una solicitud para restablecer la contraseña de tu cuenta. Ingresa el siguiente código en la página para continuar:';
   const saludo = usuario ? `Hola, ${usuario}:` : 'Hola:';
   const digitos = String(codigo).split('').map((d) =>
@@ -25,8 +26,8 @@ function emailHtml(proposito, codigo, usuario) {
   <table role="presentation" width="520" cellpadding="0" cellspacing="0" style="max-width:520px;width:100%;background:#ffffff;border-radius:16px;overflow:hidden;border:1px solid #dbe5e8;font-family:Segoe UI,Helvetica,Arial,sans-serif">
     <tr><td style="background:#051014;padding:26px 32px">
       <table role="presentation" cellpadding="0" cellspacing="0"><tr>
-        <td><img src="cid:lumenlogo" width="44" height="44" alt="Lumen Capital" style="display:block;border:0"></td>
-        <td style="padding-left:12px;color:#ffffff;font-size:20px;font-weight:700">Lumen<span style="color:#00d9a3">Capital</span><div style="font-size:12px;font-weight:400;color:#8fa7ad">Validador de portafolio</div></td>
+        <td><img src="cid:lumenlogo" width="44" height="44" alt="Senda" style="display:block;border:0"></td>
+        <td style="padding-left:12px;color:#ffffff;font-size:20px;font-weight:700">Senda<div style="font-size:12px;font-weight:400;color:#8fa7ad">Validador de portafolio</div></td>
       </tr></table>
     </td></tr>
     <tr><td style="height:4px;background-color:#00d9a3;font-size:0;line-height:0">&nbsp;</td></tr>
@@ -39,12 +40,13 @@ function emailHtml(proposito, codigo, usuario) {
     </td></tr>
     <tr><td style="padding:10px 32px 30px">
       <div style="background:#f6fafb;border-left:3px solid #00d9a3;padding:12px 16px;font-size:13px;line-height:1.55;color:#41555b">
-        <strong style="color:#1c2b30">Por tu seguridad:</strong> Nunca compartas este código con nadie. El equipo de Lumen Capital jamás te lo solicitará. Si no fuiste tú quien lo pidió, ignora este mensaje.
+        <strong style="color:#1c2b30">Por tu seguridad:</strong> Nunca compartas este código con nadie. El equipo de Senda jamás te lo solicitará. Si no fuiste tú quien lo pidió, ignora este mensaje.
       </div>
     </td></tr>
     <tr><td style="background:#f6fafb;padding:20px 32px;border-top:1px solid #e3ecee;font-size:12px;line-height:1.6;color:#7a9096;text-align:center">
       Este es un mensaje automático, por favor no respondas a este correo.<br>
-      Lumen Capital &middot; Investigación y análisis, no asesoría financiera personalizada.
+      Senda &middot; Investigación y análisis, no asesoría financiera personalizada.<br>
+      <a href="${APP_URL}/baja.html" style="color:#41555b;text-decoration:underline">Darme de baja o gestionar mis datos</a> &middot; <a href="${APP_URL}/privacidad.html" style="color:#41555b;text-decoration:underline">Privacidad</a>
     </td></tr>
   </table>
 </td></tr></table></body></html>`;
@@ -58,7 +60,8 @@ async function enviarCodigo(correo, proposito, codigo, usuario) {
     from: process.env.MAIL_FROM || process.env.SMTP_USER,
     to: correo,
     subject: asunto,
-    text: `${usuario ? 'Hola, ' + usuario + ':' : 'Hola:'}\n\nTu código de ${esVerif ? 'verificación' : 'recuperación'} es: ${codigo}\nVence en ${CODE_TTL_MIN} minutos. Si no lo solicitaste, ignora este mensaje.\n\nLumen Capital`,
+    headers: { 'List-Unsubscribe': `<${APP_URL}/baja.html>` },
+    text: `${usuario ? 'Hola, ' + usuario + ':' : 'Hola:'}\n\nTu código de ${esVerif ? 'verificación' : 'recuperación'} es: ${codigo}\nVence en ${CODE_TTL_MIN} minutos. Si no lo solicitaste, ignora este mensaje.\n\nSenda\n\nBaja o gestión de tus datos: ${APP_URL}/baja.html`,
     html: emailHtml(proposito, codigo, usuario),
     attachments: [{ filename: 'logo.png', path: path.join(__dirname, 'assets', 'logo.png'), cid: 'lumenlogo' }]
   });
@@ -66,3 +69,5 @@ async function enviarCodigo(correo, proposito, codigo, usuario) {
 }
 
 module.exports = { enviarCodigo, emailHtml };
+
+// SENDA_V1

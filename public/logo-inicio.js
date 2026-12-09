@@ -52,7 +52,7 @@
     if (hayDatosSinGuardar()) abrir(); else irAlInicio();
   }
 
-  // ---------- Clic en el logo "L" de LumenCapital ----------
+  // ---------- Clic en el logo "L" de Senda ----------
   logo.addEventListener('click', (e) => {
     e.preventDefault();
     intentarSalir();

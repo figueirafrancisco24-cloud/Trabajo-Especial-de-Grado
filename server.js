@@ -29,6 +29,19 @@ const isProd = process.env.NODE_ENV === 'production';
 const sesionesLocales = require('./sesiones-locales.cjs')(JWT_SECRET);
 const pool = new Pool({ connectionString: process.env.DATABASE_URL });
 
+// SENDA: registro de aceptación de Términos y Condiciones
+const TERMINOS_VERSION = '2026-12-05';
+pool.query(`CREATE TABLE IF NOT EXISTS terminos_aceptados (
+  id BIGSERIAL PRIMARY KEY,
+  usuario_id BIGINT NOT NULL REFERENCES usuarios(id) ON DELETE CASCADE,
+  version TEXT NOT NULL,
+  aceptado_en TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  origen TEXT NOT NULL,
+  UNIQUE (usuario_id, version)
+)`)
+  .then(() => pool.query(`ALTER TABLE registros_pendientes ADD COLUMN IF NOT EXISTS terminos_version TEXT, ADD COLUMN IF NOT EXISTS terminos_aceptados_en TIMESTAMPTZ`))
+  .catch((e) => console.error('Términos (esquema):', e.message));
+
 const CODE_TTL_MIN = 10;
 const MAX_CODE_ATTEMPTS = 5;
 const MAX_LOGIN_FAILS = 5;
@@ -141,7 +154,8 @@ const wrap = (fn) => (req, res) => fn(req, res).catch((e) => {
 // ---------- Registro con verificación previa ----------
 // El usuario NO se crea en la tabla "usuarios" hasta que ingrese el código correcto.
 app.post('/api/auth/register', wrap(async (req, res) => {
-  const { usuario, correo, password } = req.body || {};
+  const { usuario, correo, password, aceptaTerminos } = req.body || {};
+  if (aceptaTerminos !== true) return res.status(400).json({ error: 'Debes aceptar los Términos y Condiciones y la Política de Privacidad.' });
   if (!reUser.test(usuario || '')) return res.status(400).json({ error: 'Usuario: 3-20 caracteres (letras, números, _ y .).' });
   if (!reMail.test(correo || '')) return res.status(400).json({ error: 'Correo inválido.' });
   const pe = validarPassword(password); if (pe) return res.status(400).json({ error: pe });
@@ -157,11 +171,12 @@ app.post('/api/auth/register', wrap(async (req, res) => {
   const codigo = genCode();
   const hash = await bcrypt.hash(password, 12);
   await pool.query(
-    `INSERT INTO registros_pendientes(correo, usuario, password_hash, codigo_hash, intentos, expira_en, creado_en)
-     VALUES($1,$2,$3,$4,0, NOW() + ($5 || ' minutes')::interval, NOW())
+    `INSERT INTO registros_pendientes(correo, usuario, password_hash, codigo_hash, intentos, expira_en, creado_en, terminos_version, terminos_aceptados_en)
+     VALUES($1,$2,$3,$4,0, NOW() + ($5 || ' minutes')::interval, NOW(), $6, NOW())
      ON CONFLICT (correo) DO UPDATE SET usuario=EXCLUDED.usuario, password_hash=EXCLUDED.password_hash,
-       codigo_hash=EXCLUDED.codigo_hash, intentos=0, expira_en=EXCLUDED.expira_en, creado_en=NOW()`,
-    [correo, usuario, hash, hashCode(codigo), String(CODE_TTL_MIN)]);
+       codigo_hash=EXCLUDED.codigo_hash, intentos=0, expira_en=EXCLUDED.expira_en, creado_en=NOW(),
+       terminos_version=EXCLUDED.terminos_version, terminos_aceptados_en=EXCLUDED.terminos_aceptados_en`,
+    [correo, usuario, hash, hashCode(codigo), String(CODE_TTL_MIN), TERMINOS_VERSION]);
   await enviarCodigo(correo, 'verificar_correo', codigo, usuario);
   res.json({ ok: true, correo });
 }));
@@ -187,6 +202,8 @@ app.post('/api/auth/verify-email', wrap(async (req, res) => {
       `INSERT INTO usuarios(usuario, correo, password_hash, verificado, ultimo_login) VALUES($1,$2,$3,TRUE,NOW()) RETURNING id, usuario`,
       [p.usuario, p.correo, p.password_hash]);
     user = ins.rows[0];
+    await client.query(`INSERT INTO terminos_aceptados(usuario_id, version, aceptado_en, origen) VALUES($1,$2,COALESCE($3, NOW()),'registro') ON CONFLICT (usuario_id, version) DO NOTHING`,
+      [user.id, p.terminos_version || TERMINOS_VERSION, p.terminos_aceptados_en || null]);
     await client.query(`DELETE FROM registros_pendientes WHERE id=$1`, [p.id]);
     await client.query('COMMIT');
   } catch (e) { await client.query('ROLLBACK').catch(() => {}); throw e; }
@@ -218,7 +235,8 @@ app.post('/api/auth/resend-code', wrap(async (req, res) => {
 
 // ---------- Login ----------
 app.post('/api/auth/login', wrap(async (req, res) => {
-  const { identificador, password } = req.body || {};
+  const { identificador, password, aceptaTerminos } = req.body || {};
+  if (aceptaTerminos !== true) return res.status(400).json({ error: 'Debes aceptar los Términos y Condiciones y la Política de Privacidad.' });
   if (!identificador || !password) return res.status(400).json({ error: 'Completa todos los campos.' });
   const u = (await pool.query(`SELECT * FROM usuarios WHERE verificado=TRUE AND (usuario=$1 OR correo=$1)`, [identificador])).rows[0];
   const generico = { error: 'Usuario o contraseña incorrectos.' };
@@ -235,6 +253,7 @@ app.post('/api/auth/login', wrap(async (req, res) => {
     return res.status(401).json(generico);
   }
   await pool.query(`UPDATE usuarios SET intentos_fallidos=0, bloqueado_hasta=NULL, ultimo_login=NOW() WHERE id=$1`, [u.id]);
+  await pool.query(`INSERT INTO terminos_aceptados(usuario_id, version, origen) VALUES($1,$2,'login') ON CONFLICT (usuario_id, version) DO NOTHING`, [u.id, TERMINOS_VERSION]);
   setSession(req, res, u);
   res.json({ ok: true, usuario: u.usuario });
 }));
@@ -359,8 +378,11 @@ app.get('/login', (req, res) => res.sendFile(path.join(__dirname, 'public', 'log
 async function limpiar() {
   try {
     await pool.query(`DELETE FROM registros_pendientes WHERE expira_en < NOW() - INTERVAL '1 hour'`);
+    await pool.query(`DELETE FROM codigos_verificacion WHERE expira_en < NOW() - INTERVAL '24 hours'`);
   } catch (e) { console.error('Limpieza:', e.message); }
 }
 limpiar(); setInterval(limpiar, 10 * 60 * 1000);
 
-app.listen(PORT, () => console.log(`Lumen Capital en http://localhost:${PORT}`));
+app.listen(PORT, () => console.log(`Senda en http://localhost:${PORT}`));
+
+// SENDA_V1

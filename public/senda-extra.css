@@ -1,0 +1,30 @@
+/* Senda: accesibilidad, avisos legales y etiquetas de IA */
+:root { --text-faint: #7b8696; }
+.tip-mark { color: #8a94a3; }
+a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, [tabindex]:focus-visible, summary:focus-visible {
+  outline: 2px solid #5aa9ff !important; outline-offset: 2px;
+}
+main:focus { outline: none; }
+.senda-skip { position: absolute; left: -9999px; top: 8px; }
+.senda-skip:focus { left: 8px; z-index: 1000; background: #00d9a3; color: #051014; padding: 8px 14px; border-radius: 8px; font: 600 13px Inter, system-ui, sans-serif; text-decoration: none; }
+.terms { display: flex; gap: 10px; align-items: flex-start; margin: 6px 0 14px; font-size: 13px; line-height: 1.45; color: #c4ccd8; cursor: pointer; text-align: left; }
+.terms input { margin-top: 2px; width: 18px; height: 18px; flex: 0 0 auto; accent-color: #00d9a3; }
+.terms a { color: #00d9a3; text-decoration: underline; }
+.senda-cookies { position: fixed; left: 16px; right: 16px; bottom: 16px; z-index: 900; max-width: 780px; margin: 0 auto; background: #11161d; color: #e7ecf2; border: 1px solid #2a3441; border-radius: 14px; padding: 16px 18px; box-shadow: 0 8px 28px rgba(0,0,0,.45); display: flex; gap: 16px; align-items: center; justify-content: space-between; flex-wrap: wrap; font: 13px/1.5 Inter, system-ui, sans-serif; }
+.senda-cookies p { margin: 0; flex: 1 1 320px; }
+.senda-cookies a { color: #00d9a3; text-decoration: underline; }
+.senda-cookies-acc { display: flex; gap: 14px; align-items: center; }
+.senda-cookies-btn { background: #00d9a3; color: #051014; border: 0; border-radius: 999px; padding: 8px 18px; font: 600 13px Inter, system-ui, sans-serif; cursor: pointer; }
+.senda-legal-links { display: flex; flex-wrap: wrap; gap: 6px 16px; justify-content: center; margin: 14px 0 6px; font-size: 12px; }
+.senda-legal-links a, .senda-linklike { color: #8a94a3; text-decoration: underline; background: none; border: 0; padding: 0; font: inherit; cursor: pointer; }
+.senda-legal-links a:hover, .senda-linklike:hover { color: #e7ecf2; }
+.senda-ia-badge { display: block; margin: 0 0 10px; padding: 6px 10px; border-radius: 8px; background: rgba(90,169,255,.12); border: 1px solid rgba(90,169,255,.3); color: #5aa9ff; font-size: 12px; line-height: 1.4; }
+.legal { max-width: 860px; margin: 24px auto; line-height: 1.65; }
+.legal h1 { font-size: 26px; margin-bottom: 4px; }
+.legal h2 { font-size: 17px; margin: 26px 0 8px; }
+.legal p, .legal li { color: #c4ccd8; font-size: 14px; }
+.legal a { color: #00d9a3; }
+.legal table { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 13px; }
+.legal th, .legal td { text-align: left; vertical-align: top; padding: 8px 10px; border-bottom: 1px solid #1f2733; color: #c4ccd8; }
+.legal th { color: #e7ecf2; font-weight: 600; }
+.legal .aviso { background: rgba(255,181,71,.14); border: 1px solid rgba(255,181,71,.25); border-radius: 10px; padding: 10px 14px; color: #f1d49a; font-size: 13px; }

@@ -1,5 +1,5 @@
 /* ============================================
-   LumenCapital · AAPL MVP — App logic
+   Senda · AAPL MVP — App logic
    ============================================ */
 
 (function () {

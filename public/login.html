@@ -3,24 +3,24 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Acceso · Lumen Capital</title>
+  <title>Acceso · Senda</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="auth.css" />
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%2300d9a3'/><path d='M9 22V10h3l4 7 4-7h3v12h-3v-7l-3 5h-2l-3-5v7z' fill='%23051014'/></svg>">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%2300d9a3'/><path d='M19.7 9.4A4.8 4 0 1 0 16 16A4.8 4 0 1 1 12.3 22.6' fill='none' stroke='%23051014' stroke-width='2.8' stroke-linecap='round'/></svg>">
+  <link rel="stylesheet" href="senda-extra.css" />
 </head>
 <body>
   <main class="auth-shell">
-    <a class="brand" href="/login" aria-label="Lumen Capital">
+    <a class="brand" href="/login" aria-label="Senda">
       <svg class="brand-logo" viewBox="0 0 40 40" width="40" height="40" aria-hidden="true">
         <defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#00d9a3"/><stop offset="100%" stop-color="#0099ff"/></linearGradient></defs>
         <rect x="2" y="2" width="36" height="36" rx="10" fill="url(#lg)"/>
-        <path d="M11 28V12h3.4v12.7H22V28H11z" fill="#051014"/>
-        <circle cx="27" cy="14" r="2.5" fill="#051014"/>
+        <path d="M24.9 11.1A6.4 5.4 0 1 0 20 20A6.4 5.4 0 1 1 15.1 28.9" fill="none" stroke="#051014" stroke-width="3.4" stroke-linecap="round"/>
       </svg>
       <div class="brand-text">
-        <div class="brand-name">Lumen<span>Capital</span></div>
+        <div class="brand-name">Senda</div>
         <div class="brand-tag">Validador de portafolio</div>
       </div>
     </a>
@@ -44,6 +44,7 @@
           </div>
         </label>
         <div class="row-between"><span></span><a href="#" class="link" data-go="forgot">¿Olvidaste tu contraseña?</a></div>
+        <label class="terms"><input type="checkbox" id="l-terms" /><span>He leído y acepto los <a href="/terminos.html" target="_blank" rel="noopener">Términos y Condiciones</a> y la <a href="/privacidad.html" target="_blank" rel="noopener">Política de Privacidad</a>.</span></label>
         <button class="btn" type="submit">Iniciar Sesión</button>
         <p class="switch">¿No tienes cuenta? <a href="#" class="link" data-go="register">Crear cuenta</a></p>
       </form>
@@ -73,6 +74,7 @@
           <span>Confirmar contraseña</span>
           <input type="password" id="r-pw2" autocomplete="new-password" placeholder="Repite la contraseña" required />
         </label>
+        <label class="terms"><input type="checkbox" id="r-terms" /><span>He leído y acepto los <a href="/terminos.html" target="_blank" rel="noopener">Términos y Condiciones</a> y la <a href="/privacidad.html" target="_blank" rel="noopener">Política de Privacidad</a>.</span></label>
         <button class="btn" type="submit">Crear cuenta</button>
         <p class="switch">¿Ya tienes cuenta? <a href="#" class="link" data-go="login">Iniciar sesión</a></p>
       </form>
@@ -128,5 +130,9 @@
     </div>
   </main>
   <script src="auth.js"></script>
+  <script src="senda-a11y.js"></script>
+  <script src="senda-legal.js"></script>
 </body>
 </html>
+
+<!-- SENDA_V1 -->

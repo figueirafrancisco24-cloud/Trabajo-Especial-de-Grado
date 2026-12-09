@@ -88,8 +88,9 @@
     e.preventDefault();
     const identificador = $('l-id').value.trim(), password = $('l-pw').value;
     if (!identificador || !password) return msg('Completa todos los campos.');
+    if (!$('l-terms').checked) return msg('Debes aceptar los Términos y Condiciones y la Política de Privacidad para continuar.');
     busy(e.target, async () => {
-      try { await api('login', { identificador, password }); enter(); }
+      try { await api('login', { identificador, password, aceptaTerminos: true }); enter(); }
       catch (err) { if (err.data && err.data.needsVerification) { goVerify(err.data.correo); msg('Verifica tu correo para continuar. Enviamos un código nuevo.', 'ok'); } else throw err; }
     });
   });
@@ -102,7 +103,8 @@
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(correo)) return msg('Correo inválido.');
     if (!pwOk(password)) return msg('La contraseña necesita 8+ caracteres, mayúscula, minúscula y número.');
     if (password !== $('r-pw2').value) return msg('Las contraseñas no coinciden.');
-    busy(e.target, async () => { const r = await api('register', { usuario, correo, password }); goVerify(r.correo); msg('Código enviado a su correo electrónico, por favor revise su Bandeja de Entrada (Incluyendo Spam).', 'ok'); });
+    if (!$('r-terms').checked) return msg('Debes aceptar los Términos y Condiciones y la Política de Privacidad para crear la cuenta.');
+    busy(e.target, async () => { const r = await api('register', { usuario, correo, password, aceptaTerminos: true }); goVerify(r.correo); msg('Código enviado a su correo electrónico, por favor revise su Bandeja de Entrada (Incluyendo Spam).', 'ok'); });
   });
 
   // VERIFICAR
@@ -135,3 +137,5 @@
   });
   if (new URLSearchParams(location.search).get('add') === '1') { msg('Estás agregando otra cuenta. Tu sesión actual seguirá activa.', 'ok'); }
 })();
+
+// SENDA_V1

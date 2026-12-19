@@ -1,0 +1,424 @@
+<!DOCTYPE html><html lang="es" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard · Senda (Técnico)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <!-- tailwind-config omitido (igual en todas las pantallas) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&amp;family=Red+Hat+Display:wght@600;700&amp;family=Red+Hat+Mono:wght@500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes drawLine {
+      from { stroke-dashoffset: 1400; }
+      to { stroke-dashoffset: 0; }
+    }
+    @keyframes fadeArea {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    @keyframes growBar {
+      from { transform: scaleY(0); }
+      to { transform: scaleY(1); }
+    }
+
+    .stagger-1 { animation: fadeSlideUp 380ms cubic-bezier(0.16, 1, 0.3, 1) 40ms both; }
+    .stagger-2 { animation: fadeSlideUp 380ms cubic-bezier(0.16, 1, 0.3, 1) 100ms both; }
+    .stagger-3 { animation: fadeSlideUp 380ms cubic-bezier(0.16, 1, 0.3, 1) 160ms both; }
+    .stagger-4 { animation: fadeSlideUp 380ms cubic-bezier(0.16, 1, 0.3, 1) 220ms both; }
+
+    .chart-line-anim {
+      stroke-dasharray: 1400;
+      stroke-dashoffset: 1400;
+      animation: drawLine 1100ms cubic-bezier(0.22, 1, 0.36, 1) 180ms forwards;
+    }
+    .chart-area-anim {
+      animation: fadeArea 800ms ease-out 420ms both;
+    }
+    .bar-grow-y {
+      transform-origin: bottom center;
+      animation: growBar 680ms cubic-bezier(0.22, 1, 0.36, 1) 280ms both;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .stagger-1, .stagger-2, .stagger-3, .stagger-4,
+      .chart-line-anim, .chart-area-anim, .bar-grow-y {
+        animation: none !important;
+        stroke-dashoffset: 0 !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-[1024px] bg-light-background dark:bg-dark-background text-light-on-surface dark:text-dark-on-surface font-body antialiased transition-colors duration-surface-enter" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+  <!-- TOP NAVIGATION BAR -->
+  <header class="sticky top-0 z-30 bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border-b border-light-outline-variant dark:border-dark-outline-variant transition-colors duration-surface-enter">
+    <div class="max-w-[1380px] mx-auto px-gutter-md lg:px-gutter-lg py-gutter-sm flex items-center justify-between gap-gutter-md">
+
+      <!-- Brand -->
+      <a href="../senda-dashboard/SendaDashboard.html" class="flex items-center gap-gutter-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue rounded">
+        <div class="w-9 h-9 rounded bg-light-surface-container-lowest p-1 border border-light-outline-variant dark:border-dark-outline-variant flex items-center justify-center">
+          <img src="data:IMAGEN_OMITIDA" alt="Logo Senda" class="w-full h-full object-contain">
+        </div>
+        <div>
+          <div class="font-headline text-title-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-md">Senda</div>
+          <div class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="label-sm">Validador de portafolio</div>
+        </div>
+      </a>
+
+      <!-- Right Actions: Ticker + Theme Toggle + Settings Gear + User -->
+      <div class="flex items-center gap-gutter-sm">
+        <span class="hidden sm:inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant font-mono text-mono-sm text-light-on-surface dark:text-dark-on-surface">
+          <span class="w-2 h-2 rounded-full bg-brand-emerald"></span>
+          <span data-design-text-token="mono-sm">AAPL · NASDAQ</span>
+        </span>
+
+        <button id="themeToggle" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" title="Cambiar entre modo oscuro y claro" aria-label="Cambiar entre modo oscuro y claro" class="w-9 h-9 rounded-full inline-flex items-center justify-center bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface transition-transform duration-state-change ease-state-change hover:-translate-y-0.5 hover:border-light-primary dark:hover:border-dark-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue">
+          <span id="themeIcon" class="material-symbols-outlined text-title-md transition-transform duration-surface-enter" aria-hidden="true">light_mode</span>
+          <span id="themeLabel" class="sr-only">Claro</span>
+        </button>
+
+        <button id="settingsBtn" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" title="Configuración" aria-label="Configuración" class="w-9 h-9 rounded-full inline-flex items-center justify-center bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface transition-transform duration-state-change ease-state-change hover:-translate-y-0.5 hover:border-light-primary dark:hover:border-dark-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">settings</span>
+        </button>
+
+        <div class="w-9 h-9 rounded-full bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary flex items-center justify-center font-label text-label-lg" title="Francisco">
+          <span data-design-text-token="label-lg">FF</span>
+        </div>
+      </div>
+
+    </div>
+  </header>
+
+  <div class="max-w-[1380px] mx-auto px-gutter-md lg:px-gutter-lg py-gutter-lg flex gap-gutter-lg items-start">
+
+    <!-- LEFT VERTICAL ICON RAIL -->
+    <aside aria-label="Navegación lateral" class="hidden md:flex flex-col items-center gap-gutter-sm p-gutter-xs rounded-full bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant sticky top-20 z-20 stagger-1">
+      <div class="group relative">
+        <a href="../senda-dashboard/SendaDashboard.html" aria-label="Resumen" class="nav-tab w-11 h-11 rounded-full flex items-center justify-center text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container hover:text-light-on-surface dark:hover:text-dark-on-surface transition-transform duration-state-change ease-state-change hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue">
+          <span class="material-symbols-outlined text-headline-md" aria-hidden="true">grid_view</span>
+        </a>
+        <span role="tooltip" class="pointer-events-none opacity-0 translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 group-focus-within:opacity-100 group-focus-within:translate-x-0 transition-all duration-state-change ease-state-change absolute left-full top-1/2 -translate-y-1/2 ml-gutter-sm px-gutter-sm py-gutter-xs rounded bg-light-on-surface dark:bg-dark-surface-container-high text-light-surface dark:text-dark-on-surface border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-sm whitespace-nowrap z-30">
+          Resumen
+        </span>
+      </div>
+
+      <div class="group relative">
+        <a href="../senda-tecnico/SendaTecnico.html" aria-current="page" aria-label="Técnico" class="nav-tab w-11 h-11 rounded-full flex items-center justify-center bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary transition-transform duration-state-change ease-state-change hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue">
+          <span class="material-symbols-outlined text-headline-md" aria-hidden="true">candlestick_chart</span>
+        </a>
+        <span role="tooltip" class="pointer-events-none opacity-0 translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 group-focus-within:opacity-100 group-focus-within:translate-x-0 transition-all duration-state-change ease-state-change absolute left-full top-1/2 -translate-y-1/2 ml-gutter-sm px-gutter-sm py-gutter-xs rounded bg-light-on-surface dark:bg-dark-surface-container-high text-light-surface dark:text-dark-on-surface border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-sm whitespace-nowrap z-30">
+          Técnico
+        </span>
+      </div>
+
+      <div class="group relative">
+        <a href="../senda-noticias/SendaNoticias.html" aria-label="Noticias" class="nav-tab w-11 h-11 rounded-full flex items-center justify-center text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container hover:text-light-on-surface dark:hover:text-dark-on-surface transition-transform duration-state-change ease-state-change hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue">
+          <span class="material-symbols-outlined text-headline-md" aria-hidden="true">newspaper</span>
+        </a>
+        <span role="tooltip" class="pointer-events-none opacity-0 translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 group-focus-within:opacity-100 group-focus-within:translate-x-0 transition-all duration-state-change ease-state-change absolute left-full top-1/2 -translate-y-1/2 ml-gutter-sm px-gutter-sm py-gutter-xs rounded bg-light-on-surface dark:bg-dark-surface-container-high text-light-surface dark:text-dark-on-surface border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-sm whitespace-nowrap z-30">
+          Noticias
+        </span>
+      </div>
+
+      <div class="group relative">
+        <a href="../senda-portafolio/SendaPortafolio.html" aria-label="Portafolio" class="nav-tab w-11 h-11 rounded-full flex items-center justify-center text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container hover:text-light-on-surface dark:hover:text-dark-on-surface transition-transform duration-state-change ease-state-change hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue">
+          <span class="material-symbols-outlined text-headline-md" aria-hidden="true">pie_chart</span>
+        </a>
+        <span role="tooltip" class="pointer-events-none opacity-0 translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 group-focus-within:opacity-100 group-focus-within:translate-x-0 transition-all duration-state-change ease-state-change absolute left-full top-1/2 -translate-y-1/2 ml-gutter-sm px-gutter-sm py-gutter-xs rounded bg-light-on-surface dark:bg-dark-surface-container-high text-light-surface dark:text-dark-on-surface border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-sm whitespace-nowrap z-30">
+          Portafolio
+        </span>
+      </div>
+    </aside>
+
+    <main class="flex-1 min-w-0 flex flex-col gap-gutter-lg">
+
+      <!-- PAGE HEADER + INLINE TECHNICAL METRICS -->
+      <section class="flex flex-col xl:flex-row xl:items-end justify-between gap-gutter-md stagger-1">
+        <div class="flex flex-col gap-gutter-xs">
+          <div class="flex items-center gap-gutter-sm">
+            <h1 class="font-display text-display-lg-mobile lg:text-display-lg text-light-on-surface dark:text-dark-on-surface" data-design-text-token="display-lg">Análisis Técnico</h1>
+            <span class="px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-sm text-light-secondary dark:text-dark-secondary" data-design-text-token="label-sm">Tendencia alcista</span>
+          </div>
+          <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="body-md">
+            Medias móviles EMA 20/50/200, oscilador RSI y niveles de soporte/resistencia · AAPL.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-gutter-md xl:gap-gutter-lg items-center">
+          <div class="px-gutter-md py-gutter-sm rounded-md bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant">
+            <div class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="label-sm">EMA 20</div>
+            <div class="font-mono text-mono-md text-light-secondary dark:text-dark-secondary tabular-nums" data-design-text-token="mono-md">$291.40</div>
+          </div>
+          <div class="px-gutter-md py-gutter-sm rounded-md bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant">
+            <div class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="label-sm">EMA 50</div>
+            <div class="font-mono text-mono-md text-light-primary dark:text-dark-primary tabular-nums" data-design-text-token="mono-md">$278.15</div>
+          </div>
+          <div class="px-gutter-md py-gutter-sm rounded-md bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant">
+            <div class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="label-sm">RSI (14)</div>
+            <div class="font-mono text-mono-md text-warning tabular-nums" data-design-text-token="mono-md">78.4</div>
+          </div>
+          <div class="px-gutter-md py-gutter-sm rounded-md bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant">
+            <div class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="label-sm">Rebote mín.</div>
+            <div class="font-mono text-mono-md text-light-secondary dark:text-dark-secondary tabular-nums" data-design-text-token="mono-md">+25.2%</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- MAIN BENTO GRID -->
+      <section class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-start">
+
+        <!-- LEFT 8 COLS: SMOOTH PRICE + EMA CHART & OSCILLATORS -->
+        <div class="lg:col-span-8 flex flex-col gap-gutter-lg">
+
+          <!-- SMOOTH TECHNICAL PRICE + EMA CHART -->
+          <article class="rounded-lg bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant p-gutter-lg stagger-2">
+            <header class="flex flex-wrap items-start justify-between gap-gutter-md mb-gutter-md">
+              <div>
+                <div class="flex items-center gap-gutter-sm mb-gutter-xs">
+                  <span class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-md">Precio vs. Medias Móviles (EMA)</span>
+                  <span class="px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container dark:bg-dark-surface-container font-mono text-mono-sm text-light-secondary dark:text-dark-secondary tabular-nums" data-design-text-token="mono-sm">Cruce dorado activo</span>
+                </div>
+                <div class="flex flex-wrap items-center gap-gutter-md font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                  <span class="inline-flex items-center gap-gutter-xs"><span class="w-2.5 h-2.5 rounded-full bg-brand-emerald"></span><span data-design-text-token="label-sm">Cierre ($308.82)</span></span>
+                  <span class="inline-flex items-center gap-gutter-xs"><span class="w-2.5 h-2.5 rounded-full bg-brand-blue"></span><span data-design-text-token="label-sm">EMA 20 ($291.40)</span></span>
+                  <span class="inline-flex items-center gap-gutter-xs"><span class="w-2.5 h-2.5 rounded-full bg-warning"></span><span data-design-text-token="label-sm">EMA 50 ($278.15)</span></span>
+                </div>
+              </div>
+
+              <div role="tablist" aria-label="Temporalidad" class="inline-flex items-center gap-gutter-xs p-gutter-xs rounded-full bg-light-surface-container-low dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant">
+                <button type="button" class="range-btn px-gutter-sm py-gutter-xs rounded-full font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">1S</button>
+                <button type="button" class="range-btn px-gutter-sm py-gutter-xs rounded-full font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">1M</button>
+                <button type="button" class="range-btn px-gutter-sm py-gutter-xs rounded-full font-label text-label-sm bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary">YTD</button>
+                <button type="button" class="range-btn px-gutter-sm py-gutter-xs rounded-full font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">1A</button>
+              </div>
+            </header>
+
+            <div class="w-full overflow-hidden rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant p-gutter-md">
+              <svg viewBox="0 0 740 240" class="w-full h-60" role="img" aria-label="Gráfico técnico suavizado de AAPL con EMA 20 y EMA 50">
+                <defs>
+                  <linearGradient id="techAreaGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#2DD4BF" stop-opacity="0.28"></stop>
+                    <stop offset="65%" stop-color="#38BDF8" stop-opacity="0.08"></stop>
+                    <stop offset="100%" stop-color="#38BDF8" stop-opacity="0.0"></stop>
+                  </linearGradient>
+                  <filter id="techGlow" x="-10%" y="-10%" width="120%" height="120%">
+                    <feGaussianBlur stdDeviation="3" result="blur"></feGaussianBlur>
+                    <feMerge>
+                      <feMergeNode in="blur"></feMergeNode>
+                      <feMergeNode in="SourceGraphic"></feMergeNode>
+                    </feMerge>
+                  </filter>
+                </defs>
+
+                <!-- Horizontal Gridlines + Y-Axis Labels -->
+                <g stroke="currentColor" class="text-light-outline-variant dark:text-dark-outline-variant" stroke-dasharray="3 4" stroke-width="1" opacity="0.5">
+                  <line x1="48" y1="36" x2="726" y2="36"></line>
+                  <line x1="48" y1="92" x2="726" y2="92"></line>
+                  <line x1="48" y1="148" x2="726" y2="148"></line>
+                  <line x1="48" y1="204" x2="726" y2="204"></line>
+                </g>
+                <g fill="currentColor" class="text-light-on-surface-variant dark:text-dark-on-surface-variant font-mono" font-size="11">
+                  <text x="6" y="40">$315</text>
+                  <text x="6" y="96">$290</text>
+                  <text x="6" y="152">$265</text>
+                  <text x="6" y="208">$240</text>
+                </g>
+
+                <!-- Area Fill under Smooth Price Curve -->
+                <path class="chart-area-anim" d="M 48 168 C 110 156, 150 184, 210 162 C 270 140, 310 128, 370 132 C 430 136, 470 98, 535 78 C 600 58, 660 44, 720 28 L 720 220 L 48 220 Z" fill="url(#techAreaGrad)"></path>
+
+                <!-- EMA 50 Smooth Curve -->
+                <path d="M 48 184 C 160 176, 280 164, 410 136 C 540 108, 630 88, 720 72" fill="none" stroke="#FFB547" stroke-width="1.75" stroke-dasharray="5 5" opacity="0.85"></path>
+
+                <!-- EMA 20 Smooth Curve -->
+                <path d="M 48 174 C 145 168, 250 150, 380 124 C 500 100, 615 72, 720 50" fill="none" stroke="#38BDF8" stroke-width="2" stroke-dasharray="4 3" opacity="0.9"></path>
+
+                <!-- Main Price Smooth Curve with Soft Glow -->
+                <path id="techPriceLine" class="chart-line-anim" filter="url(#techGlow)" d="M 48 168 C 110 156, 150 184, 210 162 C 270 140, 310 128, 370 132 C 430 136, 470 98, 535 78 C 600 58, 660 44, 720 28" fill="none" stroke="#2DD4BF" stroke-width="3" stroke-linecap="round"></path>
+
+                <!-- Vertical Crosshair at Latest Point -->
+                <line x1="720" y1="28" x2="720" y2="220" stroke="#2DD4BF" stroke-width="1" stroke-dasharray="3 3" opacity="0.6"></line>
+                <circle cx="720" cy="28" r="10" fill="#2DD4BF" opacity="0.2"></circle>
+                <circle cx="720" cy="28" r="4.5" fill="#2DD4BF"></circle>
+              </svg>
+
+              <div class="flex items-center justify-between pt-gutter-sm pl-12 font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                <span data-design-text-token="mono-sm">Ene 2026</span>
+                <span data-design-text-token="mono-sm">Mar ($246.63)</span>
+                <span data-design-text-token="mono-sm">Jun</span>
+                <span data-design-text-token="mono-sm">Sep</span>
+                <span data-design-text-token="mono-sm">Nov ($308.82)</span>
+              </div>
+            </div>
+          </article>
+
+          <!-- MACD HISTOGRAM & VOLUME -->
+          <article class="rounded-lg bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant p-gutter-lg stagger-3">
+            <header class="flex items-center justify-between mb-gutter-md">
+              <div>
+                <h2 class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="headline-md">Impulso MACD (12, 26, 9)</h2>
+                <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="body-sm">Histograma de convergencia y fuerza compradora reciente</p>
+              </div>
+              <span class="px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container dark:bg-dark-surface-container font-mono text-mono-sm text-light-secondary dark:text-dark-secondary tabular-nums" data-design-text-token="mono-sm">+2.48 · Alcista</span>
+            </header>
+
+            <div class="w-full rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant p-gutter-md">
+              <svg viewBox="0 0 720 110" class="w-full h-28" role="img" aria-label="Histograma MACD">
+                <line x1="0" y1="68" x2="720" y2="68" stroke="currentColor" class="text-light-outline-variant dark:text-dark-outline-variant" stroke-width="1"></line>
+                <g class="bar-grow-y">
+                  <rect x="24" y="68" width="22" height="18" rx="4" fill="#FFB3AD" opacity="0.75"></rect>
+                  <rect x="64" y="68" width="22" height="28" rx="4" fill="#FFB3AD" opacity="0.85"></rect>
+                  <rect x="104" y="68" width="22" height="20" rx="4" fill="#FFB3AD" opacity="0.75"></rect>
+                  <rect x="144" y="68" width="22" height="10" rx="4" fill="#FFB3AD" opacity="0.6"></rect>
+                  <rect x="184" y="54" width="22" height="14" rx="4" fill="#38BDF8" opacity="0.8"></rect>
+                  <rect x="224" y="42" width="22" height="26" rx="4" fill="#38BDF8" opacity="0.85"></rect>
+                  <rect x="264" y="34" width="22" height="34" rx="4" fill="#38BDF8" opacity="0.9"></rect>
+                  <rect x="304" y="28" width="22" height="40" rx="4" fill="#2DD4BF" opacity="0.85"></rect>
+                  <rect x="344" y="36" width="22" height="32" rx="4" fill="#2DD4BF" opacity="0.8"></rect>
+                  <rect x="384" y="46" width="22" height="22" rx="4" fill="#38BDF8" opacity="0.85"></rect>
+                  <rect x="424" y="32" width="22" height="36" rx="4" fill="#2DD4BF" opacity="0.9"></rect>
+                  <rect x="464" y="22" width="22" height="46" rx="4" fill="#2DD4BF" opacity="0.95"></rect>
+                  <rect x="504" y="18" width="22" height="50" rx="4" fill="#2DD4BF"></rect>
+                  <rect x="544" y="24" width="22" height="44" rx="4" fill="#2DD4BF" opacity="0.9"></rect>
+                  <rect x="584" y="14" width="22" height="54" rx="4" fill="#2DD4BF"></rect>
+                  <rect x="624" y="10" width="22" height="58" rx="4" fill="#2DD4BF"></rect>
+                  <rect x="664" y="16" width="22" height="52" rx="4" fill="#2DD4BF" opacity="0.95"></rect>
+                </g>
+                <path d="M 35 84 C 140 94, 240 48, 360 36 C 480 26, 590 16, 675 14" fill="none" stroke="#8ED5FF" stroke-width="2" stroke-linecap="round"></path>
+              </svg>
+            </div>
+          </article>
+
+        </div>
+
+        <!-- RIGHT 4 COLS: SIGNALS, LEVELS & EARNINGS CALENDAR -->
+        <div class="lg:col-span-4 flex flex-col gap-gutter-lg">
+
+          <!-- TECHNICAL SIGNALS -->
+          <article class="rounded-lg bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant p-gutter-lg flex flex-col gap-gutter-md stagger-2">
+            <header class="flex items-center justify-between">
+              <h2 class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="headline-md">Señales técnicas</h2>
+              <span class="px-gutter-sm py-gutter-xs rounded-full bg-light-primary/10 dark:bg-dark-primary/10 font-label text-label-sm text-light-primary dark:text-dark-primary" data-design-text-token="label-sm">Compra fuerte</span>
+            </header>
+
+            <div class="flex flex-col gap-gutter-sm">
+              <div class="flex items-center justify-between p-gutter-sm rounded bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant">
+                <span class="font-body text-body-md" data-design-text-token="body-md">Cruce EMA 20 / EMA 50</span>
+                <span class="font-label text-label-sm text-light-secondary dark:text-dark-secondary" data-design-text-token="label-sm">Alcista</span>
+              </div>
+              <div class="flex items-center justify-between p-gutter-sm rounded bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant">
+                <span class="font-body text-body-md" data-design-text-token="body-md">RSI (14 días)</span>
+                <span class="font-label text-label-sm text-warning" data-design-text-token="label-sm">Sobrecompra</span>
+              </div>
+              <div class="flex items-center justify-between p-gutter-sm rounded bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant">
+                <span class="font-body text-body-md" data-design-text-token="body-md">Volumen relativo</span>
+                <span class="font-mono text-mono-sm text-light-on-surface dark:text-dark-on-surface tabular-nums" data-design-text-token="mono-sm">0.90×</span>
+              </div>
+            </div>
+          </article>
+
+          <!-- SUPPORT & RESISTANCE -->
+          <article class="rounded-lg bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant p-gutter-lg flex flex-col gap-gutter-md stagger-3">
+            <header class="flex items-center justify-between">
+              <h2 class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="headline-md">Soportes y resistencias</h2>
+              <span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="label-sm">Diario</span>
+            </header>
+
+            <div class="flex flex-col gap-gutter-sm">
+              <div class="flex items-center justify-between py-gutter-xs border-b border-light-outline-variant dark:border-dark-outline-variant">
+                <span class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="body-sm">Resistencia R2</span>
+                <span class="font-mono text-mono-md text-light-on-surface dark:text-dark-on-surface tabular-nums" data-design-text-token="mono-md">$321.00</span>
+              </div>
+              <div class="flex items-center justify-between py-gutter-xs border-b border-light-outline-variant dark:border-dark-outline-variant">
+                <span class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="body-sm">Resistencia R1</span>
+                <span class="font-mono text-mono-md text-light-primary dark:text-dark-primary tabular-nums" data-design-text-token="mono-md">$312.50</span>
+              </div>
+              <div class="flex items-center justify-between py-gutter-xs border-b border-light-outline-variant dark:border-dark-outline-variant">
+                <span class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="body-sm">Soporte S1</span>
+                <span class="font-mono text-mono-md text-light-secondary dark:text-dark-secondary tabular-nums" data-design-text-token="mono-md">$291.40</span>
+              </div>
+              <div class="flex items-center justify-between py-gutter-xs">
+                <span class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="body-sm">Soporte S2 (Mín. Mar)</span>
+                <span class="font-mono text-mono-md text-light-on-surface dark:text-dark-on-surface tabular-nums" data-design-text-token="mono-md">$246.63</span>
+              </div>
+            </div>
+          </article>
+
+          <!-- EARNINGS CALENDAR -->
+          <article class="rounded-lg bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant p-gutter-lg flex flex-col gap-gutter-sm stagger-4">
+            <h2 class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="headline-md">Calendario de Earnings</h2>
+            <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="body-sm">Próximo reporte trimestral Q3 2026</p>
+            <div class="flex items-center justify-between p-gutter-sm rounded bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant">
+              <span class="font-title text-title-md" data-design-text-token="title-md">29 ene 2027</span>
+              <span class="font-mono text-mono-sm text-light-primary dark:text-dark-primary tabular-nums" data-design-text-token="mono-sm">EPS est. $2.14</span>
+            </div>
+          </article>
+
+        </div>
+
+      </section>
+
+    </main>
+
+  </div>
+
+  <script>
+    (function () {
+      const root = document.documentElement;
+      const themeToggle = document.getElementById('themeToggle');
+      const themeIcon = document.getElementById('themeIcon');
+      const themeLabel = document.getElementById('themeLabel');
+
+      function updateThemeUI() {
+        const isDark = root.classList.contains('dark');
+        themeIcon.textContent = isDark ? 'light_mode' : 'dark_mode';
+        if (themeLabel) themeLabel.textContent = isDark ? 'Claro' : 'Oscuro';
+      }
+
+      themeToggle.addEventListener('click', function () {
+        root.classList.toggle('dark');
+        updateThemeUI();
+      });
+
+      document.querySelectorAll('.range-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          document.querySelectorAll('.range-btn').forEach(function (b) {
+            b.classList.remove('bg-light-primary', 'dark:bg-dark-primary', 'text-light-on-primary', 'dark:text-dark-on-primary');
+            b.classList.add('text-light-on-surface-variant', 'dark:text-dark-on-surface-variant');
+          });
+          btn.classList.remove('text-light-on-surface-variant', 'dark:text-dark-on-surface-variant');
+          btn.classList.add('bg-light-primary', 'dark:bg-dark-primary', 'text-light-on-primary', 'dark:text-dark-on-primary');
+
+          const line = document.getElementById('techPriceLine');
+          if (line) {
+            line.style.animation = 'none';
+            void line.offsetWidth;
+            line.style.animation = 'drawLine 850ms cubic-bezier(0.22, 1, 0.36, 1) forwards';
+          }
+        });
+      });
+
+      updateThemeUI();
+    })();
+  </script>
+
+
+</body></html>

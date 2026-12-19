@@ -1,0 +1,335 @@
+<!DOCTYPE html><html lang="es" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Acceso · Senda</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <!-- tailwind-config omitido (igual en todas las pantallas) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&amp;family=Red+Hat+Display:wght@600;700&amp;family=Red+Hat+Mono:wght@500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+
+    @keyframes cardEnter {
+      from { opacity: 0; transform: translateY(16px) scale(0.985); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes shakeError {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-6px); }
+      40%, 80% { transform: translateX(6px); }
+    }
+    .animate-card-enter {
+      animation: cardEnter 420ms cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+    .animate-shake {
+      animation: shakeError 360ms ease-in-out;
+    }
+
+    /* Diagonal sliding panel (Desktop) */
+    .auth-stage {
+      position: relative;
+      overflow: hidden;
+    }
+    .overlay-panel {
+      transition: transform 520ms cubic-bezier(0.22, 1, 0.36, 1), clip-path 520ms cubic-bezier(0.22, 1, 0.36, 1);
+      clip-path: polygon(12% 0, 100% 0, 100% 100%, 0% 100%);
+    }
+    .auth-stage.is-register .overlay-panel {
+      transform: translateX(-100%);
+      clip-path: polygon(0 0, 100% 0, 88% 100%, 0 100%);
+    }
+
+    .form-pane {
+      transition: opacity 320ms ease, transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .auth-stage:not(.is-register) .pane-login {
+      opacity: 1;
+      transform: translateX(0);
+      pointer-events: auto;
+    }
+    .auth-stage:not(.is-register) .pane-register {
+      opacity: 0;
+      transform: translateX(20px);
+      pointer-events: none;
+    }
+    .auth-stage.is-register .pane-login {
+      opacity: 0;
+      transform: translateX(-20px);
+      pointer-events: none;
+    }
+    .auth-stage.is-register .pane-register {
+      opacity: 1;
+      transform: translateX(0);
+      pointer-events: auto;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .animate-card-enter, .overlay-panel, .form-pane {
+        animation: none !important;
+        transition: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-[1024px] bg-light-background dark:bg-dark-background text-light-on-surface dark:text-dark-on-surface font-body antialiased transition-colors duration-surface-enter" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+  <div class="min-h-[1024px] flex flex-col items-center justify-center p-gutter-md lg:p-gutter-xl" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Top utility bar -->
+    <div class="w-full max-w-4xl flex items-center justify-between mb-gutter-md animate-card-enter">
+      <div class="flex items-center gap-gutter-sm">
+        <div class="w-9 h-9 rounded bg-light-surface-container-lowest p-1 border border-light-outline-variant dark:border-dark-outline-variant flex items-center justify-center">
+          <img src="data:IMAGEN_OMITIDA" alt="Logo Senda" class="w-full h-full object-contain">
+        </div>
+        <div>
+          <div class="font-headline text-title-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-md">Senda</div>
+          <div class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="label-sm">Validador de portafolio</div>
+        </div>
+      </div>
+
+      <button id="themeToggle" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Cambiar entre modo oscuro y claro" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface font-label text-label-lg transition-transform duration-state-change ease-state-change hover:-translate-y-0.5 hover:border-light-primary dark:hover:border-dark-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-emerald">
+        <span id="themeIcon" class="material-symbols-outlined text-title-md" aria-hidden="true">light_mode</span>
+        <span id="themeLabel" data-design-text-token="label-lg">Modo claro</span>
+      </button>
+    </div>
+
+    <!-- Split Animated Auth Card -->
+    <main id="authStage" class="auth-stage w-full max-w-4xl rounded-xl bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant grid grid-cols-1 lg:grid-cols-2 min-h-[560px] animate-card-enter">
+
+      <!-- LEFT COLUMN: SIGN IN FORM -->
+      <section class="form-pane pane-login p-gutter-lg lg:p-gutter-xl flex flex-col justify-center" aria-label="Iniciar sesión">
+        <div class="mb-gutter-lg">
+          <h1 class="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface mb-gutter-xs" data-design-text-token="headline-lg">Iniciar sesión</h1>
+          <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="body-md">Accede a tu panel de análisis y validación de portafolio.</p>
+        </div>
+
+        <div id="loginAlert" role="alert" hidden class="mb-gutter-md p-gutter-sm rounded bg-light-error-container dark:bg-dark-error-container text-light-on-error-container dark:text-dark-on-error-container font-body text-body-sm flex items-center gap-gutter-xs">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">error</span>
+          <span id="loginAlertText" data-design-text-token="body-sm">Completa los campos requeridos.</span>
+        </div>
+
+        <form id="loginForm" class="flex flex-col gap-gutter-md" novalidate>
+          <label data-component-id="input-field-icon" data-component-type="input-field" data-component-variant="with-icon" class="flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-lg text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-lg">Usuario o correo</span>
+            <div class="relative flex items-center">
+              <span class="material-symbols-outlined absolute left-3 text-light-on-surface-variant dark:text-dark-on-surface-variant text-title-md pointer-events-none" aria-hidden="true">person</span>
+              <input id="l-id" type="text" autocomplete="username" placeholder="francisco o correo@ejemplo.com" class="w-full rounded bg-light-surface-container-low dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant pl-10 pr-gutter-md py-gutter-sm text-body-md text-light-on-surface dark:text-dark-on-surface placeholder:text-light-on-surface-variant dark:placeholder:text-dark-on-surface-variant focus:border-light-primary dark:focus:border-dark-primary focus:ring-1 focus:ring-light-primary dark:focus:ring-dark-primary" required>
+            </div>
+          </label>
+
+          <label data-component-id="input-field-icon" data-component-type="input-field" data-component-variant="with-icon" class="flex flex-col gap-gutter-xs">
+            <div class="flex items-center justify-between">
+              <span class="font-label text-label-lg text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-lg">Contraseña</span>
+              <button type="button" id="forgotBtn" class="font-label text-label-sm text-light-secondary dark:text-dark-secondary hover:underline">¿Olvidaste tu contraseña?</button>
+            </div>
+            <div class="relative flex items-center">
+              <span class="material-symbols-outlined absolute left-3 text-light-on-surface-variant dark:text-dark-on-surface-variant text-title-md pointer-events-none" aria-hidden="true">lock</span>
+              <input id="l-pw" type="password" autocomplete="current-password" placeholder="Ingresa tu contraseña" class="w-full rounded bg-light-surface-container-low dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant pl-10 pr-14 py-gutter-sm text-body-md text-light-on-surface dark:text-dark-on-surface placeholder:text-light-on-surface-variant dark:placeholder:text-dark-on-surface-variant focus:border-light-primary dark:focus:border-dark-primary focus:ring-1 focus:ring-light-primary dark:focus:ring-dark-primary" required>
+              <button type="button" data-toggle-pw="l-pw" class="absolute right-3 font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface">Ver</button>
+            </div>
+          </label>
+
+          <label class="flex items-start gap-gutter-sm cursor-pointer">
+            <input id="l-terms" type="checkbox" checked class="mt-0.5 rounded border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container-lowest text-light-primary dark:text-dark-primary focus:ring-brand-emerald">
+            <span class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="body-sm">
+              Acepto los <a href="#terminos" class="text-light-secondary dark:text-dark-secondary hover:underline">Términos y Condiciones</a> y la <a href="#privacidad" class="text-light-secondary dark:text-dark-secondary hover:underline">Política de Privacidad</a>.
+            </span>
+          </label>
+
+          <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="submit" class="w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-lg transition-transform duration-state-change ease-state-change hover:-translate-y-0.5 active:translate-y-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-emerald">
+            <span data-design-text-token="label-lg">Iniciar sesión</span>
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_forward</span>
+          </button>
+        </form>
+
+        <div class="mt-gutter-lg pt-gutter-md border-t border-light-outline-variant dark:border-dark-outline-variant flex items-center justify-between lg:hidden">
+          <span class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="body-sm">¿No tienes cuenta?</span>
+          <button type="button" id="mobileGoRegister" class="font-label text-label-lg text-light-primary dark:text-dark-primary hover:underline">Crear cuenta</button>
+        </div>
+      </section>
+
+      <!-- RIGHT COLUMN: CREATE ACCOUNT FORM -->
+      <section class="form-pane pane-register p-gutter-lg lg:p-gutter-xl flex flex-col justify-center" aria-label="Crear cuenta">
+        <div class="mb-gutter-md">
+          <h2 class="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface mb-gutter-xs" data-design-text-token="headline-lg">Crear cuenta</h2>
+          <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="body-md">Te enviaremos un código de 6 dígitos para verificar tu correo.</p>
+        </div>
+
+        <form id="registerForm" class="flex flex-col gap-gutter-sm" novalidate>
+          <label class="flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-lg text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-lg">Usuario</span>
+            <div class="relative flex items-center">
+              <span class="material-symbols-outlined absolute left-3 text-light-on-surface-variant dark:text-dark-on-surface-variant text-title-md pointer-events-none" aria-hidden="true">badge</span>
+              <input id="r-user" type="text" placeholder="3-20 caracteres (letras, números, _)" class="w-full rounded bg-light-surface-container-low dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant pl-10 pr-gutter-md py-gutter-sm text-body-md text-light-on-surface dark:text-dark-on-surface placeholder:text-light-on-surface-variant dark:placeholder:text-dark-on-surface-variant focus:border-light-primary dark:focus:border-dark-primary focus:ring-1 focus:ring-light-primary dark:focus:ring-dark-primary" required>
+            </div>
+          </label>
+
+          <label class="flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-lg text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-lg">Correo electrónico</span>
+            <div class="relative flex items-center">
+              <span class="material-symbols-outlined absolute left-3 text-light-on-surface-variant dark:text-dark-on-surface-variant text-title-md pointer-events-none" aria-hidden="true">mail</span>
+              <input id="r-mail" type="email" inputmode="email" placeholder="correo@ejemplo.com" class="w-full rounded bg-light-surface-container-low dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant pl-10 pr-gutter-md py-gutter-sm text-body-md text-light-on-surface dark:text-dark-on-surface placeholder:text-light-on-surface-variant dark:placeholder:text-dark-on-surface-variant focus:border-light-primary dark:focus:border-dark-primary focus:ring-1 focus:ring-light-primary dark:focus:ring-dark-primary" required>
+            </div>
+          </label>
+
+          <label class="flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-lg text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-lg">Contraseña</span>
+            <div class="relative flex items-center">
+              <span class="material-symbols-outlined absolute left-3 text-light-on-surface-variant dark:text-dark-on-surface-variant text-title-md pointer-events-none" aria-hidden="true">lock</span>
+              <input id="r-pw" type="password" placeholder="Mínimo 8 caracteres" class="w-full rounded bg-light-surface-container-low dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant pl-10 pr-14 py-gutter-sm text-body-md text-light-on-surface dark:text-dark-on-surface placeholder:text-light-on-surface-variant dark:placeholder:text-dark-on-surface-variant focus:border-light-primary dark:focus:border-dark-primary focus:ring-1 focus:ring-light-primary dark:focus:ring-dark-primary" required>
+              <button type="button" data-toggle-pw="r-pw" class="absolute right-3 font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface">Ver</button>
+            </div>
+          </label>
+
+          <label class="flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-lg text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-lg">Confirmar contraseña</span>
+            <div class="relative flex items-center">
+              <span class="material-symbols-outlined absolute left-3 text-light-on-surface-variant dark:text-dark-on-surface-variant text-title-md pointer-events-none" aria-hidden="true">verified_user</span>
+              <input id="r-pw2" type="password" placeholder="Repite tu contraseña" class="w-full rounded bg-light-surface-container-low dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant pl-10 pr-gutter-md py-gutter-sm text-body-md text-light-on-surface dark:text-dark-on-surface placeholder:text-light-on-surface-variant dark:placeholder:text-dark-on-surface-variant focus:border-light-primary dark:focus:border-dark-primary focus:ring-1 focus:ring-light-primary dark:focus:ring-dark-primary" required>
+            </div>
+          </label>
+
+          <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="submit" class="mt-gutter-xs w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-lg transition-transform duration-state-change ease-state-change hover:-translate-y-0.5 active:translate-y-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-emerald">
+            <span data-design-text-token="label-lg">Crear cuenta</span>
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_forward</span>
+          </button>
+        </form>
+
+        <div class="mt-gutter-md pt-gutter-md border-t border-light-outline-variant dark:border-dark-outline-variant flex items-center justify-between lg:hidden">
+          <span class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="body-sm">¿Ya tienes cuenta?</span>
+          <button type="button" id="mobileGoLogin" class="font-label text-label-lg text-light-primary dark:text-dark-primary hover:underline">Iniciar sesión</button>
+        </div>
+      </section>
+
+      <!-- DIAGONAL SLIDING ACCENT PANEL (Desktop) -->
+      <aside id="overlayPanel" class="overlay-panel hidden lg:flex flex-col justify-between p-gutter-xl bg-light-primary dark:bg-dark-surface-container-high text-light-on-primary dark:text-dark-on-surface absolute top-0 right-0 w-1/2 h-full z-10 border-l border-light-outline-variant dark:border-dark-outline-variant">
+        <div class="flex items-center justify-end">
+          <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest text-light-on-surface dark:text-dark-primary font-mono text-mono-sm">
+            <span class="material-symbols-outlined text-body-md" aria-hidden="true">shield_lock</span>
+            <span data-design-text-token="mono-sm">ACCESO · SENDA</span>
+          </span>
+        </div>
+
+        <div class="pl-gutter-lg pr-gutter-sm">
+          <h2 id="overlayTitle" class="font-display text-display-lg mb-gutter-sm text-balance" data-design-text-token="display-lg">¿Nuevo aquí?</h2>
+          <p id="overlayDesc" class="font-body text-body-md opacity-90 mb-gutter-lg max-w-prose" data-design-text-token="body-md">
+            Crea tu cuenta en segundos y valida tu portafolio con indicadores técnicos, consenso de analistas y control de exposición.
+          </p>
+          <button id="overlaySwitchBtn" type="button" class="inline-flex items-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded bg-light-surface-container-lowest dark:bg-dark-primary text-light-on-surface dark:text-dark-on-primary font-label text-label-lg transition-transform duration-state-change ease-state-change hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-emerald">
+            <span id="overlaySwitchLabel" data-design-text-token="label-lg">Crear cuenta</span>
+            <span id="overlaySwitchIcon" class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_forward</span>
+          </button>
+        </div>
+
+        <div class="pl-gutter-lg flex items-center gap-gutter-md font-mono text-mono-sm opacity-85">
+          <span data-design-text-token="mono-sm">Sesión cifrada</span>
+          <span>·</span>
+          <span data-design-text-token="mono-sm">Análisis local</span>
+        </div>
+      </aside>
+
+    </main>
+
+    <!-- Disclaimer footer -->
+    <p class="mt-gutter-md font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant text-center max-w-xl animate-card-enter" data-design-text-token="body-sm">
+      Investigación y análisis de portafolio, no asesoría financiera personalizada.
+    </p>
+
+  </div>
+
+  <script>
+    (function () {
+      const root = document.documentElement;
+      const stage = document.getElementById('authStage');
+      const themeToggle = document.getElementById('themeToggle');
+      const themeIcon = document.getElementById('themeIcon');
+      const themeLabel = document.getElementById('themeLabel');
+
+      const overlaySwitchBtn = document.getElementById('overlaySwitchBtn');
+      const overlayTitle = document.getElementById('overlayTitle');
+      const overlayDesc = document.getElementById('overlayDesc');
+      const overlaySwitchLabel = document.getElementById('overlaySwitchLabel');
+      const overlaySwitchIcon = document.getElementById('overlaySwitchIcon');
+
+      const mobileGoRegister = document.getElementById('mobileGoRegister');
+      const mobileGoLogin = document.getElementById('mobileGoLogin');
+
+      function updateThemeUI() {
+        const isDark = root.classList.contains('dark');
+        themeIcon.textContent = isDark ? 'light_mode' : 'dark_mode';
+        themeLabel.textContent = isDark ? 'Modo claro' : 'Modo oscuro';
+      }
+
+      themeToggle.addEventListener('click', function () {
+        root.classList.toggle('dark');
+        updateThemeUI();
+      });
+
+      function setRegisterMode(enable) {
+        stage.classList.toggle('is-register', enable);
+        if (enable) {
+          overlayTitle.textContent = '¡Bienvenido de nuevo!';
+          overlayDesc.textContent = 'Inicia sesión con tu cuenta para retomar el seguimiento de tu portafolio y sus alertas técnicas.';
+          overlaySwitchLabel.textContent = 'Iniciar sesión';
+          overlaySwitchIcon.textContent = 'arrow_back';
+        } else {
+          overlayTitle.textContent = '¿Nuevo aquí?';
+          overlayDesc.textContent = 'Crea tu cuenta en segundos y valida tu portafolio con indicadores técnicos, consenso de analistas y control de exposición.';
+          overlaySwitchLabel.textContent = 'Crear cuenta';
+          overlaySwitchIcon.textContent = 'arrow_forward';
+        }
+      }
+
+      overlaySwitchBtn.addEventListener('click', function () {
+        setRegisterMode(!stage.classList.contains('is-register'));
+      });
+      if (mobileGoRegister) mobileGoRegister.addEventListener('click', () => setRegisterMode(true));
+      if (mobileGoLogin) mobileGoLogin.addEventListener('click', () => setRegisterMode(false));
+
+      document.querySelectorAll('[data-toggle-pw]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          const input = document.getElementById(btn.getAttribute('data-toggle-pw'));
+          if (!input) return;
+          const show = input.type === 'password';
+          input.type = show ? 'text' : 'password';
+          btn.textContent = show ? 'Ocultar' : 'Ver';
+        });
+      });
+
+      const loginForm = document.getElementById('loginForm');
+      const loginAlert = document.getElementById('loginAlert');
+      const loginAlertText = document.getElementById('loginAlertText');
+      loginForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+        const id = document.getElementById('l-id').value.trim();
+        const pw = document.getElementById('l-pw').value.trim();
+        if (!id || !pw) {
+          loginAlertText.textContent = 'Ingresa tu usuario y contraseña para continuar.';
+          loginAlert.hidden = false;
+          loginAlert.classList.remove('animate-shake');
+          void loginAlert.offsetWidth;
+          loginAlert.classList.add('animate-shake');
+          return;
+        }
+        loginAlert.hidden = true;
+      });
+
+      updateThemeUI();
+    })();
+  </script>
+
+
+</body></html>

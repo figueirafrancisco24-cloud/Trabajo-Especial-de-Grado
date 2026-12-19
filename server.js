@@ -14,7 +14,7 @@ const { getTasas } = require('./tasas');
 const { getLideres } = require('./market')
 const { registrarSentimiento } = require('./sentimiento-api');
 const { registrarPortafolios } = require('./portafolios-api');
-const { registrarPosiciones } = require('./portafolios-posiciones-api'); // LUMEN_FICHAS_V1
+const { registrarPosiciones } = require('./portafolios-posiciones-api');
 const { registrarAnalisis } = require('./analisis-api');
 const { registrarNoticias } = require('./noticias-api');
 const { registrarA1 } = require('./a1-api');
@@ -29,7 +29,6 @@ const isProd = process.env.NODE_ENV === 'production';
 const sesionesLocales = require('./sesiones-locales.cjs')(JWT_SECRET);
 const pool = new Pool({ connectionString: process.env.DATABASE_URL });
 
-// SENDA: registro de aceptación de Términos y Condiciones
 const TERMINOS_VERSION = '2026-12-05';
 pool.query(`CREATE TABLE IF NOT EXISTS terminos_aceptados (
   id BIGSERIAL PRIMARY KEY,
@@ -56,8 +55,8 @@ app.use(helmet({
       defaultSrc: ["'self'"],
       styleSrc: ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com'],
       fontSrc: ["'self'", 'https://fonts.gstatic.com'],
-      scriptSrc: ["'self'", 'https://cdn.jsdelivr.net'],
-      imgSrc: ["'self'", 'data:'],
+      scriptSrc: ["'self'", "'unsafe-inline'", 'https://cdn.tailwindcss.com', 'https://cdn.jsdelivr.net'],
+      imgSrc: ["'self'", 'data:', 'blob:'],
       connectSrc: ["'self'"]
     }
   }
@@ -72,7 +71,6 @@ const authLimiter = rateLimit({
 });
 app.use('/api/auth', authLimiter);
 
-// ---------- Utilidades ----------
 const sha = (s) => crypto.createHash('sha256').update(s).digest('hex');
 const genCode = () => String(crypto.randomInt(0, 1000000)).padStart(6, '0');
 const hashCode = (c) => sha(String(c) + JWT_SECRET);
@@ -89,7 +87,6 @@ function iguales(a, b) {
 }
 function errHttp(status, msg) { const e = new Error(msg); e.status = status; return e; }
 
-// Códigos para recuperación de contraseña (cuentas ya verificadas)
 async function crearCodigo(usuarioId, proposito) {
   const last = await pool.query(
     `SELECT creado_en FROM codigos_verificacion WHERE usuario_id=$1 AND proposito=$2 ORDER BY creado_en DESC LIMIT 1`, [usuarioId, proposito]);
@@ -119,7 +116,6 @@ async function validarCodigo(usuarioId, proposito, codigo) {
   return { ok: true };
 }
 
-// ---------- Sesiones (varias cuentas) ----------
 const cookieOpts = { httpOnly: true, sameSite: 'strict', secure: isProd, maxAge: 8 * 3600 * 1000 };
 function getAccounts(req) {
   let tokens = [];
@@ -151,18 +147,14 @@ const wrap = (fn) => (req, res) => fn(req, res).catch((e) => {
   console.error(e); res.status(500).json({ error: 'Error interno del servidor.' });
 });
 
-// ---------- Registro con verificación previa ----------
-// El usuario NO se crea en la tabla "usuarios" hasta que ingrese el código correcto.
 app.post('/api/auth/register', wrap(async (req, res) => {
   const { usuario, correo, password, aceptaTerminos } = req.body || {};
   if (aceptaTerminos !== true) return res.status(400).json({ error: 'Debes aceptar los Términos y Condiciones y la Política de Privacidad.' });
   if (!reUser.test(usuario || '')) return res.status(400).json({ error: 'Usuario: 3-20 caracteres (letras, números, _ y .).' });
   if (!reMail.test(correo || '')) return res.status(400).json({ error: 'Correo inválido.' });
   const pe = validarPassword(password); if (pe) return res.status(400).json({ error: pe });
-
   const ex = await pool.query(`SELECT 1 FROM usuarios WHERE usuario=$1 OR correo=$2 LIMIT 1`, [usuario, correo]);
   if (ex.rows.length) return res.status(409).json({ error: 'El usuario o el correo ya están registrados.' });
-
   const prev = await pool.query(`SELECT creado_en FROM registros_pendientes WHERE correo=$1`, [correo]);
   if (prev.rows[0]) {
     const seg = (Date.now() - new Date(prev.rows[0].creado_en).getTime()) / 1000;
@@ -233,7 +225,6 @@ app.post('/api/auth/resend-code', wrap(async (req, res) => {
   res.json({ ok: true });
 }));
 
-// ---------- Login ----------
 app.post('/api/auth/login', wrap(async (req, res) => {
   const { identificador, password, aceptaTerminos } = req.body || {};
   if (aceptaTerminos !== true) return res.status(400).json({ error: 'Debes aceptar los Términos y Condiciones y la Política de Privacidad.' });
@@ -258,7 +249,6 @@ app.post('/api/auth/login', wrap(async (req, res) => {
   res.json({ ok: true, usuario: u.usuario });
 }));
 
-// ---------- Recuperar contraseña ----------
 app.post('/api/auth/forgot', wrap(async (req, res) => {
   const { correo } = req.body || {};
   if (!reMail.test(correo || '')) return res.status(400).json({ error: 'Correo inválido.' });
@@ -282,9 +272,6 @@ app.post('/api/auth/reset', wrap(async (req, res) => {
   res.json({ ok: true });
 }));
 
-// ---------- Cuentas y sesión ----------
-
-// LUMEN_SESIONES_LOCALES_V1: solo proceso local; no usar en multiples instancias.
 app.get('/api/auth/estado', requireAuth, (req, res) => {
   res.set('Cache-Control','no-store');
   res.json(sesionesLocales.estado(req.cookies.lumen_session));
@@ -298,14 +285,11 @@ app.post('/api/auth/actividad', requireAuth, (req, res) => {
   res.set('Cache-Control','no-store');
   res.json(sesionesLocales.actividad(req.cookies.lumen_session));
 });
-
 app.get('/api/auth/me', requireAuth, (req, res) => res.json({ usuario: req.user.usuario, id: req.user.id }));
-
 app.get('/api/auth/accounts', requireAuth, (req, res) => {
   const cuentas = getAccounts(req).map((a) => ({ id: a.id, usuario: a.usuario }));
   res.json({ actual: req.user.id, cuentas });
 });
-
 app.post('/api/auth/switch', requireAuth, (req, res) => {
   const id = Number((req.body || {}).id);
   const acc = getAccounts(req).find((a) => a.id === id);
@@ -313,7 +297,6 @@ app.post('/api/auth/switch', requireAuth, (req, res) => {
   res.cookie('lumen_session', acc.token, cookieOpts);
   res.json({ ok: true, usuario: acc.usuario });
 });
-
 app.post('/api/auth/logout', (req, res) => {
   const all = !!(req.body && req.body.all);
   let actualId = null;
@@ -333,28 +316,23 @@ app.post('/api/auth/logout', (req, res) => {
   res.cookie('lumen_session', sig.token, cookieOpts);
   res.json({ ok: true, next: sig.usuario });
 });
-
 app.get('/api/news', requireAuth, async (req, res) => {
   try { res.set('Cache-Control', 'no-store'); res.json(await getNews()); }
   catch (e) { console.error('Noticias:', e.message); res.status(502).json({ error: 'No se pudieron obtener las noticias.' }); }
 });
-
 app.get('/api/tasas', requireAuth, async (req, res) => {
   try { res.set('Cache-Control', 'no-store'); res.json(await getTasas()); }
   catch (e) { console.error('Tasas BCV:', e.message); res.status(502).json({ error: 'No se pudo obtener la tasa del BCV.' }); }
 });
-
 app.get('/api/auth/profile', requireAuth, wrap(async (req, res) => {
   const u = (await pool.query(`SELECT usuario, correo, ultimo_login FROM usuarios WHERE id=$1`, [req.user.id])).rows[0];
   if (!u) return res.status(404).json({ error: 'Usuario no encontrado.' });
   res.json({ usuario: u.usuario, correo: u.correo, ultimoLogin: u.ultimo_login });
 }));
-
 app.get('/api/mercado/lideres', requireAuth, async (req, res) => {
   try { res.set('Cache-Control', 'no-store'); res.json(await getLideres()); }
   catch (e) { console.error('Líderes de mercado:', e.message); res.status(502).json({ error: 'No se pudo obtener el listado de empresas.' }); }
 });
-
 registrarSentimiento(app, requireAuth);
 registrarPortafolios(app, requireAuth, pool, wrap);
 registrarPosiciones(app, requireAuth, pool, wrap);
@@ -364,8 +342,6 @@ registrarExtras(app, requireAuth, pool, wrap);
 registrarHistorico(app, requireAuth, pool, wrap, getTasas);
 registrarAnalisisCartera(app, requireAuth, pool, wrap, getTasas);
 registrarA1(app, requireAuth, pool);
-
-// ---------- Estáticos ----------
 app.get('/index.html', (req, res) => res.redirect('/'));
 app.use(express.static(path.join(__dirname, 'public'), { index: false }));
 app.get('/', (req, res) => {
@@ -373,8 +349,6 @@ app.get('/', (req, res) => {
   catch { res.redirect('/login'); }
 });
 app.get('/login', (req, res) => res.sendFile(path.join(__dirname, 'public', 'login.html')));
-
-// ---------- Limpieza ----------
 async function limpiar() {
   try {
     await pool.query(`DELETE FROM registros_pendientes WHERE expira_en < NOW() - INTERVAL '1 hour'`);
@@ -382,7 +356,4 @@ async function limpiar() {
   } catch (e) { console.error('Limpieza:', e.message); }
 }
 limpiar(); setInterval(limpiar, 10 * 60 * 1000);
-
 app.listen(PORT, () => console.log(`Senda en http://localhost:${PORT}`));
-
-// SENDA_V1

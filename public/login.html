@@ -1,138 +1,87 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" class="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Acceso · Senda</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: { extend: { colors: { 'brand-emerald': '#2DD4BF', 'brand-blue': '#38BDF8', 'light-background': '#F4F6FA', 'light-on-surface': '#161B29', 'dark-background': '#0D1320', 'dark-on-surface': '#E7ECF2', 'dark-surface-container': '#182032', 'dark-outline-variant': '#232E45', 'light-outline-variant': '#CBD5E1' }, fontFamily: { display: ['"Red Hat Display"', 'sans-serif'], body: ['"Instrument Sans"', 'sans-serif'] } } }
+    };
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600;700&family=Red+Hat+Display:wght@600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="auth.css" />
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%2300d9a3'/><path d='M19.7 9.4A4.8 4 0 1 0 16 16A4.8 4 0 1 1 12.3 22.6' fill='none' stroke='%23051014' stroke-width='2.8' stroke-linecap='round'/></svg>">
   <link rel="stylesheet" href="senda-extra.css" />
+  <style>
+    .hidden { display: none !important; }
+    .alert { margin-bottom: 12px; padding: 10px 12px; border-radius: 10px; font-size: 13px; }
+    .alert.error { background: #3b1216; color: #ffb3ad; }
+    .alert.ok { background: #12352e; color: #62fae3; }
+  </style>
 </head>
-<body>
-  <main class="auth-shell">
-    <a class="brand" href="/login" aria-label="Senda">
-      <svg class="brand-logo" viewBox="0 0 40 40" width="40" height="40" aria-hidden="true">
-        <defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#00d9a3"/><stop offset="100%" stop-color="#0099ff"/></linearGradient></defs>
-        <rect x="2" y="2" width="36" height="36" rx="10" fill="url(#lg)"/>
-        <path d="M24.9 11.1A6.4 5.4 0 1 0 20 20A6.4 5.4 0 1 1 15.1 28.9" fill="none" stroke="#051014" stroke-width="3.4" stroke-linecap="round"/>
-      </svg>
-      <div class="brand-text">
-        <div class="brand-name">Senda</div>
-        <div class="brand-tag">Validador de portafolio</div>
-      </div>
+<body class="min-h-screen bg-light-background dark:bg-dark-background text-light-on-surface dark:text-dark-on-surface font-body">
+  <main class="min-h-screen flex flex-col items-center justify-center p-4">
+    <a class="flex items-center gap-3 mb-6" href="/login" aria-label="Senda">
+      <img src="/logo.jpg" alt="Senda" width="40" height="40" class="w-10 h-10 rounded-lg object-cover" />
+      <div><div class="font-display font-bold text-lg">Senda</div><div class="text-xs opacity-70">Validador de portafolio</div></div>
     </a>
-
-    <section class="auth-card" aria-live="polite">
+    <section class="w-full max-w-md rounded-2xl border border-light-outline-variant dark:border-dark-outline-variant bg-white dark:bg-dark-surface-container p-6" aria-live="polite">
+      <div class="flex justify-end mb-2"><button type="button" id="themeToggle" class="text-xs px-3 py-1 rounded-full border">Tema</button></div>
       <div id="alert" class="alert hidden" role="alert"></div>
-
-      <!-- LOGIN -->
       <form id="view-login" class="view" novalidate>
-        <h1>Iniciar sesión</h1>
-        <p class="sub">Accede a tu panel de análisis y optimización de portafolio.</p>
-        <label class="field">
-          <span>Usuario o correo</span>
-          <input type="text" id="l-id" autocomplete="username" placeholder="tu_usuario o correo@ejemplo.com" required />
-        </label>
-        <label class="field">
-          <span>Contraseña</span>
-          <div class="pw">
-            <input type="password" id="l-pw" autocomplete="current-password" placeholder="••••••••" required />
-            <button type="button" class="eye" data-eye="l-pw" aria-label="Mostrar contraseña">Ver</button>
-          </div>
-        </label>
-        <div class="row-between"><span></span><a href="#" class="link" data-go="forgot">¿Olvidaste tu contraseña?</a></div>
-        <label class="terms"><input type="checkbox" id="l-terms" /><span>He leído y acepto los <a href="/terminos.html" target="_blank" rel="noopener">Términos y Condiciones</a> y la <a href="/privacidad.html" target="_blank" rel="noopener">Política de Privacidad</a>.</span></label>
-        <button class="btn" type="submit">Iniciar Sesión</button>
-        <p class="switch">¿No tienes cuenta? <a href="#" class="link" data-go="register">Crear cuenta</a></p>
+        <h1 class="font-display text-2xl font-bold">Iniciar sesión</h1>
+        <p class="sub text-sm mb-4">Accede a tu panel de análisis y optimización de portafolio.</p>
+        <label class="field block mb-3"><span class="text-xs font-semibold">Usuario o correo</span><input type="text" id="l-id" autocomplete="username" class="mt-1 w-full rounded-lg border bg-transparent px-3 py-2" required /></label>
+        <label class="field block mb-3"><span class="text-xs font-semibold">Contraseña</span><div class="pw flex gap-2"><input type="password" id="l-pw" autocomplete="current-password" class="mt-1 w-full rounded-lg border bg-transparent px-3 py-2" required /><button type="button" class="eye text-xs" data-eye="l-pw" aria-label="Mostrar contraseña">Ver</button></div></label>
+        <div class="row-between text-right mb-3"><a href="#" class="link text-sm" data-go="forgot">¿Olvidaste tu contraseña?</a></div>
+        <label class="terms flex gap-2 text-xs mb-4"><input type="checkbox" id="l-terms" /><span>He leído y acepto los <a href="/terminos.html" target="_blank" rel="noopener">Términos y Condiciones</a> y la <a href="/privacidad.html" target="_blank" rel="noopener">Política de Privacidad</a>.</span></label>
+        <button class="btn w-full rounded-lg bg-brand-emerald text-slate-950 font-semibold py-2" type="submit">Iniciar Sesión</button>
+        <p class="switch text-sm mt-3">¿No tienes cuenta? <a href="#" class="link" data-go="register">Crear cuenta</a></p>
       </form>
-
-      <!-- REGISTRO -->
       <form id="view-register" class="view hidden" novalidate>
-        <h1>Crear cuenta</h1>
-        <p class="sub">Te enviaremos un código de 6 dígitos para verificar tu correo.</p>
-        <label class="field">
-          <span>Usuario</span>
-          <input type="text" id="r-user" autocomplete="username" placeholder="3-20 caracteres: letras, números, _ ." maxlength="20" required />
-        </label>
-        <label class="field">
-          <span>Correo electrónico</span>
-          <input type="email" id="r-mail" autocomplete="email" placeholder="correo@ejemplo.com" required />
-        </label>
-        <label class="field">
-          <span>Contraseña</span>
-          <div class="pw">
-            <input type="password" id="r-pw" autocomplete="new-password" placeholder="Mínimo 8 caracteres" required />
-            <button type="button" class="eye" data-eye="r-pw" aria-label="Mostrar contraseña">Ver</button>
-          </div>
-          <div class="meter"><div id="meter-bar" class="meter-bar"></div></div>
-          <small id="meter-text" class="muted">Usa mayúscula, minúscula y número.</small>
-        </label>
-        <label class="field">
-          <span>Confirmar contraseña</span>
-          <input type="password" id="r-pw2" autocomplete="new-password" placeholder="Repite la contraseña" required />
-        </label>
-        <label class="terms"><input type="checkbox" id="r-terms" /><span>He leído y acepto los <a href="/terminos.html" target="_blank" rel="noopener">Términos y Condiciones</a> y la <a href="/privacidad.html" target="_blank" rel="noopener">Política de Privacidad</a>.</span></label>
-        <button class="btn" type="submit">Crear cuenta</button>
-        <p class="switch">¿Ya tienes cuenta? <a href="#" class="link" data-go="login">Iniciar sesión</a></p>
+        <h1 class="font-display text-2xl font-bold">Crear cuenta</h1>
+        <p class="sub text-sm mb-4">Te enviaremos un código de 6 dígitos para verificar tu correo.</p>
+        <label class="field block mb-3"><span class="text-xs font-semibold">Usuario</span><input type="text" id="r-user" maxlength="20" class="mt-1 w-full rounded-lg border bg-transparent px-3 py-2" required /></label>
+        <label class="field block mb-3"><span class="text-xs font-semibold">Correo electrónico</span><input type="email" id="r-mail" class="mt-1 w-full rounded-lg border bg-transparent px-3 py-2" required /></label>
+        <label class="field block mb-3"><span class="text-xs font-semibold">Contraseña</span><div class="pw flex gap-2"><input type="password" id="r-pw" class="mt-1 w-full rounded-lg border bg-transparent px-3 py-2" required /><button type="button" class="eye text-xs" data-eye="r-pw">Ver</button></div><div class="meter h-1 bg-slate-700 rounded mt-2"><div id="meter-bar" class="meter-bar h-1 rounded" style="width:0"></div></div><small id="meter-text" class="muted text-xs">Usa mayúscula, minúscula y número.</small></label>
+        <label class="field block mb-3"><span class="text-xs font-semibold">Confirmar contraseña</span><input type="password" id="r-pw2" class="mt-1 w-full rounded-lg border bg-transparent px-3 py-2" required /></label>
+        <label class="terms flex gap-2 text-xs mb-4"><input type="checkbox" id="r-terms" /><span>He leído y acepto los <a href="/terminos.html" target="_blank" rel="noopener">Términos y Condiciones</a> y la <a href="/privacidad.html" target="_blank" rel="noopener">Política de Privacidad</a>.</span></label>
+        <button class="btn w-full rounded-lg bg-brand-emerald text-slate-950 font-semibold py-2" type="submit">Crear cuenta</button>
+        <p class="switch text-sm mt-3">¿Ya tienes cuenta? <a href="#" class="link" data-go="login">Iniciar sesión</a></p>
       </form>
-
-      <!-- VERIFICAR CORREO -->
       <form id="view-verify" class="view hidden" novalidate>
-        <h1>Verifica tu correo</h1>
-        <p class="sub">Ingresa el código de 6 dígitos enviado a <strong id="v-mail" class="mono"></strong>.</p>
-        <div class="code" data-code="verify">
-          <input inputmode="numeric" maxlength="1" aria-label="Dígito 1" /><input inputmode="numeric" maxlength="1" aria-label="Dígito 2" /><input inputmode="numeric" maxlength="1" aria-label="Dígito 3" /><input inputmode="numeric" maxlength="1" aria-label="Dígito 4" /><input inputmode="numeric" maxlength="1" aria-label="Dígito 5" /><input inputmode="numeric" maxlength="1" aria-label="Dígito 6" />
-        </div>
-        <button class="btn" type="submit">Verificar y entrar</button>
-        <p class="switch"><button type="button" class="link-btn" id="v-resend">Reenviar código</button> · <a href="#" class="link" data-go="login">Volver</a></p>
+        <h1 class="font-display text-2xl font-bold">Verifica tu correo</h1>
+        <p class="sub text-sm mb-4">Ingresa el código de 6 dígitos enviado a <strong id="v-mail" class="mono"></strong>.</p>
+        <div class="code flex gap-2 mb-4" data-code="verify"><input inputmode="numeric" maxlength="1" class="w-10 text-center rounded border bg-transparent py-2" aria-label="Dígito 1" /><input inputmode="numeric" maxlength="1" class="w-10 text-center rounded border bg-transparent py-2" aria-label="Dígito 2" /><input inputmode="numeric" maxlength="1" class="w-10 text-center rounded border bg-transparent py-2" aria-label="Dígito 3" /><input inputmode="numeric" maxlength="1" class="w-10 text-center rounded border bg-transparent py-2" aria-label="Dígito 4" /><input inputmode="numeric" maxlength="1" class="w-10 text-center rounded border bg-transparent py-2" aria-label="Dígito 5" /><input inputmode="numeric" maxlength="1" class="w-10 text-center rounded border bg-transparent py-2" aria-label="Dígito 6" /></div>
+        <button class="btn w-full rounded-lg bg-brand-emerald text-slate-950 font-semibold py-2" type="submit">Verificar y entrar</button>
+        <p class="switch text-sm mt-3"><button type="button" class="link-btn" id="v-resend">Reenviar código</button> · <a href="#" class="link" data-go="login">Volver</a></p>
       </form>
-
-      <!-- OLVIDE CONTRASEÑA -->
       <form id="view-forgot" class="view hidden" novalidate>
-        <h1>Recuperar contraseña</h1>
-        <p class="sub">Escribe tu correo y te enviaremos un código de 6 dígitos.</p>
-        <label class="field">
-          <span>Correo electrónico</span>
-          <input type="email" id="f-mail" autocomplete="email" placeholder="correo@ejemplo.com" required />
-        </label>
-        <button class="btn" type="submit">Enviar código</button>
-        <p class="switch"><a href="#" class="link" data-go="login">Volver a iniciar sesión</a></p>
+        <h1 class="font-display text-2xl font-bold">Recuperar contraseña</h1>
+        <p class="sub text-sm mb-4">Escribe tu correo y te enviaremos un código de 6 dígitos.</p>
+        <label class="field block mb-4"><span class="text-xs font-semibold">Correo electrónico</span><input type="email" id="f-mail" class="mt-1 w-full rounded-lg border bg-transparent px-3 py-2" required /></label>
+        <button class="btn w-full rounded-lg bg-brand-emerald text-slate-950 font-semibold py-2" type="submit">Enviar código</button>
+        <p class="switch text-sm mt-3"><a href="#" class="link" data-go="login">Volver a iniciar sesión</a></p>
       </form>
-
-      <!-- RESTABLECER -->
       <form id="view-reset" class="view hidden" novalidate>
-        <h1>Nueva contraseña</h1>
-        <p class="sub">Código enviado a <strong id="x-mail" class="mono"></strong>.</p>
-        <div class="code" data-code="reset">
-          <input inputmode="numeric" maxlength="1" aria-label="Dígito 1" /><input inputmode="numeric" maxlength="1" aria-label="Dígito 2" /><input inputmode="numeric" maxlength="1" aria-label="Dígito 3" /><input inputmode="numeric" maxlength="1" aria-label="Dígito 4" /><input inputmode="numeric" maxlength="1" aria-label="Dígito 5" /><input inputmode="numeric" maxlength="1" aria-label="Dígito 6" />
-        </div>
-        <label class="field">
-          <span>Nueva contraseña</span>
-          <div class="pw">
-            <input type="password" id="x-pw" autocomplete="new-password" placeholder="Mínimo 8 caracteres" required />
-            <button type="button" class="eye" data-eye="x-pw" aria-label="Mostrar contraseña">Ver</button>
-          </div>
-        </label>
-        <label class="field">
-          <span>Confirmar contraseña</span>
-          <input type="password" id="x-pw2" autocomplete="new-password" placeholder="Repite la contraseña" required />
-        </label>
-        <button class="btn" type="submit">Cambiar contraseña</button>
-        <p class="switch"><button type="button" class="link-btn" id="x-resend">Reenviar código</button> · <a href="#" class="link" data-go="login">Cancelar</a></p>
+        <h1 class="font-display text-2xl font-bold">Nueva contraseña</h1>
+        <p class="sub text-sm mb-4">Código enviado a <strong id="x-mail" class="mono"></strong>.</p>
+        <div class="code flex gap-2 mb-4" data-code="reset"><input inputmode="numeric" maxlength="1" class="w-10 text-center rounded border bg-transparent py-2" aria-label="Dígito 1" /><input inputmode="numeric" maxlength="1" class="w-10 text-center rounded border bg-transparent py-2" aria-label="Dígito 2" /><input inputmode="numeric" maxlength="1" class="w-10 text-center rounded border bg-transparent py-2" aria-label="Dígito 3" /><input inputmode="numeric" maxlength="1" class="w-10 text-center rounded border bg-transparent py-2" aria-label="Dígito 4" /><input inputmode="numeric" maxlength="1" class="w-10 text-center rounded border bg-transparent py-2" aria-label="Dígito 5" /><input inputmode="numeric" maxlength="1" class="w-10 text-center rounded border bg-transparent py-2" aria-label="Dígito 6" /></div>
+        <label class="field block mb-3"><span class="text-xs font-semibold">Nueva contraseña</span><div class="pw flex gap-2"><input type="password" id="x-pw" class="mt-1 w-full rounded-lg border bg-transparent px-3 py-2" required /><button type="button" class="eye text-xs" data-eye="x-pw">Ver</button></div></label>
+        <label class="field block mb-4"><span class="text-xs font-semibold">Confirmar contraseña</span><input type="password" id="x-pw2" class="mt-1 w-full rounded-lg border bg-transparent px-3 py-2" required /></label>
+        <button class="btn w-full rounded-lg bg-brand-emerald text-slate-950 font-semibold py-2" type="submit">Cambiar contraseña</button>
+        <p class="switch text-sm mt-3"><button type="button" class="link-btn" id="x-resend">Reenviar código</button> · <a href="#" class="link" data-go="login">Cancelar</a></p>
       </form>
     </section>
-
-    <div class="disclaimer" role="note">
-      <strong>Investigación y análisis</strong>, no asesoría financiera personalizada.
-    </div>
   </main>
+  <script>
+    document.getElementById('themeToggle').addEventListener('click', () => document.documentElement.classList.toggle('dark'));
+  </script>
   <script src="auth.js"></script>
   <script src="senda-a11y.js"></script>
   <script src="senda-legal.js"></script>
 </body>
 </html>
-
-<!-- SENDA_V1 -->

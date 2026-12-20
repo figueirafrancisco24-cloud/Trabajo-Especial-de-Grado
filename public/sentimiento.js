@@ -1,12 +1,10 @@
 (() => {
-  // ---------- Título de noticias en MAYÚSCULA ----------
+  // ---------- Encabezado limpio en sentence case ----------
   const nh = document.querySelector('#signalList');
   const newsTitle = nh && nh.closest('.card') && nh.closest('.card').querySelector('.card-head h2');
   if (newsTitle) {
-    newsTitle.style.textTransform = 'uppercase';
-    newsTitle.style.letterSpacing = '0.1em';
-    newsTitle.style.fontSize = '14px';
-    newsTitle.style.fontWeight = '700';
+    newsTitle.style.textTransform = 'none';
+    newsTitle.style.letterSpacing = '-0.01em';
   }
 
   // ---------- Sentimiento del mercado ----------

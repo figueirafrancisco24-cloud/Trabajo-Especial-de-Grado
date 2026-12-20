@@ -68,7 +68,7 @@
 
     <div class="card tec-card" id="tecEarnCard">
       <div class="card-head">
-        <div><h2>Calendario de Earnings</h2><div class="muted small">Próximos reportes de resultados</div></div>
+        <div><h2>Calendario de resultados</h2><div class="muted small">Próximos reportes de resultados</div></div>
         <span class="tec-badge" hidden>Datos de ejemplo</span>
       </div>
       <div class="tec-body" hidden><div class="earn-list"></div></div>

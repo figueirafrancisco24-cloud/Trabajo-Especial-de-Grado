@@ -6,7 +6,7 @@
 
   const h2 = card.querySelector('.card-head h2');
   const hint = card.querySelector('.card-head .muted');
-  if (h2) h2.textContent = 'Noticias del Mercado';
+  if (h2) h2.textContent = 'Noticias del mercado';
   if (hint) hint.remove();
   list.style.display = 'none';
 

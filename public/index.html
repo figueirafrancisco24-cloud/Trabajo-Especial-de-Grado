@@ -1,89 +1,372 @@
 <!DOCTYPE html>
 <html lang="es" class="dark">
 <head>
-  <link rel="stylesheet" href="navegacion-arranque.css">
+  <link rel="stylesheet" href="navegacion-arranque.css" />
   <script src="navegacion-arranque.js"></script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Dashboard · Senda</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>tailwind.config = { darkMode: 'class' };</script>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <title>Panel principal · Senda</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Red+Hat+Display:wght@600;700&family=Red+Hat+Mono:wght@500;600&display=swap" rel="stylesheet" />
+  <link rel="icon" type="image/png" href="/logo.png" />
+  <link rel="stylesheet" href="senda-tokens.css" />
   <link rel="stylesheet" href="styles.css" />
   <link rel="stylesheet" href="session.css" />
   <link rel="stylesheet" href="newsfeed.css" />
   <link rel="stylesheet" href="tasas.css" />
   <link rel="stylesheet" href="hero.css" />
-  <link rel="stylesheet" href="a1-panel.css">
-  <link rel="stylesheet" href="agregar-activos-modal.css">
-  <link rel="stylesheet" href="analisis-cartera.css">
-  <link rel="stylesheet" href="acciones-fichas.css">
-  <link rel="stylesheet" href="lumen-compacto.css">
-  <link rel="stylesheet" href="senda-extra.css">
-  <link rel="stylesheet" href="crear-portafolio.css">
-  <style>.shell{display:grid;grid-template-columns:72px 1fr;min-height:100vh}.side{border-right:1px solid #232E45;display:flex;flex-direction:column;align-items:center;gap:8px;padding:12px 0}.tab-panel{display:none}.tab-panel.active{display:block}</style>
+  <link rel="stylesheet" href="a1-panel.css" />
+  <link rel="stylesheet" href="agregar-activos-modal.css" />
+  <link rel="stylesheet" href="analisis-cartera.css" />
+  <link rel="stylesheet" href="acciones-fichas.css" />
+  <link rel="stylesheet" href="lumen-compacto.css" />
+  <link rel="stylesheet" href="senda-extra.css" />
+  <link rel="stylesheet" href="crear-portafolio.css" />
+  <link rel="stylesheet" href="senda-shell.css" />
 </head>
 <body>
-  <header class="topbar sticky top-0 z-30">
-    <div class="container topbar-inner">
+  <header class="topbar">
+    <div class="topbar-inner">
       <a class="brand" href="#" aria-label="Inicio Senda">
-        <img src="/logo.jpg" alt="Senda" width="32" height="32" />
-        <div class="brand-text"><div class="brand-name">Senda</div><div class="brand-tag">Validador de portafolio</div></div>
+        <span class="brand-logo-wrap">
+          <img class="brand-logo-img" src="/logo.png" alt="Logo de Senda" width="32" height="32" />
+        </span>
+        <div class="brand-text">
+          <div class="brand-name">Senda</div>
+          <div class="brand-tag">Validador de portafolio</div>
+        </div>
       </a>
-      <div class="flex items-center gap-2">
-        <button type="button" id="themeToggle" aria-label="Cambiar tema">Tema</button>
-        <button type="button" id="btnConfig" aria-label="Configuración">Config</button>
-        <span class="session-avatar" id="heroAvatar">·</span>
-      </div>
-      <div class="topbar-meta">
-        <span class="ticker-pill"><span class="dot"></span> AAPL · NASDAQ</span>
-        <span class="asof" id="asof">—</span>
+
+      <div class="topbar-right">
+        <div class="topbar-controls">
+          <button type="button" id="themeToggle" class="icon-btn" aria-label="Cambiar a modo claro" title="Cambiar a modo claro">
+            <span data-theme-icon aria-hidden="true"></span>
+            <span data-theme-label class="sr-only">Modo claro</span>
+          </button>
+          <button type="button" id="btnConfig" class="icon-btn" aria-label="Configuración" aria-pressed="false" title="Configuración">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="3" />
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 .99-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51.99H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z" />
+            </svg>
+          </button>
+        </div>
+
+        <div class="topbar-meta">
+          <span class="ticker-pill"><span class="dot"></span> AAPL · NASDAQ</span>
+          <span class="asof" id="asof">—</span>
+        </div>
       </div>
     </div>
   </header>
+
   <div class="shell">
-    <aside class="side" aria-label="Secciones">
-      <nav class="tabs" role="tablist">
-        <button class="tab active" data-tab="resumen" role="tab" aria-selected="true">Resumen</button>
-        <button class="tab" data-tab="tecnico" role="tab">Técnico</button>
-        <button class="tab" data-tab="noticias" role="tab">Noticias</button>
-        <button class="tab" data-tab="portafolio" role="tab">Portafolio</button>
+    <aside class="side" aria-label="Navegación principal">
+      <nav class="tabs" role="tablist" aria-label="Secciones">
+        <button type="button" class="tab active" data-tab="resumen" role="tab" aria-selected="true" aria-label="Resumen">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="3" width="7" height="7" rx="1.5" />
+            <rect x="14" y="3" width="7" height="7" rx="1.5" />
+            <rect x="3" y="14" width="7" height="7" rx="1.5" />
+            <rect x="14" y="14" width="7" height="7" rx="1.5" />
+          </svg>
+          <span class="tab-label">Resumen</span>
+        </button>
+
+        <button type="button" class="tab" data-tab="tecnico" role="tab" aria-selected="false" aria-label="Técnico">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 17l6-6 4 4 8-8" />
+            <path d="M15 7h6v6" />
+          </svg>
+          <span class="tab-label">Técnico</span>
+        </button>
+
+        <button type="button" class="tab" data-tab="noticias" role="tab" aria-selected="false" aria-label="Noticias">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 5h13a1 1 0 0 1 1 1v12a2 2 0 0 0 2 2H6a2 2 0 0 1-2-2V5Z" />
+            <path d="M18 9h2a1 1 0 0 1 1 1v8a2 2 0 0 1-2 2" />
+            <path d="M8 9h6M8 13h6M8 17h4" />
+          </svg>
+          <span class="tab-label">Noticias</span>
+        </button>
+
+        <button type="button" class="tab" data-tab="portafolio" role="tab" aria-selected="false" aria-label="Portafolio">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3v9h9" />
+            <path d="M21 12a9 9 0 1 1-9-9" />
+          </svg>
+          <span class="tab-label">Portafolio</span>
+        </button>
       </nav>
     </aside>
-    <main class="container">
-      <div class="disclaimer" role="note"><strong>Investigación y análisis</strong>, no asesoría financiera personalizada.</div>
+
+    <main class="shell-main" id="senda-main">
+      <div class="disclaimer" role="note">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10" /><line x1="12" y1="8" x2="12" y2="12" /><line x1="12" y1="16" x2="12.01" y2="16" /></svg>
+        <span><strong>Orientación académica</strong> · no constituye asesoría financiera personalizada ni ejecuta órdenes reales.</span>
+      </div>
+
+      <!-- Pestaña: resumen -->
       <section class="tab-panel active" id="panel-resumen" role="tabpanel">
+        <div class="page-head">
+          <div>
+            <div class="page-title-row">
+              <h1 class="page-title">Resumen</h1>
+              <span class="page-pill">Perfil moderado</span>
+            </div>
+            <p class="page-sub">Cuenta, tasa oficial del BCV, empresas líderes, noticias y compras recientes.</p>
+          </div>
+        </div>
+
         <section class="verdict-card hero-card" id="heroCard">
           <div class="hero-user">
-            <div class="hero-user-head"><span class="hero-avatar">·</span><div><div class="hero-eyebrow">Mi cuenta</div><div class="hero-username" id="heroUsername">—</div></div></div>
-            <div class="hero-tiles"><div class="hero-tile"><div class="hero-tile-label">Correo</div><div class="hero-tile-value" id="heroMail">—</div></div><div class="hero-tile"><div class="hero-tile-label">Sesión iniciada</div><div class="hero-tile-value" id="heroLast">—</div></div></div>
-            <button type="button" class="btn-portfolio" id="btnCrearPortafolio">+ Crear Portafolio</button>
+            <div class="hero-user-head">
+              <span class="hero-avatar" id="heroAvatar">·</span>
+              <div>
+                <div class="hero-eyebrow">Mi cuenta</div>
+                <div class="hero-username" id="heroUsername">—</div>
+              </div>
+            </div>
+
+            <div class="hero-tiles">
+              <div class="hero-tile">
+                <span class="hero-tile-ico" aria-hidden="true">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2" /><polyline points="3 7 12 13 21 7" /></svg>
+                </span>
+                <div class="hero-tile-body">
+                  <div class="hero-tile-label">Correo</div>
+                  <div class="hero-tile-value" id="heroMail">—</div>
+                </div>
+              </div>
+              <div class="hero-tile">
+                <span class="hero-tile-ico" aria-hidden="true">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /><polyline points="12 6 12 12 16 14" /></svg>
+                </span>
+                <div class="hero-tile-body">
+                  <div class="hero-tile-label">Sesión iniciada</div>
+                  <div class="hero-tile-value" id="heroLast">—</div>
+                </div>
+              </div>
+            </div>
+
+            <button type="button" class="btn-portfolio" id="btnCrearPortafolio">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19" /><line x1="5" y1="12" x2="19" y2="12" /></svg>
+              <span>Crear portafolio</span>
+            </button>
           </div>
-          <div class="hero-leaders"><div class="hero-leaders-head"><h2>Empresas que dominan el mercado</h2><span class="muted small" id="leadersMeta">Cargando…</span></div><div class="leaders-list" id="leadersList"></div></div>
+
+          <div class="hero-leaders">
+            <div class="hero-leaders-head">
+              <h2>Empresas líderes del mercado</h2>
+              <span class="muted small" id="leadersMeta">Cargando…</span>
+            </div>
+            <div class="leaders-list" id="leadersList" aria-live="polite"></div>
+          </div>
         </section>
-        <section class="verdict-card" style="display:none"><h1 id="verdictTitle"></h1><p id="verdictAction"></p><div id="price"></div><div id="priceChange"></div><div id="ytd"></div><div id="upside"></div><div id="rsi"></div><div id="weight"></div></section>
-        <section class="kpi-strip">
-          <div class="kpi" data-tip="P/E"><div class="kpi-value" id="kpi-pe">—</div></div>
-          <div class="kpi" data-tip="EPS"><div class="kpi-value" id="kpi-eps">—</div></div>
-          <div class="kpi" data-tip="Market cap"><div class="kpi-value" id="kpi-mcap">—</div></div>
-          <div class="kpi" data-tip="Margen bruto"><div class="kpi-value" id="kpi-gm">—</div></div>
-          <div class="kpi" data-tip="Margen operativo"><div class="kpi-value" id="kpi-om">—</div></div>
-          <div class="kpi" data-tip="FCF"><div class="kpi-value" id="kpi-fcf">—</div></div>
-          <div class="kpi" data-tip="Recompra"><div class="kpi-value" id="kpi-bb">—</div></div>
-          <div class="kpi" data-tip="Volumen"><div class="kpi-value" id="kpi-relv">—</div></div>
+
+        <!-- Bloque de compatibilidad oculto para app.js -->
+        <section class="verdict-card" hidden aria-hidden="true">
+          <h2 id="verdictTitle"></h2>
+          <p id="verdictAction"></p>
+          <div id="price"></div>
+          <div id="priceChange"></div>
+          <div id="ytd"></div>
+          <div id="upside"></div>
+          <div id="rsi"></div>
+          <div id="weight"></div>
         </section>
-        <section class="grid-2"><div class="card"><div class="signal-list" id="signalList"></div></div><div class="card"><span id="analystCount">—</span></div></section>
+
+        <section class="kpi-strip" aria-hidden="true">
+          <div class="kpi" data-tip="P/E = precio / utilidad por acción.">
+            <div class="kpi-label">P/E</div>
+            <div class="kpi-value" id="kpi-pe">—</div>
+          </div>
+          <div class="kpi" data-tip="Utilidad por acción diluida.">
+            <div class="kpi-label">EPS</div>
+            <div class="kpi-value" id="kpi-eps">—</div>
+          </div>
+          <div class="kpi" data-tip="Capitalización bursátil.">
+            <div class="kpi-label">Market cap</div>
+            <div class="kpi-value" id="kpi-mcap">—</div>
+          </div>
+          <div class="kpi" data-tip="Margen bruto.">
+            <div class="kpi-label">Margen bruto</div>
+            <div class="kpi-value" id="kpi-gm">—</div>
+          </div>
+          <div class="kpi" data-tip="Margen operativo.">
+            <div class="kpi-label">Margen operativo</div>
+            <div class="kpi-value" id="kpi-om">—</div>
+          </div>
+          <div class="kpi" data-tip="Flujo de caja libre anual.">
+            <div class="kpi-label">FCF</div>
+            <div class="kpi-value" id="kpi-fcf">—</div>
+          </div>
+          <div class="kpi" data-tip="Recompra de acciones.">
+            <div class="kpi-label">Recompra</div>
+            <div class="kpi-value" id="kpi-bb">—</div>
+          </div>
+          <div class="kpi" data-tip="Volumen relativo frente a promedio de 20 sesiones.">
+            <div class="kpi-label">Volumen</div>
+            <div class="kpi-value" id="kpi-relv">—</div>
+          </div>
+        </section>
+
+        <section class="grid-2 resumen-bottom-grid">
+          <div class="card">
+            <div class="card-head">
+              <h2>Noticias del mercado</h2>
+              <span class="muted small">Cobertura en vivo</span>
+            </div>
+            <div class="signal-list" id="signalList"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h2>Sentimiento del mercado</h2>
+              <span class="muted small" id="analystCount">—</span>
+            </div>
+            <div class="upside-note"></div>
+          </div>
+        </section>
       </section>
-      <section class="tab-panel" id="panel-tecnico" role="tabpanel"><section class="card"><div class="chart-wrap"><canvas id="priceChart"></canvas></div></section></section>
-      <section class="tab-panel" id="panel-noticias" role="tabpanel"><div class="card"><div class="chips"><button class="chip active" data-filter="todos">Todos</button><button class="chip" data-filter="alto">Alto</button><button class="chip" data-filter="medio">Medio</button><button class="chip" data-filter="bajo">Bajo</button></div><div class="news-grid" id="newsGrid"></div></div></section>
-      <section class="tab-panel" id="panel-portafolio" role="tabpanel"><div class="card"><table class="ptable"><tbody id="portfolioBody"></tbody></table></div></section>
+
+      <!-- Pestaña: técnico (tecnico.js y analisis-cartera-panel.js construyen la vista) -->
+      <section class="tab-panel" id="panel-tecnico" role="tabpanel">
+        <section class="card">
+          <div class="chart-wrap"><canvas id="priceChart"></canvas></div>
+        </section>
+      </section>
+
+      <!-- Pestaña: noticias (noticias-cartera.js construye la vista real del portafolio) -->
+      <section class="tab-panel" id="panel-noticias" role="tabpanel">
+        <div class="card">
+          <div class="chips">
+            <button type="button" class="chip active" data-filter="todos">Todos</button>
+            <button type="button" class="chip" data-filter="alto">Alto</button>
+            <button type="button" class="chip" data-filter="medio">Medio</button>
+            <button type="button" class="chip" data-filter="bajo">Bajo</button>
+          </div>
+          <div class="news-grid" id="newsGrid"></div>
+        </div>
+      </section>
+
+      <!-- Pestaña: portafolio (portafolio-tab.js y ver-portafolio.js construyen la vista) -->
+      <section class="tab-panel" id="panel-portafolio" role="tabpanel">
+        <div class="card">
+          <table class="ptable">
+            <tbody id="portfolioBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Panel de configuración (Stitch configuraci_n_senda.html) -->
+      <section id="panelConfig" class="cfg-wrap" aria-label="Configuración" hidden>
+        <div class="cfg-head-row">
+          <div>
+            <h1 class="page-title">Configuración</h1>
+            <p class="page-sub">Apariencia, parámetros de referencia del perfil moderado y gestión de sesión.</p>
+          </div>
+          <button type="button" class="cfg-back-btn" id="cfgBackBtn">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="19" y1="12" x2="5" y2="12" /><polyline points="12 19 5 12 12 5" /></svg>
+            <span>Volver al panel</span>
+          </button>
+        </div>
+
+        <article class="card cfg-identity">
+          <div class="cfg-id-left">
+            <span class="cfg-avatar" id="cfgUserInitials">SE</span>
+            <div>
+              <div class="cfg-name" id="cfgUserName">Usuario</div>
+              <div class="cfg-meta" id="cfgUserMeta">Perfil moderado</div>
+            </div>
+          </div>
+          <span class="cfg-badge">Sesión activa</span>
+        </article>
+
+        <div class="cfg-grid">
+          <article class="card cfg-card">
+            <h2>Apariencia y referencia</h2>
+            <div class="cfg-row">
+              <div>
+                <div class="cfg-row-title">Tema de interfaz</div>
+                <div class="cfg-row-sub">Alterna entre modo oscuro y claro</div>
+              </div>
+              <button type="button" id="settingsThemeBtn" class="cfg-btn-primary">Modo oscuro</button>
+            </div>
+            <div class="cfg-row">
+              <div>
+                <div class="cfg-row-title">Moneda base</div>
+                <div class="cfg-row-sub">Referencia principal de cartera</div>
+              </div>
+              <span class="cfg-pill">USD ($)</span>
+            </div>
+            <div class="cfg-row">
+              <div>
+                <div class="cfg-row-title">Referencia cambiaria</div>
+                <div class="cfg-row-sub">Contraste frente a bolívares</div>
+              </div>
+              <span class="cfg-pill">Tasa oficial BCV</span>
+            </div>
+          </article>
+
+          <article class="card cfg-card">
+            <h2>Parámetros del perfil moderado</h2>
+            <div class="cfg-row">
+              <div>
+                <div class="cfg-row-title">Tolerancia por acción</div>
+                <div class="cfg-row-sub">Definida al crear cada portafolio</div>
+              </div>
+              <span class="cfg-pill cfg-pill-warn">15 % · 20 % · 25 %</span>
+            </div>
+            <div class="cfg-row">
+              <div>
+                <div class="cfg-row-title">Inicio de vigilancia</div>
+                <div class="cfg-row-sub">Alerta temprana sin venta automática</div>
+              </div>
+              <span class="cfg-pill">Mitad del límite</span>
+            </div>
+            <div class="cfg-row">
+              <div>
+                <div class="cfg-row-title">Tipo de evaluación</div>
+                <div class="cfg-row-sub">Sin ejecución real de órdenes</div>
+              </div>
+              <span class="cfg-pill cfg-pill-ok">Cualitativa</span>
+            </div>
+          </article>
+        </div>
+
+        <article class="card cfg-actions-card">
+          <div>
+            <h2>Portafolio y sesión</h2>
+            <p class="page-sub" id="cfgPortfolioSummary">Cargando resumen de portafolios…</p>
+          </div>
+          <div class="cfg-actions-btns">
+            <button type="button" id="cfgOpenPortafolioBtn" class="cfg-btn-outline">Gestionar portafolios</button>
+            <button type="button" id="cfgLogoutBtn" class="cfg-btn-outline cfg-btn-danger">Cerrar sesión</button>
+          </div>
+        </article>
+
+        <div class="cfg-legal-row">
+          <a href="/terminos.html">Términos y condiciones</a>
+          <a href="/privacidad.html">Política de privacidad</a>
+          <a href="/baja.html">Baja y gestión de datos</a>
+          <a href="/licencias.html">Licencias de código abierto</a>
+        </div>
+      </section>
+
       <div id="modalCrearPortafolio" hidden></div>
-      <section id="panelConfig" hidden><h2>Configuración</h2></section>
+
+      <footer class="footer">
+        <div><strong>Senda · LumenCapital</strong> · prototipo académico de análisis de cartera.</div>
+        <div>Solo con fines educativos.</div>
+      </footer>
     </main>
   </div>
+
   <div id="tooltip" class="tooltip" role="tooltip" hidden></div>
-  <script>document.getElementById('themeToggle').addEventListener('click', () => document.documentElement.classList.toggle('dark')); document.getElementById('btnConfig').addEventListener('click', () => { const p = document.getElementById('panelConfig'); p.hidden = !p.hidden; });</script>
+
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="senda-ui.js"></script>
   <script src="data.js"></script>
   <script src="app.js"></script>
   <script src="session.js"></script>

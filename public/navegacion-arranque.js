@@ -1,6 +1,12 @@
 (() => {
   'use strict';
 
+  try {
+    const tema = localStorage.getItem('senda_theme');
+    if (tema === 'light') document.documentElement.classList.remove('dark');
+    else if (tema === 'dark') document.documentElement.classList.add('dark');
+  } catch (_) {}
+
   document.documentElement.classList.add(
     'lumen-restaurando-vista'
   );

@@ -1,0 +1,101 @@
+/* ==========================================================================
+   Senda · puente de tema claro y tipografía de Stitch
+   Corrige colores fijos pensados para modo oscuro en vistas y modales
+   heredados, y unifica las fuentes a Instrument Sans / Red Hat Mono.
+   ========================================================================== */
+
+/* ===== Tipografía de Stitch ===== */
+html .nf-live, html .nf-count, html .nf-co, html .fx-val, html .inx-tk,
+html .ai-v, html .fx-code, html .fx-step-n { font-family: var(--mono); }
+
+html .nf-refresh, html .nf-chip, html .nf-title, html .nf-meta,
+html .fx-card, html .inx-select, html .inx-btn, html .af-btn, html .ac-btn { font-family: var(--font); }
+
+/* ===== Modo claro: noticias del mercado (newsfeed.css) ===== */
+html:not(.dark) .nf-live,
+html:not(.dark) .nf-meta,
+html:not(.dark) .nf-empty { color: var(--text-muted); }
+html:not(.dark) .nf-src { color: var(--text); }
+html:not(.dark) .nf-refresh { border-color: var(--border); color: var(--text); background: var(--surface); }
+html:not(.dark) .nf-refresh:hover { border-color: var(--primary); color: var(--primary); }
+html:not(.dark) .nf-list { scrollbar-color: var(--border-strong) transparent; }
+html:not(.dark) .nf-list::-webkit-scrollbar-thumb { background: var(--border-strong); }
+html:not(.dark) .nf-item { border-color: var(--border); background: var(--surface); color: var(--text); }
+html:not(.dark) .nf-item:hover { border-color: var(--primary); background: var(--surface-2); }
+html:not(.dark) .nf-title { color: var(--text); }
+html:not(.dark) .nf-co { border-color: var(--border); color: var(--text-muted); background: var(--surface-2); }
+html:not(.dark) .nf-empty { border-color: var(--border); }
+html:not(.dark) .nf-skel { border-color: var(--border); background: linear-gradient(90deg, var(--surface-2) 25%, var(--surface-high) 50%, var(--surface-2) 75%); background-size: 200% 100%; }
+html:not(.dark) .nf-tag-mercado { color: var(--info); background: var(--info-soft); }
+html:not(.dark) .nf-tag-acciones,
+html:not(.dark) .nf-tag-inversiones { color: var(--pos); background: var(--pos-soft); }
+html:not(.dark) .nf-tag-venezuela { color: var(--warn); background: var(--warn-soft); }
+
+/* ===== Modo claro: tasas BCV (tasas.css) ===== */
+html:not(.dark) .fx-title,
+html:not(.dark) .fx-foot { color: var(--text-muted); }
+html:not(.dark) .fx-name { color: var(--text-muted); }
+html:not(.dark) .fx-val { color: var(--text); }
+html:not(.dark) .fx-line,
+html:not(.dark) .fx-foot { border-top-color: var(--border); }
+html:not(.dark) .fx-ico { color: #ffffff; }
+
+/* ===== Modo claro: acciones invertidas y portafolios inactivos (mejoras-v2.css) ===== */
+html:not(.dark) .ai-item { border-color: var(--border); background: var(--surface); }
+html:not(.dark) .ai-row { border-top-color: var(--border); }
+html:not(.dark) .ai-name,
+html:not(.dark) .ai-l,
+html:not(.dark) .ai-msg { color: var(--text-muted); }
+html:not(.dark) .ai-v { color: var(--text); }
+html:not(.dark) .ai-pos { color: var(--pos); }
+html:not(.dark) .ai-neg { color: var(--neg); }
+
+html:not(.dark) .inx-card { background: var(--surface); border-color: var(--border); color: var(--text); }
+html:not(.dark) .inx-sub,
+html:not(.dark) .inx-l,
+html:not(.dark) .inx-load { color: var(--text-muted); }
+html:not(.dark) .inx-tile,
+html:not(.dark) .inx-act { border-color: var(--border); background: var(--surface-2); }
+html:not(.dark) .inx-tk { color: var(--info); }
+html:not(.dark) .inx-ghost { border-color: var(--border-strong); color: var(--text); }
+html:not(.dark) .inx-primary { color: var(--on-primary); }
+html:not(.dark) select.inx-select { color: var(--warn); background-color: var(--warn-soft); border-color: rgba(133, 83, 0, 0.35); }
+html:not(.dark) select.inx-select option { background: var(--surface); color: var(--text); }
+
+/* ===== Modo claro: guía Fisher (mejoras-v2.css) ===== */
+html:not(.dark) .fx-sec { border-top-color: var(--border); }
+html:not(.dark) .fx-t,
+html:not(.dark) .fx-leg-item b,
+html:not(.dark) .fx-code,
+html:not(.dark) .fx-step b { color: var(--text); }
+html:not(.dark) .fx-p,
+html:not(.dark) .fx-leg-item span,
+html:not(.dark) .fx-nota,
+html:not(.dark) .fx-step span:not(.fx-step-n) { color: var(--text-muted); }
+html:not(.dark) .fx-step { border-color: var(--border); background: var(--surface-2); }
+html:not(.dark) .fx-step-n { color: var(--pos); background: var(--pos-soft); }
+
+/* ===== Modo claro: botones primarios y fichas de acciones ===== */
+html:not(.dark) .vp-btn-primary,
+html:not(.dark) .pt-btn,
+html:not(.dark) .nc-btn,
+html:not(.dark) .ac-btn { color: var(--on-primary); }
+html:not(.dark) .af-btn { color: var(--text); border-color: var(--border-strong); }
+html:not(.dark) .af-btn-r { color: var(--pos); border-color: rgba(0, 107, 95, 0.45); }
+html:not(.dark) .af-btn-v { color: var(--neg); border-color: rgba(185, 26, 36, 0.45); }
+html:not(.dark) .af-th,
+html:not(.dark) .af-campo-l { color: var(--text-muted); }
+html:not(.dark) .af-n { color: var(--info); }
+html:not(.dark) .af-pos { color: var(--pos); }
+html:not(.dark) .af-neg,
+html:not(.dark) .af-err { color: var(--neg); }
+
+/* ===== Modo claro: análisis de cartera (analisis-cartera.css) ===== */
+html:not(.dark) .ac-veredicto,
+html:not(.dark) .ac-rec { background: var(--surface-2); }
+html:not(.dark) .ac-b-favorable,
+html:not(.dark) .ac-tabla .pos { color: var(--pos); }
+html:not(.dark) .ac-b-desfavorable,
+html:not(.dark) .ac-tabla .neg,
+html:not(.dark) .ac-error { color: var(--neg); }
+html:not(.dark) .ac-b-mixta { color: var(--warn); }

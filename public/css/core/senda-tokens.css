@@ -1,0 +1,160 @@
+/* ==========================================================================
+   Senda · sistema de tokens visuales (derivado de Stitch, sin frameworks)
+   Soporta tema claro (:root) y tema oscuro (html.dark) con contraste AA.
+   Mapea también las variables heredadas para garantizar paridad en módulos.
+   ========================================================================== */
+
+:root {
+  color-scheme: light;
+
+  /* Marca */
+  --brand-emerald: #2dd4bf;
+  --brand-blue: #38bdf8;
+  --brand-emerald-deep: #006b5f;
+  --brand-blue-deep: #00668a;
+
+  /* Superficies (tema claro) */
+  --bg: #f4f6fa;
+  --bg-elev: #edf0f7;
+  --surface: #ffffff;
+  --surface-2: #edf0f7;
+  --surface-high: #e4e9f2;
+  --border: #cbd5e1;
+  --border-strong: #94a3b8;
+
+  /* Texto (tema claro) */
+  --text: #161b29;
+  --text-muted: #4a5568;
+  --text-faint: #64748b;
+
+  /* Acentos semánticos (tema claro) */
+  --primary: #00668a;
+  --on-primary: #ffffff;
+  --primary-soft: rgba(0, 102, 138, 0.1);
+  --secondary: #006b5f;
+  --on-secondary: #ffffff;
+  --secondary-soft: rgba(0, 107, 95, 0.1);
+
+  --pos: #006b5f;
+  --pos-soft: rgba(0, 107, 95, 0.1);
+  --neg: #b91a24;
+  --neg-strong: #b91a24;
+  --neg-soft: rgba(185, 26, 36, 0.1);
+  --warn: #855300;
+  --warn-soft: rgba(255, 181, 71, 0.22);
+  --info: #00668a;
+  --info-soft: rgba(0, 102, 138, 0.1);
+  --neu: #64748b;
+
+  /* Alias heredados */
+  --accent: #006b5f;
+  --accent-2: #00668a;
+  --on-accent: #ffffff;
+  --card: var(--surface);
+  --muted: var(--text-muted);
+  --muted-2: var(--text-faint);
+  --danger: var(--neg);
+
+  /* Tipografía */
+  --font-display: 'Red Hat Display', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font: 'Instrument Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --mono: 'Red Hat Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+
+  /* Espaciado (escala 4 / 8) */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+
+  /* Radios */
+  --radius-xs: 6px;
+  --radius-sm: 10px;
+  --radius: 14px;
+  --radius-lg: 18px;
+  --radius-xl: 24px;
+  --radius-pill: 9999px;
+
+  /* Elevación y superficies superpuestas */
+  --topbar-bg: rgba(255, 255, 255, 0.88);
+  --scrim: rgba(15, 23, 42, 0.56);
+  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
+  --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.1);
+  --shadow-lg: 0 18px 44px rgba(15, 23, 42, 0.16);
+  --focus-ring: 0 0 0 3px rgba(0, 102, 138, 0.24);
+
+  /* Movimiento */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --dur-fast: 160ms;
+  --dur-mid: 240ms;
+  --dur-enter: 340ms;
+
+  /* Dimensiones */
+  --topbar-h: 64px;
+  --rail-w: 64px;
+  --container-max: 1380px;
+}
+
+html.dark {
+  color-scheme: dark;
+
+  /* Superficies (tema oscuro azul marino Stitch) */
+  --bg: #0d1320;
+  --bg-elev: #080e1b;
+  --surface: #131a29;
+  --surface-2: #182032;
+  --surface-high: #202a40;
+  --border: #232e45;
+  --border-strong: #31405e;
+
+  /* Texto (tema oscuro) */
+  --text: #e7ecf2;
+  --text-muted: #94a3b8;
+  --text-faint: #64748b;
+
+  /* Acentos semánticos (tema oscuro) */
+  --primary: #8ed5ff;
+  --on-primary: #00354a;
+  --primary-soft: rgba(56, 189, 248, 0.14);
+  --secondary: #44e2cd;
+  --on-secondary: #003731;
+  --secondary-soft: rgba(45, 212, 191, 0.14);
+
+  --pos: #2dd4bf;
+  --pos-soft: rgba(45, 212, 191, 0.14);
+  --neg: #ffb3ad;
+  --neg-strong: #ff5d73;
+  --neg-soft: rgba(255, 93, 115, 0.14);
+  --warn: #ffb547;
+  --warn-soft: rgba(255, 181, 71, 0.15);
+  --info: #38bdf8;
+  --info-soft: rgba(56, 189, 248, 0.14);
+  --neu: #94a3b8;
+
+  /* Alias heredados */
+  --accent: #2dd4bf;
+  --accent-2: #38bdf8;
+  --on-accent: #051014;
+  --card: var(--surface);
+  --muted: var(--text-muted);
+  --muted-2: var(--text-faint);
+  --danger: var(--neg-strong);
+
+  --topbar-bg: rgba(8, 14, 27, 0.86);
+  --scrim: rgba(3, 6, 14, 0.72);
+  --shadow-sm: 0 1px 0 rgba(255, 255, 255, 0.02) inset, 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.38);
+  --shadow-lg: 0 22px 54px rgba(0, 0, 0, 0.52);
+  --focus-ring: 0 0 0 3px rgba(56, 189, 248, 0.32);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root,
+  html.dark {
+    --dur-fast: 0ms;
+    --dur-mid: 0ms;
+    --dur-enter: 0ms;
+  }
+}

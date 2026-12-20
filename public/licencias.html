@@ -1,19 +1,21 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" class="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Licencias de código abierto · Senda</title>
   <meta name="description" content="Software libre utilizado por Senda y sus licencias." />
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css" />
-  <link rel="stylesheet" href="senda-extra.css" />
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%2300d9a3'/><path d='M19.7 9.4A4.8 4 0 1 0 16 16A4.8 4 0 1 1 12.3 22.6' fill='none' stroke='%23051014' stroke-width='2.8' stroke-linecap='round'/></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Red+Hat+Display:wght@600;700&family=Red+Hat+Mono:wght@500;600&display=swap" rel="stylesheet" />
+  <link rel="icon" type="image/png" href="/logo.png" />
+  <link rel="stylesheet" href="css/core/senda-tokens.css" />
+  <link rel="stylesheet" href="css/core/styles.css" />
+  <link rel="stylesheet" href="css/core/senda-extra.css" />
+  <link rel="stylesheet" href="css/core/senda-shell.css" />
 </head>
 <body>
-  <header class="topbar"><div class="container topbar-inner"><a class="brand" href="/" aria-label="Senda, volver al inicio"><svg class="brand-logo" viewBox="0 0 40 40" width="32" height="32" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#00d9a3"/><stop offset="100%" stop-color="#0099ff"/></linearGradient></defs><rect x="2" y="2" width="36" height="36" rx="10" fill="url(#lg)"/><path d="M24.9 11.1A6.4 5.4 0 1 0 20 20A6.4 5.4 0 1 1 15.1 28.9" fill="none" stroke="#051014" stroke-width="3.4" stroke-linecap="round"/></svg><div class="brand-text"><div class="brand-name">Senda</div></div></a></div></header>
+  <header class="topbar"><div class="topbar-inner"><a class="brand" href="/" aria-label="Senda, volver al inicio"><span class="brand-logo-wrap"><img class="brand-logo-img" src="/logo.png" alt="Logo de Senda" width="32" height="32" /></span><div class="brand-text"><div class="brand-name">Senda</div><div class="brand-tag">Validador de portafolio</div></div></a><div class="topbar-controls"><button type="button" id="themeToggle" class="icon-btn" aria-label="Cambiar a modo claro"><span data-theme-icon aria-hidden="true"></span><span data-theme-label class="sr-only">Modo claro</span></button></div></div></header>
   <main class="container" id="senda-main">
     <article class="card legal">
 <h1>Licencias de código abierto</h1>
@@ -25,7 +27,8 @@
     </article>
     <div class="legal-foot"></div>
   </main>
-  <script src="senda-a11y.js"></script>
-  <script src="senda-legal.js"></script>
+  <script src="js/core/senda-ui.js"></script>
+  <script src="js/core/senda-a11y.js"></script>
+  <script src="js/core/senda-legal.js"></script>
 </body>
 </html>

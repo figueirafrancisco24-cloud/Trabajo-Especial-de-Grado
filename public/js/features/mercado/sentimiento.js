@@ -13,7 +13,7 @@
 
   const lk = document.createElement('link');
   lk.rel = 'stylesheet';
-  lk.href = 'sentimiento.css';
+  lk.href = 'css/views/sentimiento.css';
   document.head.appendChild(lk);
 
   const box = document.createElement('div');

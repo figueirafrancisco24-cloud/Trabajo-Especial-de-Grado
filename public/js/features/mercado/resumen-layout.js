@@ -4,7 +4,7 @@
   if (!hero) return;
 
   const lk = document.createElement('link');
-  lk.rel = 'stylesheet'; lk.href = 'resumen-layout.css';
+  lk.rel = 'stylesheet'; lk.href = 'css/views/resumen-layout.css';
   document.head.appendChild(lk);
 
   const TZ = 'America/Caracas';

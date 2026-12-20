@@ -6,7 +6,7 @@
   if (!panelP || !tabs) return;
 
   const lk = document.createElement('link');
-  lk.rel = 'stylesheet'; lk.href = 'ver-portafolio.css';
+  lk.rel = 'stylesheet'; lk.href = 'css/views/ver-portafolio.css';
   document.head.appendChild(lk);
 
   const TZ = 'America/Caracas';

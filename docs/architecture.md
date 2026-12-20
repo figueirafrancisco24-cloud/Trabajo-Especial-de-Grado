@@ -38,8 +38,6 @@ flowchart TD
 
 ## estructura del repositorio
 
-> tras la reorganización modular del frontend en la fase siguiente, esta sección reflejará la distribución exacta de carpetas en `public/` y `scripts/legacy/`.
-
 ```text
 Trabajo-Especial-de-Grado/
 ├── server.js                    # punto de entrada Express, auth y middlewares de seguridad
@@ -55,9 +53,27 @@ Trabajo-Especial-de-Grado/
 │   └── 2026-11-04-esquema-completo.sql
 ├── assets/
 │   └── logo.png                 # logotipo base usado también por correos
+├── scripts/
+│   └── legacy/                  # scripts históricos de parches e importación (no usados en runtime)
 ├── diseno-limpio/               # maquetas HTML livianas de referencia (Stitch)
 ├── stitch_stitch_companion_app/ # exportación original de pantallas de Stitch
 ├── public/                      # aplicación web servida estáticamente por Express
+│   ├── index.html               # panel principal (resumen, técnico, noticias, portafolio, configuración)
+│   ├── login.html               # acceso, registro, verificación y recuperación
+│   ├── terminos.html / privacidad.html / baja.html / licencias.html
+│   ├── logo.png / data.json / THIRD_PARTY_LICENSES.txt
+│   ├── css/
+│   │   ├── core/                # senda-tokens.css, styles.css, senda-shell.css, utilidades globales
+│   │   ├── views/               # estilos de pantallas y pestañas (auth, hero, técnico, noticias, portafolio)
+│   │   └── modals/              # estilos de modales, paneles de análisis y modo A1
+│   └── js/
+│       ├── core/                # senda-ui.js, app.js, session.js, navegación, accesibilidad y legal
+│       └── features/
+│           ├── auth/            # auth.js
+│           ├── mercado/         # hero.js, tasasbcv.js, newsfeed.js, sentimiento.js, resumen-layout.js, noticias-cartera.js
+│           ├── portafolio/      # crear-portafolio.js, agregar-activos-flujo.js, portafolio-tab.js, ver-portafolio.js, etc.
+│           ├── analisis/        # tecnico.js, tecnico-datos.js, rangos.js, analisis-cartera-panel.js, rebalanceo-*.js
+│           └── a1/              # a1-panel.js, a1-seleccion-compartida.js, a1-integracion.js, evidencias y análisis
 └── (módulos backend en raíz)    # APIs, servicios y clientes externos de Node.js
 ```
 
@@ -109,8 +125,9 @@ Trabajo-Especial-de-Grado/
 
 ## arquitectura del frontend (`public/`)
 
-- **sistema de diseño:** basado en tokens CSS (`senda-tokens.css`) con paridad entre tema oscuro y tema claro, y estructura principal (`senda-shell.css`) inspirada en las pantallas de Stitch sin dependencias de Tailwind CDN.
-- **controlador compartido (`senda-ui.js`):** maneja persistencia de tema (`localStorage` clave `senda_theme`), apertura y cierre del panel de configuración (`#panelConfig`) y sincronización del panel lateral en `login.html`, evitando scripts inline en el HTML.
+- **sistema de diseño:** basado en tokens CSS (`public/css/core/senda-tokens.css`) con paridad entre tema oscuro y tema claro, y estructura principal (`public/css/core/senda-shell.css`) inspirada en las pantallas de Stitch sin dependencias de Tailwind CDN.
+- **controlador compartido (`public/js/core/senda-ui.js`):** maneja persistencia de tema (`localStorage` clave `senda_theme`), apertura y cierre del panel de configuración (`#panelConfig`) y sincronización del panel lateral en `login.html`, evitando scripts inline en el HTML.
+- **organización por capas y funciones:** las hojas CSS se dividen en `core/`, `views/` y `modals/`, y el JavaScript en `core/` y `features/` (`auth`, `mercado`, `portafolio`, `analisis`, `a1`).
 - **comunicación entre módulos vanilla:** los módulos se coordinan mediante eventos personalizados del navegador (por ejemplo `teg:lista` y `teg:portafolio`) y selectores de pestaña compartidos (`#panel-resumen`, `#panel-tecnico`, `#panel-noticias`, `#panel-portafolio`).
 - **adaptabilidad y accesibilidad:** rail vertical de iconos en escritorio, barra inferior fija en móvil, iconos SVG vectoriales, navegación por teclado y soporte de `prefers-reduced-motion` (`senda-a11y.js` y `senda-legal.js`).
 

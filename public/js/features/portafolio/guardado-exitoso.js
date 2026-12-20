@@ -1,7 +1,7 @@
 (() => {
   const lk = document.createElement('link');
   lk.rel = 'stylesheet';
-  lk.href = 'guardado-exitoso.css';
+  lk.href = 'css/modals/guardado-exitoso.css';
   document.head.appendChild(lk);
 
   const modal = document.createElement('div');

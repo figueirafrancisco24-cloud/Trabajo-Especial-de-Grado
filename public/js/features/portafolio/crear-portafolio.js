@@ -5,7 +5,7 @@
 
   const lk = document.createElement('link');
   lk.rel = 'stylesheet';
-  lk.href = 'crear-portafolio.css';
+  lk.href = 'css/modals/crear-portafolio.css';
   document.head.appendChild(lk);
 
   const PERIODOS = { '3-5': 'De 3 a 5 años', '5-7': 'De 5 a 7 años', '7-10': 'De 7 a 10 años' };

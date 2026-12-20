@@ -3,7 +3,7 @@
   // LUMEN_CARTERA_IA  LUMEN_CARTERA_IA2
   const panel = document.getElementById('panel-tecnico');
   if (!panel) return;
-  const lk = document.createElement('link'); lk.rel = 'stylesheet'; lk.href = 'analisis-cartera.css'; document.head.appendChild(lk);
+  const lk = document.createElement('link'); lk.rel = 'stylesheet'; lk.href = 'css/modals/analisis-cartera.css'; document.head.appendChild(lk);
   const el = (t, c, s) => { const n = document.createElement(t); if (c) n.className = c; if (s != null) n.textContent = s; return n; };
   const ETQ = { favorable: 'Favorable', mixta: 'Mixta', desfavorable: 'Desfavorable', insuficiente: 'Sin datos' };
   const NOMBRE = { concentracion: 'Concentración', diversificacion: 'Diversificación', riesgo: 'Riesgo', salud: 'Salud de las empresas', desempeno: 'Desempeño frente a la inflación', asignacion: 'Asignación' };

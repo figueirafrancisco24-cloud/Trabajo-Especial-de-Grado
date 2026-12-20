@@ -5,7 +5,7 @@
   // Estilos propios de esta pestaña
   const lk = document.createElement('link');
   lk.rel = 'stylesheet';
-  lk.href = 'tecnico.css';
+  lk.href = 'css/views/tecnico.css';
   document.head.appendChild(lk);
 
   // Se oculta (no se borra) la gráfica gigante original de AAPL

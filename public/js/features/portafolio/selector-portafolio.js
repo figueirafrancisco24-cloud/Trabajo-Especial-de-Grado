@@ -6,7 +6,7 @@
   const selects = [];
 
   const lk = document.createElement('link');
-  lk.rel = 'stylesheet'; lk.href = 'selector-portafolio.css';
+  lk.rel = 'stylesheet'; lk.href = 'css/modals/selector-portafolio.css';
   document.head.appendChild(lk);
 
   const el = (tag, cls, text) => {

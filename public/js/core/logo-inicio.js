@@ -4,7 +4,7 @@
 
   const lk = document.createElement('link');
   lk.rel = 'stylesheet';
-  lk.href = 'logo-inicio.css';
+  lk.href = 'css/modals/logo-inicio.css';
   document.head.appendChild(lk);
 
   // ¿Hay cambios sin guardar en el flujo "Crear portafolio"?

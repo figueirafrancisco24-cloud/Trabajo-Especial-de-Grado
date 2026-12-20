@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="es" class="dark">
 <head>
-  <link rel="stylesheet" href="navegacion-arranque.css" />
-  <script src="navegacion-arranque.js"></script>
+  <link rel="stylesheet" href="css/core/navegacion-arranque.css" />
+  <script src="js/core/navegacion-arranque.js"></script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Panel principal · Senda</title>
@@ -10,20 +10,20 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Red+Hat+Display:wght@600;700&family=Red+Hat+Mono:wght@500;600&display=swap" rel="stylesheet" />
   <link rel="icon" type="image/png" href="/logo.png" />
-  <link rel="stylesheet" href="senda-tokens.css" />
-  <link rel="stylesheet" href="styles.css" />
-  <link rel="stylesheet" href="session.css" />
-  <link rel="stylesheet" href="newsfeed.css" />
-  <link rel="stylesheet" href="tasas.css" />
-  <link rel="stylesheet" href="hero.css" />
-  <link rel="stylesheet" href="a1-panel.css" />
-  <link rel="stylesheet" href="agregar-activos-modal.css" />
-  <link rel="stylesheet" href="analisis-cartera.css" />
-  <link rel="stylesheet" href="acciones-fichas.css" />
-  <link rel="stylesheet" href="lumen-compacto.css" />
-  <link rel="stylesheet" href="senda-extra.css" />
-  <link rel="stylesheet" href="crear-portafolio.css" />
-  <link rel="stylesheet" href="senda-shell.css" />
+  <link rel="stylesheet" href="css/core/senda-tokens.css" />
+  <link rel="stylesheet" href="css/core/styles.css" />
+  <link rel="stylesheet" href="css/modals/session.css" />
+  <link rel="stylesheet" href="css/views/newsfeed.css" />
+  <link rel="stylesheet" href="css/views/tasas.css" />
+  <link rel="stylesheet" href="css/views/hero.css" />
+  <link rel="stylesheet" href="css/modals/a1-panel.css" />
+  <link rel="stylesheet" href="css/modals/agregar-activos-modal.css" />
+  <link rel="stylesheet" href="css/modals/analisis-cartera.css" />
+  <link rel="stylesheet" href="css/modals/acciones-fichas.css" />
+  <link rel="stylesheet" href="css/core/lumen-compacto.css" />
+  <link rel="stylesheet" href="css/core/senda-extra.css" />
+  <link rel="stylesheet" href="css/modals/crear-portafolio.css" />
+  <link rel="stylesheet" href="css/core/senda-shell.css" />
 </head>
 <body>
   <header class="topbar">
@@ -366,36 +366,36 @@
   <div id="tooltip" class="tooltip" role="tooltip" hidden></div>
 
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
-  <script src="senda-ui.js"></script>
-  <script src="data.js"></script>
-  <script src="app.js"></script>
-  <script src="session.js"></script>
-  <script src="sesion-inactividad.js"></script>
-  <script src="newsfeed.js"></script>
-  <script src="tasasbcv.js"></script>
-  <script src="hero.js"></script>
-  <script src="sentimiento.js"></script>
-  <script src="tecnico.js"></script>
-  <script src="crear-portafolio.js"></script>
-  <script src="a1-panel.js"></script>
-  <script src="a1-seleccion-compartida.js"></script>
-  <script src="logo-inicio.js"></script>
-  <script src="guardado-exitoso.js"></script>
-  <script src="portafolio-tab.js"></script>
-  <script src="tecnico-datos.js"></script>
-  <script src="rebalanceo-salud.js"></script>
-  <script src="analisis-cartera-panel.js"></script>
-  <script src="acciones-fichas.js"></script>
-  <script src="rebalanceo-comparativa.js"></script>
-  <script src="noticias-cartera.js"></script>
-  <script src="ver-portafolio.js"></script>
-  <script src="agregar-activos-flujo.js"></script>
-  <script src="mejoras-v2.js"></script>
-  <script src="selector-portafolio.js"></script>
-  <script src="resumen-layout.js"></script>
-  <script src="rangos.js"></script>
-  <script src="navegacion-persistente.js"></script>
-  <script src="senda-a11y.js"></script>
-  <script src="senda-legal.js"></script>
+  <script src="js/core/senda-ui.js"></script>
+  <script src="js/core/data.js"></script>
+  <script src="js/core/app.js"></script>
+  <script src="js/core/session.js"></script>
+  <script src="js/core/sesion-inactividad.js"></script>
+  <script src="js/features/mercado/newsfeed.js"></script>
+  <script src="js/features/mercado/tasasbcv.js"></script>
+  <script src="js/features/mercado/hero.js"></script>
+  <script src="js/features/mercado/sentimiento.js"></script>
+  <script src="js/features/analisis/tecnico.js"></script>
+  <script src="js/features/portafolio/crear-portafolio.js"></script>
+  <script src="js/features/a1/a1-panel.js"></script>
+  <script src="js/features/a1/a1-seleccion-compartida.js"></script>
+  <script src="js/core/logo-inicio.js"></script>
+  <script src="js/features/portafolio/guardado-exitoso.js"></script>
+  <script src="js/features/portafolio/portafolio-tab.js"></script>
+  <script src="js/features/analisis/tecnico-datos.js"></script>
+  <script src="js/features/analisis/rebalanceo-salud.js"></script>
+  <script src="js/features/analisis/analisis-cartera-panel.js"></script>
+  <script src="js/features/portafolio/acciones-fichas.js"></script>
+  <script src="js/features/analisis/rebalanceo-comparativa.js"></script>
+  <script src="js/features/mercado/noticias-cartera.js"></script>
+  <script src="js/features/portafolio/ver-portafolio.js"></script>
+  <script src="js/features/portafolio/agregar-activos-flujo.js"></script>
+  <script src="js/features/portafolio/mejoras-v2.js"></script>
+  <script src="js/features/portafolio/selector-portafolio.js"></script>
+  <script src="js/features/mercado/resumen-layout.js"></script>
+  <script src="js/features/analisis/rangos.js"></script>
+  <script src="js/core/navegacion-persistente.js"></script>
+  <script src="js/core/senda-a11y.js"></script>
+  <script src="js/core/senda-legal.js"></script>
 </body>
 </html>

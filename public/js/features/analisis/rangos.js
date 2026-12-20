@@ -4,7 +4,7 @@
 (() => {
   'use strict';
   const lk = document.createElement('link');
-  lk.rel = 'stylesheet'; lk.href = 'rangos.css';
+  lk.rel = 'stylesheet'; lk.href = 'css/modals/rangos.css';
   document.head.appendChild(lk);
 
   // Para cambiar un rango (por ejemplo 3A -> 5A) edita aquí la etiqueta y la tabla RANGOS de historico-api.js

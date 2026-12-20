@@ -5,7 +5,7 @@
 
   const lk = document.createElement('link');
   lk.rel = 'stylesheet';
-  lk.href = 'noticias-cartera.css';
+  lk.href = 'css/views/noticias-cartera.css';
   document.head.appendChild(lk);
 
   const TZ = 'America/Caracas';

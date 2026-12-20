@@ -1,7 +1,7 @@
 (() => {
   'use strict';
   const lk = document.createElement('link');
-  lk.rel = 'stylesheet'; lk.href = 'mejoras-v2.css';
+  lk.rel = 'stylesheet'; lk.href = 'css/modals/mejoras-v2.css';
   document.head.appendChild(lk);
 
   const TZ = 'America/Caracas';
@@ -111,7 +111,7 @@
       body.appendChild(g);
       const r = el('div', 'inx-tiles');
       r.appendChild(tile('Activos', String(d.activos.length)));
-      r.appendChild(tile('Lotes de compra', String(lotes.length)));
+      r.appendChild(tile('Lotes de compra', String(new Set(lotes.map((l) => String(l.fecha_compra || l.fecha).slice(0, 10))).size)));
       r.appendChild(tile('Total invertido', usd(lotes.reduce((a, l) => a + Number(l.monto), 0))));
       body.appendChild(r);
       d.activos.forEach((a) => {
@@ -214,39 +214,23 @@
     T.renderReal = (d, demo) => { rr(d, demo); if (d) EJE.aplicar(window.Chart.getChart('tecRealChart'), d); };
   });
 
-  /* ========== 3) Guía breve: Rendimiento real vs. Fisher ========== */
+  /* ========== 3) Guía de la gráfica (compacta, dos columnas) ========== */ // LUMEN_COMPACTO_V1
   esperar(() => document.getElementById('tecRealCard'), () => {
     const real = document.getElementById('tecRealCard');
     if (document.getElementById('fxCard')) return;
-    const card = el('div', 'card tec-card'); card.id = 'fxCard';
-    const head = el('div', 'card-head'); const hd = el('div');
-    hd.appendChild(el('h2', null, 'Guía de la gráfica'));
-    hd.appendChild(el('div', 'muted small', 'Cómo leer Rendimiento real vs. Fisher'));
-    head.appendChild(hd); card.appendChild(head);
-
-    const leyenda = el('div', 'fx-legend');
-    const item = (clase, titulo, texto) => {
-      const r = el('div', 'fx-leg-item');
-      r.appendChild(el('span', 'fx-sw ' + clase));
-      const t = el('div'); t.appendChild(el('b', null, titulo)); t.appendChild(el('span', null, texto));
-      r.appendChild(t); leyenda.appendChild(r);
+    const card = el('div', 'card tec-card fxc-card'); card.id = 'fxCard';
+    card.appendChild(el('div', 'fxc-t', 'Guía de la gráfica'));
+    const cols = el('div', 'fxc-cols');
+    const col = (titulo, filas) => {
+      const c = el('div', 'fxc-col'); c.appendChild(el('div', 'fxc-h', titulo));
+      filas.forEach((f) => { const r = el('div', 'fxc-row'); r.appendChild(el('span', 'fxc-sw ' + f[0])); r.appendChild(el('span', null, f[1])); c.appendChild(r); });
+      return c;
     };
-    item('is-line', 'Línea verde', 'Tu portafolio, en bolívares.');
-    item('is-dash', 'Línea naranja punteada', 'Fisher: la inflación.');
-    item('is-axis', 'Eje horizontal', 'Tiempo, con marcas cada 90 días.');
-    card.appendChild(leyenda);
-
-    const sec = (titulo, texto, fisher) => {
-      const s = el('div', 'fx-sec'); const t = el('h3', 'fx-t');
-      t.appendChild(el('span', 'fx-dot' + (fisher ? ' is-fisher' : ''))); t.appendChild(document.createTextNode(titulo));
-      s.appendChild(t); s.appendChild(el('p', 'fx-p', texto));
-      card.appendChild(s);
-    };
-    sec('Rendimiento total', 'Cuánto creció tu dinero en bolívares: suma el precio de tus acciones y la subida del dólar.');
-    sec('Fisher (inflación)', 'Cuánto subieron los precios desde tu primera compra. Es la meta mínima a superar.', true);
-    sec('Rendimiento real', 'Lo que ganaste de verdad: (1 + total) ÷ (1 + inflación) − 1.');
-
-    const ej = el('div', 'fx-sec fx-ej'); const ejBox = el('div'); ej.appendChild(ejBox); card.appendChild(ej);
+    cols.appendChild(col('Qué ves', [['is-line', 'Verde: tu portafolio en bolívares.'], ['is-dash', 'Naranja: la inflación (Fisher).']]));
+    cols.appendChild(col('Cómo leerla', [['is-up', 'Verde arriba: ganas poder de compra.'], ['is-down', 'Verde abajo: lo pierdes.']]));
+    card.appendChild(cols);
+    const ejBox = el('p', 'fxc-ej'); card.appendChild(ejBox);
+    card.appendChild(el('p', 'fxc-nota', 'Fisher termina antes de «Hoy»: el BCV publica con retraso. Información educativa.'));
     real.insertAdjacentElement('afterend', card);
 
     const leer = (k) => {
@@ -257,11 +241,8 @@
     const p = (v) => (v < 0 ? '-' : '+') + num(Math.abs(v), 2) + '%';
     function ejemplo() {
       const nom = leer('nominal'), fis = leer('fisher'), rea = leer('real');
-      ejBox.innerHTML = '';
-      if (nom == null || fis == null || rea == null) { ejBox.appendChild(el('p', 'fx-p', 'Tu ejemplo aparecerá cuando el BCV publique la inflación del mes de tu primera compra.')); return; }
-      ejBox.appendChild(el('p', 'fx-p', 'Con tus números: ' + p(nom) + ' total y ' + p(fis) + ' de inflación dan ' + p(rea) + ' real. '
-        + (rea > 0 ? 'Tu portafolio le gana a la inflación.' : rea < 0 ? 'Tu portafolio pierde poder de compra.' : 'Apenas sigue a la inflación.')
-        + ' Verde por encima de naranja = ganas.'));
+      if (nom == null || fis == null || rea == null) { ejBox.textContent = 'Tu caso aparecerá cuando el BCV publique la inflación de tu primer mes.'; return; }
+      ejBox.textContent = 'Tu caso: crecías ' + p(nom) + ', los precios ' + p(fis) + ' → real ' + p(rea) + (rea > 0 ? ' (ganas poder de compra).' : rea < 0 ? ' (pierdes poder de compra).' : '.');
     }
     let pend = false;
     new MutationObserver(() => { if (pend) return; pend = true; requestAnimationFrame(() => { pend = false; ejemplo(); }); })
@@ -282,7 +263,7 @@
       card.appendChild(el('h2', 'vp-h2', 'Acciones invertidas'));
       const cont = el('div', 'ai-grid'); card.appendChild(cont);
       act.insertAdjacentElement('afterend', card);
-      cargar(S.id, cont);
+      (window.TEG_FICHAS ? window.TEG_FICHAS.cargar(S.id, cont) : cargar(S.id, cont)); // LUMEN_FICHAS_V1
     }
     async function cargar(id, cont) {
       cont.appendChild(el('div', 'ai-msg', 'Calculando el retorno de tus acciones…'));

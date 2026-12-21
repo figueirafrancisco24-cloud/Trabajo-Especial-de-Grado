@@ -1,62 +1,80 @@
 /* ==========================================================================
-   Senda · sistema de tokens visuales (derivado de Stitch, sin frameworks)
-   Soporta tema claro (:root) y tema oscuro (html.dark) con contraste AA.
-   Mapea también las variables heredadas para garantizar paridad en módulos.
+   Senda · sistema de tokens visuales (Lucent Glass · calm ocean-blue)
+   Soporta tema claro (:root) y tema oscuro (html.dark) sin colores neón.
+   Mapea variables heredadas para paridad en todos los módulos existentes.
    ========================================================================== */
 
-:root {
+:root,
+:root:not(.dark) {
   color-scheme: light;
 
-  /* Marca */
-  --brand-emerald: #2dd4bf;
-  --brand-blue: #38bdf8;
-  --brand-emerald-deep: #006b5f;
-  --brand-blue-deep: #00668a;
+  /* Marca (azul cielo sereno y teal apagado, sin fluorescentes) */
+  --brand-sky: #4a9bc4;
+  --brand-sky-soft: #6eb8dc;
+  --brand-teal: #4c9a9e;
+  --brand-emerald: #3d8e8c;
+  --brand-blue: #2f7ca3;
+  --brand-coral: #c96f59;
+  --brand-emerald-deep: #1e6261;
+  --brand-blue-deep: #1d4e6f;
 
-  /* Superficies (tema claro) */
-  --bg: #f4f6fa;
-  --bg-elev: #edf0f7;
-  --surface: #ffffff;
-  --surface-2: #edf0f7;
-  --surface-high: #e4e9f2;
-  --border: #cbd5e1;
-  --border-strong: #94a3b8;
+  /* Superficies (tema claro perlado con azul muy suave) */
+  --bg: #ebf1f6;
+  --bg-solid: #e4ecf3;
+  --bg-elev: rgba(235, 242, 248, 0.85);
+  --surface: rgba(255, 255, 255, 0.78);
+  --surface-solid: #ffffff;
+  --surface-2: rgba(232, 240, 247, 0.72);
+  --surface-high: rgba(255, 255, 255, 0.94);
+  --glass-bg: rgba(255, 255, 255, 0.72);
+  --glass-bg-strong: rgba(255, 255, 255, 0.88);
+  --glass-highlight: rgba(255, 255, 255, 0.9);
+  --border: rgba(24, 58, 86, 0.13);
+  --border-strong: rgba(24, 58, 86, 0.24);
+
+  /* Panel diagonal de login (color sólido oscuro elegante + azul suave) */
+  --auth-stage-bg: #ffffff;
+  --auth-panel-bg: #163046;
+  --auth-panel-bg-2: #1f4460;
+  --auth-panel-accent: #7ec2e2;
+  --auth-panel-text: #f1f6fa;
+  --auth-panel-muted: rgba(232, 242, 250, 0.82);
 
   /* Texto (tema claro) */
-  --text: #161b29;
-  --text-muted: #4a5568;
-  --text-faint: #64748b;
+  --text: #112232;
+  --text-muted: #4b657a;
+  --text-faint: #6f889c;
 
   /* Acentos semánticos (tema claro) */
-  --primary: #00668a;
+  --primary: #1f688d;
   --on-primary: #ffffff;
-  --primary-soft: rgba(0, 102, 138, 0.1);
-  --secondary: #006b5f;
+  --primary-soft: rgba(31, 104, 141, 0.12);
+  --secondary: #2e7c7e;
   --on-secondary: #ffffff;
-  --secondary-soft: rgba(0, 107, 95, 0.1);
+  --secondary-soft: rgba(46, 124, 126, 0.12);
 
-  --pos: #006b5f;
-  --pos-soft: rgba(0, 107, 95, 0.1);
-  --neg: #b91a24;
-  --neg-strong: #b91a24;
-  --neg-soft: rgba(185, 26, 36, 0.1);
-  --warn: #855300;
-  --warn-soft: rgba(255, 181, 71, 0.22);
-  --info: #00668a;
-  --info-soft: rgba(0, 102, 138, 0.1);
-  --neu: #64748b;
+  --pos: #247872;
+  --pos-soft: rgba(36, 120, 114, 0.11);
+  --neg: #b84d3a;
+  --neg-strong: #c25542;
+  --neg-soft: rgba(194, 85, 66, 0.11);
+  --warn: #9a6922;
+  --warn-soft: rgba(204, 148, 62, 0.18);
+  --info: #1f688d;
+  --info-soft: rgba(31, 104, 141, 0.12);
+  --neu: #647c90;
 
   /* Alias heredados */
-  --accent: #006b5f;
-  --accent-2: #00668a;
+  --accent: #2f7ca3;
+  --accent-2: #4c9a9e;
   --on-accent: #ffffff;
   --card: var(--surface);
   --muted: var(--text-muted);
   --muted-2: var(--text-faint);
-  --danger: var(--neg);
+  --danger: var(--neg-strong);
 
   /* Tipografía */
-  --font-display: 'Red Hat Display', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display: 'Red Hat Display', 'Instrument Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font: 'Instrument Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --mono: 'Red Hat Mono', ui-monospace, 'SF Mono', Menlo, monospace;
 
@@ -70,84 +88,127 @@
   --space-8: 32px;
 
   /* Radios */
-  --radius-xs: 6px;
-  --radius-sm: 10px;
-  --radius: 14px;
-  --radius-lg: 18px;
+  --radius-xs: 8px;
+  --radius-sm: 12px;
+  --radius: 16px;
+  --radius-lg: 20px;
   --radius-xl: 24px;
   --radius-pill: 9999px;
 
   /* Elevación y superficies superpuestas */
-  --topbar-bg: rgba(255, 255, 255, 0.88);
-  --scrim: rgba(15, 23, 42, 0.56);
-  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
-  --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.1);
-  --shadow-lg: 0 18px 44px rgba(15, 23, 42, 0.16);
-  --focus-ring: 0 0 0 3px rgba(0, 102, 138, 0.24);
+  --topbar-bg: rgba(246, 250, 253, 0.72);
+  --scrim: rgba(10, 22, 34, 0.52);
+  --shadow-sm: 0 2px 10px rgba(15, 39, 60, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  --shadow-md: 0 12px 32px rgba(15, 39, 60, 0.11), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  --shadow-lg: 0 24px 60px rgba(12, 31, 48, 0.16);
+  --focus-ring: 0 0 0 3px rgba(74, 155, 196, 0.28);
 
   /* Movimiento */
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
-  --dur-fast: 160ms;
-  --dur-mid: 240ms;
-  --dur-enter: 340ms;
+  --ease-spring: cubic-bezier(0.34, 1.45, 0.64, 1);
+  --ease-curtain: cubic-bezier(0.72, 0, 0.28, 1);
+  --dur-fast: 180ms;
+  --dur-mid: 300ms;
+  --dur-enter: 520ms;
 
   /* Dimensiones */
-  --topbar-h: 64px;
+  --topbar-h: 68px;
   --rail-w: 64px;
-  --container-max: 1380px;
+  --container-max: 1420px;
+
+  /* Ondas de fondo (tema claro sutil) */
+  --wave-1: rgba(108, 174, 206, 0.22);
+  --wave-2: rgba(132, 189, 212, 0.18);
+  --wave-3: rgba(164, 208, 226, 0.25);
+  --chart-grid: rgba(24, 58, 86, 0.09);
+  --chart-tick: #526b80;
+  --chart-line-1: #1f6f99;
+  --chart-line-2: #c96f59;
+  --chart-line-3: #3e8f8e;
 }
 
 html.dark {
   color-scheme: dark;
 
-  /* Superficies (tema oscuro azul marino Stitch) */
-  --bg: #0d1320;
-  --bg-elev: #080e1b;
-  --surface: #131a29;
-  --surface-2: #182032;
-  --surface-high: #202a40;
-  --border: #232e45;
-  --border-strong: #31405e;
+  /* Marca en modo oscuro (suave y elegante, nunca neón) */
+  --brand-sky: #6db4d8;
+  --brand-sky-soft: #8dc6e3;
+  --brand-teal: #69aeb2;
+  --brand-emerald: #64aba8;
+  --brand-blue: #6db4d8;
+  --brand-coral: #dc866f;
+
+  /* Superficies (azul petróleo oscuro translúcido estilo Lucent Glass) */
+  --bg: #08131d;
+  --bg-solid: #0a1722;
+  --bg-elev: rgba(11, 24, 36, 0.72);
+  --surface: rgba(14, 30, 44, 0.62);
+  --surface-solid: #0f1f2e;
+  --surface-2: rgba(21, 41, 59, 0.64);
+  --surface-high: rgba(24, 48, 68, 0.90);
+  --glass-bg: rgba(13, 28, 41, 0.58);
+  --glass-bg-strong: rgba(15, 32, 47, 0.80);
+  --glass-highlight: rgba(190, 224, 242, 0.11);
+  --border: rgba(145, 194, 220, 0.15);
+  --border-strong: rgba(145, 194, 220, 0.28);
+
+  /* Panel diagonal de login (oscuro sólido + azul cielo sereno) */
+  --auth-stage-bg: #101b27;
+  --auth-panel-bg: #18344c;
+  --auth-panel-bg-2: #214665;
+  --auth-panel-accent: #7ec0e0;
+  --auth-panel-text: #eef5fa;
+  --auth-panel-muted: rgba(220, 236, 247, 0.82);
 
   /* Texto (tema oscuro) */
-  --text: #e7ecf2;
-  --text-muted: #94a3b8;
-  --text-faint: #64748b;
+  --text: #e9f1f6;
+  --text-muted: #9ab2c5;
+  --text-faint: #6c859a;
 
-  /* Acentos semánticos (tema oscuro) */
-  --primary: #8ed5ff;
-  --on-primary: #00354a;
-  --primary-soft: rgba(56, 189, 248, 0.14);
-  --secondary: #44e2cd;
-  --on-secondary: #003731;
-  --secondary-soft: rgba(45, 212, 191, 0.14);
+  /* Acentos semánticos (tema oscuro calmado) */
+  --primary: #7abce0;
+  --on-primary: #071926;
+  --primary-soft: rgba(109, 180, 216, 0.14);
+  --secondary: #76b6b8;
+  --on-secondary: #061c1d;
+  --secondary-soft: rgba(105, 174, 178, 0.14);
 
-  --pos: #2dd4bf;
-  --pos-soft: rgba(45, 212, 191, 0.14);
-  --neg: #ffb3ad;
-  --neg-strong: #ff5d73;
-  --neg-soft: rgba(255, 93, 115, 0.14);
-  --warn: #ffb547;
-  --warn-soft: rgba(255, 181, 71, 0.15);
-  --info: #38bdf8;
-  --info-soft: rgba(56, 189, 248, 0.14);
-  --neu: #94a3b8;
+  --pos: #6eb8b0;
+  --pos-soft: rgba(110, 184, 176, 0.14);
+  --neg: #e39481;
+  --neg-strong: #d97762;
+  --neg-soft: rgba(217, 119, 98, 0.15);
+  --warn: #ddb073;
+  --warn-soft: rgba(221, 176, 115, 0.15);
+  --info: #7abce0;
+  --info-soft: rgba(122, 188, 224, 0.14);
+  --neu: #8aa3b8;
 
   /* Alias heredados */
-  --accent: #2dd4bf;
-  --accent-2: #38bdf8;
-  --on-accent: #051014;
+  --accent: #7abce0;
+  --accent-2: #69aeb2;
+  --on-accent: #071926;
   --card: var(--surface);
   --muted: var(--text-muted);
   --muted-2: var(--text-faint);
   --danger: var(--neg-strong);
 
-  --topbar-bg: rgba(8, 14, 27, 0.86);
-  --scrim: rgba(3, 6, 14, 0.72);
-  --shadow-sm: 0 1px 0 rgba(255, 255, 255, 0.02) inset, 0 1px 2px rgba(0, 0, 0, 0.4);
-  --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.38);
-  --shadow-lg: 0 22px 54px rgba(0, 0, 0, 0.52);
-  --focus-ring: 0 0 0 3px rgba(56, 189, 248, 0.32);
+  --topbar-bg: rgba(9, 21, 31, 0.62);
+  --scrim: rgba(3, 9, 15, 0.72);
+  --shadow-sm: 0 4px 20px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(200, 232, 248, 0.08);
+  --shadow-md: 0 14px 36px rgba(0, 0, 0, 0.36), inset 0 1px 0 rgba(200, 232, 248, 0.11);
+  --shadow-lg: 0 28px 70px rgba(0, 0, 0, 0.52), inset 0 1px 0 rgba(200, 232, 248, 0.12);
+  --focus-ring: 0 0 0 3px rgba(122, 188, 224, 0.30);
+
+  /* Ondas de fondo (tema oscuro seda marina) */
+  --wave-1: rgba(31, 88, 115, 0.42);
+  --wave-2: rgba(22, 68, 92, 0.46);
+  --wave-3: rgba(54, 116, 142, 0.28);
+  --chart-grid: rgba(160, 204, 228, 0.10);
+  --chart-tick: #8ca5b9;
+  --chart-line-1: #7abce0;
+  --chart-line-2: #dc866f;
+  --chart-line-3: #6eb8b0;
 }
 
 @media (prefers-reduced-motion: reduce) {

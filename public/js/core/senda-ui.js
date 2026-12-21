@@ -55,9 +55,18 @@
   }
 
   function alternarTema() {
+    const btn = document.getElementById('themeToggle');
+    if (btn) {
+      btn.classList.remove('is-toggling');
+      void btn.offsetWidth;
+      btn.classList.add('is-toggling');
+      setTimeout(() => btn.classList.remove('is-toggling'), 460);
+    }
     const esOscuro = root.classList.toggle('dark');
-    guardarTema(esOscuro ? 'dark' : 'light');
+    const tema = esOscuro ? 'dark' : 'light';
+    guardarTema(tema);
     actualizarBotonesTema();
+    document.dispatchEvent(new CustomEvent('senda:theme', { detail: { theme: tema, dark: esOscuro } }));
   }
 
   function iniciarTema() {
@@ -168,31 +177,78 @@
     document.addEventListener('teg:portafolio', hidratarConfig);
   }
 
-  /* ---------- Panel contextual animado en acceso (login.html) ---------- */
+  /* ---------- Cortina diagonal exacta a LOGIN.mp4 (login.html) ---------- */
   function iniciarAccesoStitch() {
     const stage = document.getElementById('authStage');
     const overlayBtn = document.getElementById('overlaySwitchBtn');
     const overlayTitle = document.getElementById('overlayTitle');
     const overlayDesc = document.getElementById('overlayDesc');
     const overlayLabel = document.getElementById('overlaySwitchLabel');
+    const overlayBadgeText = document.getElementById('overlayBadgeText');
+    const overlayFootLeft = document.getElementById('overlayFootLeft');
+    const overlayFootRight = document.getElementById('overlayFootRight');
     if (!stage || !overlayBtn || !overlayTitle || !overlayDesc || !overlayLabel) return;
+
+    const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const isMobile = () => window.innerWidth <= 840;
+    let sweeping = false;
+
+    function aplicarTextosOverlay(esRegistro) {
+      stage.classList.toggle('is-register', esRegistro);
+      if (esRegistro) {
+        overlayTitle.textContent = 'Bienvenido de nuevo';
+        overlayDesc.textContent =
+          'Inicia sesión con tu cuenta para retomar el seguimiento de tu portafolio donde lo dejaste.';
+        overlayLabel.textContent = 'Iniciar sesión';
+        if (overlayBadgeText) overlayBadgeText.textContent = 'ACCESO · 02';
+        if (overlayFootLeft) overlayFootLeft.textContent = 'Registro rápido';
+        if (overlayFootRight) overlayFootRight.textContent = 'Sin complicaciones';
+      } else {
+        overlayTitle.textContent = '¿Nuevo aquí?';
+        overlayDesc.textContent =
+          'Crea tu cuenta en segundos y mantén tu portafolio organizado en un solo lugar.';
+        overlayLabel.textContent = 'Crear cuenta';
+        if (overlayBadgeText) overlayBadgeText.textContent = 'ACCESO · 01';
+        if (overlayFootLeft) overlayFootLeft.textContent = 'Sesión cifrada';
+        if (overlayFootRight) overlayFootRight.textContent = 'Orientación académica';
+      }
+    }
 
     function sincronizarOverlay() {
       const registroVisible = !document
         .getElementById('view-register')
         ?.classList.contains('hidden');
-      stage.classList.toggle('is-register', registroVisible);
-      if (registroVisible) {
-        overlayTitle.textContent = 'Bienvenido de nuevo';
-        overlayDesc.textContent =
-          'Inicia sesión para retomar el seguimiento de tu portafolio y sus alertas por tolerancia.';
-        overlayLabel.textContent = 'Iniciar sesión';
-      } else {
-        overlayTitle.textContent = '¿Nuevo aquí?';
-        overlayDesc.textContent =
-          'Crea tu cuenta en segundos para registrar tu portafolio y comparar tu rendimiento real.';
-        overlayLabel.textContent = 'Crear cuenta';
+      aplicarTextosOverlay(registroVisible);
+    }
+
+    function ejecutarCortina(irARegistro, accionCambio) {
+      if (sweeping) return;
+      if (reduceMotion || isMobile()) {
+        accionCambio();
+        aplicarTextosOverlay(irARegistro);
+        return;
       }
+
+      sweeping = true;
+      // Fase 1: el panel diagonal se expande cubriendo el 100% de la tarjeta
+      stage.classList.add('is-sweeping');
+
+      // Mitad del recorrido: intercambiar vista y lado bajo la cortina sólida
+      setTimeout(() => {
+        accionCambio();
+        aplicarTextosOverlay(irARegistro);
+
+        // Fase 2: un frame después se repliega al lado opuesto con ángulo invertido
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            stage.classList.remove('is-sweeping');
+          });
+        });
+      }, 420);
+
+      setTimeout(() => {
+        sweeping = false;
+      }, 880);
     }
 
     overlayBtn.addEventListener('click', () => {
@@ -200,14 +256,44 @@
       const destino = irARegistro
         ? document.querySelector('#view-login [data-go="register"]')
         : document.querySelector('#view-register [data-go="login"]');
-      if (destino) destino.click();
+      if (!destino) return;
+      ejecutarCortina(irARegistro, () => {
+        destino.dataset.curtainInternal = '1';
+        destino.click();
+        delete destino.dataset.curtainInternal;
+      });
     });
 
-    document.querySelectorAll('#authStage [data-go]').forEach((enlace) => {
-      enlace.addEventListener('click', () => setTimeout(sincronizarOverlay, 0));
+    // Interceptar en captura los enlaces "Crear cuenta" / "Iniciar sesión" para animar siempre con cortina
+    document.querySelectorAll('#authStage [data-go="register"], #authStage [data-go="login"]').forEach((enlace) => {
+      enlace.addEventListener(
+        'click',
+        (e) => {
+          if (enlace.dataset.curtainInternal === '1') return;
+          const irARegistro = enlace.dataset.go === 'register';
+          const desdeLogin = !document.getElementById('view-login')?.classList.contains('hidden');
+          const desdeRegistro = !document.getElementById('view-register')?.classList.contains('hidden');
+          const yaEsta = (irARegistro && desdeRegistro) || (!irARegistro && desdeLogin);
+          if (yaEsta) return;
+          if (!desdeLogin && !desdeRegistro) return;
+          if (reduceMotion || isMobile()) return;
+
+          e.preventDefault();
+          e.stopImmediatePropagation();
+          ejecutarCortina(irARegistro, () => {
+            enlace.dataset.curtainInternal = '1';
+            enlace.click();
+            delete enlace.dataset.curtainInternal;
+          });
+        },
+        true
+      );
     });
 
-    const observador = new MutationObserver(sincronizarOverlay);
+    // Respaldo para vistas verify / forgot / reset
+    const observador = new MutationObserver(() => {
+      if (!sweeping) sincronizarOverlay();
+    });
     document.querySelectorAll('#authStage .view').forEach((vista) => {
       observador.observe(vista, { attributes: true, attributeFilter: ['class'] });
     });

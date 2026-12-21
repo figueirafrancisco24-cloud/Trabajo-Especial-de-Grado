@@ -101,12 +101,41 @@
   animation: sendaGrow 650ms cubic-bezier(0.22, 1, 0.36, 1) 200ms both;
 }
 
-/* --- 6) Resumen: Noticias y Últimas 5 compras, una debajo de la otra --- */
+/* --- 6) Resumen limpio y ordenado ---
+   Se ocultan (sin borrar del HTML, para que app.js siga funcionando):
+   gráfica YTD, 4 cuadritos superiores y fila de KPIs.
+   Orden: Mi cuenta + Empresas líderes > Noticias > Últimas 5 compras > Sentimiento */
+#panel-resumen .st-head-metrics,
+#panel-resumen .st-chart-card,
+#panel-resumen .kpi-strip,
+#panel-resumen .st-bento-left {
+  display: none !important;
+}
+
+#panel-resumen .st-head {
+  margin-bottom: 18px !important;
+}
+
+#panel-resumen .st-bento {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) !important;
+  gap: 20px !important;
+  margin-bottom: 20px !important;
+}
+
+#panel-resumen #heroCard.st-right-stack {
+  display: grid !important;
+  grid-template-columns: minmax(280px, 1fr) minmax(0, 1.5fr) !important;
+  gap: 20px !important;
+  align-items: start !important;
+}
+
 #panel-resumen .resumen-bottom-grid,
 #panel-resumen .grid-2 {
   display: grid !important;
   grid-template-columns: minmax(0, 1fr) !important;
   gap: 20px !important;
+  align-items: start !important;
 }
 
 #panel-resumen .rl-right {
@@ -114,6 +143,12 @@
   flex-direction: column !important;
   gap: 20px !important;
   min-width: 0 !important;
+}
+
+@media (max-width: 900px) {
+  #panel-resumen #heroCard.st-right-stack {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
 }
 
 /* --- 7) Animación de letras (la crea senda-chart-motion.js) --- */

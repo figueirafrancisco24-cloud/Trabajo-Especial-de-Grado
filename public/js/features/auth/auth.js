@@ -1,8 +1,50 @@
 (() => {
   const $ = (id) => document.getElementById(id);
+  const stage = $('authStage');
+  const overlayTitle = $('overlayTitle');
+  const overlayDesc = $('overlayDesc');
+  const overlayBtnLabel = $('overlaySwitchLabel');
+  const overlayBtn = $('overlaySwitchBtn');
   const views = ['login', 'register', 'verify', 'forgot', 'reset'];
   const alertBox = $('alert');
-  const state = { correo: '', timers: {} };
+  const state = { correo: '', timers: {}, isSweeping: false };
+
+  function setOverlayContent(isRegister) {
+    if (!overlayTitle || !overlayDesc || !overlayBtnLabel) return;
+    if (isRegister) {
+      overlayTitle.textContent = '¿Ya tienes cuenta?';
+      overlayDesc.textContent = 'Inicia sesión para retomar el análisis y seguimiento de tu portafolio.';
+      overlayBtnLabel.textContent = 'Iniciar sesión';
+    } else {
+      overlayTitle.textContent = '¿Nuevo aquí?';
+      overlayDesc.textContent = 'Crea tu cuenta en segundos para registrar tu portafolio y comparar tu rendimiento real.';
+      overlayBtnLabel.textContent = 'Crear cuenta';
+    }
+  }
+
+  // Transición de cortina completa exacta al video LOGIN.mp4
+  function transitionTo(name) {
+    if (state.isSweeping) return;
+    const isReg = name === 'register';
+
+    if (stage && (name === 'login' || name === 'register')) {
+      state.isSweeping = true;
+      stage.classList.add('is-sweeping');
+
+      setTimeout(() => {
+        show(name);
+        stage.classList.toggle('is-register', isReg);
+        setOverlayContent(isReg);
+
+        setTimeout(() => {
+          stage.classList.remove('is-sweeping');
+          state.isSweeping = false;
+        }, 220);
+      }, 260);
+    } else {
+      show(name);
+    }
+  }
 
   function show(name) {
     views.forEach((v) => $('view-' + v).classList.toggle('hidden', v !== name));
@@ -10,7 +52,16 @@
     const first = $('view-' + name).querySelector('input');
     if (first) setTimeout(() => first.focus(), 30);
   }
-  function msg(text, type = 'error') { alertBox.textContent = text; alertBox.className = 'alert ' + type; }
+
+  function msg(text, type = 'error') {
+    alertBox.textContent = text;
+    alertBox.className = 'alert ' + type;
+    if (type === 'error') {
+      alertBox.classList.remove('shake');
+      void alertBox.offsetWidth;
+      alertBox.classList.add('shake');
+    }
+  }
   function clearAlert() { alertBox.className = 'alert hidden'; alertBox.textContent = ''; }
 
   async function api(path, body) {
@@ -25,7 +76,18 @@
     try { await fn(); } catch (e) { msg(e.message); } finally { btn.disabled = false; btn.textContent = label; }
   }
 
-  document.querySelectorAll('[data-go]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); show(a.dataset.go); }));
+  document.querySelectorAll('[data-go]').forEach((a) => a.addEventListener('click', (e) => {
+    e.preventDefault();
+    transitionTo(a.dataset.go);
+  }));
+
+  if (overlayBtn) {
+    overlayBtn.addEventListener('click', () => {
+      const isCurrentlyRegister = stage && stage.classList.contains('is-register');
+      transitionTo(isCurrentlyRegister ? 'login' : 'register');
+    });
+  }
+
   document.querySelectorAll('[data-eye]').forEach((b) => b.addEventListener('click', () => {
     const i = $(b.dataset.eye); const hide = i.type === 'text';
     i.type = hide ? 'password' : 'text'; b.textContent = hide ? 'Ver' : 'Ocultar';
@@ -137,5 +199,3 @@
   });
   if (new URLSearchParams(location.search).get('add') === '1') { msg('Estás agregando otra cuenta. Tu sesión actual seguirá activa.', 'ok'); }
 })();
-
-// SENDA_V1

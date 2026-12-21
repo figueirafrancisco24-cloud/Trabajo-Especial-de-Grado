@@ -6,23 +6,20 @@
   <title>Acceso · Senda</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Red+Hat+Display:wght@600;700;800&family=Red+Hat+Mono:wght@500;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Red+Hat+Display:wght@600;700&family=Red+Hat+Mono:wght@500;600&display=swap" rel="stylesheet" />
   <link rel="icon" type="image/png" href="/logo.png" />
-  <link rel="stylesheet" href="css/core/senda-tokens.css?v=2" />
   <link rel="stylesheet" href="css/views/auth.css" />
+  <link rel="stylesheet" href="css/views/auth-motion.css" />
   <link rel="stylesheet" href="css/core/senda-extra.css" />
+  <link rel="stylesheet" href="css/core/senda-tokens.css" />
+  <link rel="stylesheet" href="css/core/senda-motion.css" />
 </head>
 <body>
-  <div class="auth-bg-decor" aria-hidden="true">
-    <span class="auth-orb auth-orb-1"></span>
-    <span class="auth-orb auth-orb-2"></span>
-  </div>
-
   <div class="auth-page">
     <div class="auth-topbar">
       <a class="auth-brand" href="/login" aria-label="Senda">
         <span class="auth-brand-logo">
-          <img src="/logo.png" alt="Logo de Senda" width="30" height="30" />
+          <img src="/logo.png" alt="Logo de Senda" width="32" height="32" />
         </span>
         <div>
           <div class="auth-brand-name">Senda</div>
@@ -30,8 +27,8 @@
         </div>
       </a>
 
-      <button type="button" id="themeToggle" class="auth-theme-btn" aria-label="Cambiar a modo claro" title="Cambiar tema">
-        <span class="theme-ico-slot" data-theme-icon aria-hidden="true"></span>
+      <button type="button" id="themeToggle" class="auth-theme-btn" aria-label="Cambiar a modo claro">
+        <span data-theme-icon aria-hidden="true"></span>
         <span data-theme-label>Modo claro</span>
       </button>
     </div>
@@ -40,10 +37,9 @@
       <section class="auth-form-col" aria-label="Formulario de acceso">
         <div id="alert" class="alert hidden" role="alert"></div>
 
-        <!-- Vista: Iniciar sesión -->
         <form id="view-login" class="view" novalidate>
           <h1>Iniciar sesión</h1>
-          <p class="sub">Ingresa tus datos de cuenta para continuar.</p>
+          <p class="sub">Accede a tu panel de análisis y seguimiento de portafolio.</p>
 
           <label class="field" for="l-id">
             <span>Usuario o correo</span>
@@ -55,11 +51,8 @@
             </div>
           </label>
 
-          <div class="field">
-            <div class="field-head">
-              <label for="l-pw">Contraseña</label>
-              <a href="#" class="link forgot-link" data-go="forgot">¿Olvidaste tu contraseña?</a>
-            </div>
+          <label class="field" for="l-pw">
+            <span>Contraseña</span>
             <div class="pw input-wrap">
               <span class="input-ico" aria-hidden="true">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
@@ -67,6 +60,10 @@
               <input type="password" id="l-pw" autocomplete="current-password" placeholder="Ingresa tu contraseña" required />
               <button type="button" class="eye" data-eye="l-pw" aria-label="Mostrar contraseña">Ver</button>
             </div>
+          </label>
+
+          <div class="row-between">
+            <a href="#" class="link" data-go="forgot">¿Olvidaste tu contraseña?</a>
           </div>
 
           <label class="terms" for="l-terms">
@@ -74,18 +71,13 @@
             <span>He leído y acepto los <a href="/terminos.html" target="_blank" rel="noopener">términos y condiciones</a> y la <a href="/privacidad.html" target="_blank" rel="noopener">política de privacidad</a>.</span>
           </label>
 
-          <button class="btn" type="submit">
-            <span class="btn-label">Iniciar sesión</span>
-            <svg class="btn-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="13 6 19 12 13 18"/></svg>
-          </button>
-
+          <button class="btn" type="submit">Iniciar sesión</button>
           <p class="switch">¿No tienes cuenta? <a href="#" class="link" data-go="register">Crear cuenta</a></p>
         </form>
 
-        <!-- Vista: Crear cuenta -->
         <form id="view-register" class="view hidden" novalidate>
           <h1>Crear cuenta</h1>
-          <p class="sub">Crea tu cuenta en pocos pasos para verificar tu correo.</p>
+          <p class="sub">Te enviaremos un código de 6 dígitos para verificar tu correo.</p>
 
           <label class="field" for="r-user">
             <span>Usuario</span>
@@ -135,15 +127,10 @@
             <span>He leído y acepto los <a href="/terminos.html" target="_blank" rel="noopener">términos y condiciones</a> y la <a href="/privacidad.html" target="_blank" rel="noopener">política de privacidad</a>.</span>
           </label>
 
-          <button class="btn" type="submit">
-            <span class="btn-label">Crear cuenta</span>
-            <svg class="btn-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="13 6 19 12 13 18"/></svg>
-          </button>
-
+          <button class="btn" type="submit">Crear cuenta</button>
           <p class="switch">¿Ya tienes cuenta? <a href="#" class="link" data-go="login">Iniciar sesión</a></p>
         </form>
 
-        <!-- Vista: Verificar correo -->
         <form id="view-verify" class="view hidden" novalidate>
           <h1>Verifica tu correo</h1>
           <p class="sub">Ingresa el código de 6 dígitos enviado a <strong id="v-mail" class="mono"></strong>.</p>
@@ -155,14 +142,10 @@
             <input inputmode="numeric" maxlength="1" aria-label="Dígito 5" />
             <input inputmode="numeric" maxlength="1" aria-label="Dígito 6" />
           </div>
-          <button class="btn" type="submit">
-            <span class="btn-label">Verificar y entrar</span>
-            <svg class="btn-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="13 6 19 12 13 18"/></svg>
-          </button>
+          <button class="btn" type="submit">Verificar y entrar</button>
           <p class="switch"><button type="button" class="link-btn" id="v-resend">Reenviar código</button> · <a href="#" class="link" data-go="login">Volver</a></p>
         </form>
 
-        <!-- Vista: Recuperar contraseña -->
         <form id="view-forgot" class="view hidden" novalidate>
           <h1>Recuperar contraseña</h1>
           <p class="sub">Escribe tu correo y te enviaremos un código de 6 dígitos.</p>
@@ -175,14 +158,10 @@
               <input type="email" id="f-mail" inputmode="email" autocomplete="email" placeholder="correo@ejemplo.com" required />
             </div>
           </label>
-          <button class="btn" type="submit">
-            <span class="btn-label">Enviar código</span>
-            <svg class="btn-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="13 6 19 12 13 18"/></svg>
-          </button>
+          <button class="btn" type="submit">Enviar código</button>
           <p class="switch"><a href="#" class="link" data-go="login">Volver a iniciar sesión</a></p>
         </form>
 
-        <!-- Vista: Nueva contraseña -->
         <form id="view-reset" class="view hidden" novalidate>
           <h1>Nueva contraseña</h1>
           <p class="sub">Código enviado a <strong id="x-mail" class="mono"></strong>.</p>
@@ -213,40 +192,30 @@
               <input type="password" id="x-pw2" autocomplete="new-password" placeholder="Repite tu contraseña" required />
             </div>
           </label>
-          <button class="btn" type="submit">
-            <span class="btn-label">Cambiar contraseña</span>
-            <svg class="btn-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="13 6 19 12 13 18"/></svg>
-          </button>
+          <button class="btn" type="submit">Cambiar contraseña</button>
           <p class="switch"><button type="button" class="link-btn" id="x-resend">Reenviar código</button> · <a href="#" class="link" data-go="login">Cancelar</a></p>
         </form>
       </section>
 
-      <!-- Panel diagonal animado idéntico a LOGIN.mp4 (cortina que barre la tarjeta) -->
       <aside id="overlayPanel" class="overlay-panel" aria-hidden="true">
         <div class="overlay-inner">
-          <div class="overlay-badge" id="overlayBadge">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 22 12 12 22 2 12 12 2"/></svg>
-            <span id="overlayBadgeText">ACCESO · 01</span>
-          </div>
+          <span class="overlay-badge">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 4v5c0 5-3.4 8.2-8 9-4.6-.8-8-4-8-9V7l8-4z"/></svg>
+            Acceso seguro
+          </span>
 
           <div class="overlay-copy">
             <h2 id="overlayTitle">¿Nuevo aquí?</h2>
-            <p id="overlayDesc">Crea tu cuenta en segundos y mantén tu portafolio organizado en un solo lugar.</p>
+            <p id="overlayDesc">Crea tu cuenta en segundos para registrar tu portafolio y comparar tu rendimiento real.</p>
             <button type="button" id="overlaySwitchBtn" class="overlay-btn">
-              <span class="overlay-btn-arrow arrow-left" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="11 18 5 12 11 6"/></svg>
-              </span>
               <span id="overlaySwitchLabel">Crear cuenta</span>
-              <span class="overlay-btn-arrow arrow-right" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="13 6 19 12 13 18"/></svg>
-              </span>
             </button>
           </div>
 
           <div class="overlay-foot">
-            <span id="overlayFootLeft">Sesión cifrada</span>
+            <span>Sesión cifrada</span>
             <span>·</span>
-            <span id="overlayFootRight">Orientación académica</span>
+            <span>Orientación académica</span>
           </div>
         </div>
       </aside>
@@ -258,6 +227,7 @@
     </footer>
   </div>
 
+  <script src="js/core/senda-motion.js"></script>
   <script src="js/core/senda-ui.js"></script>
   <script src="js/features/auth/auth.js"></script>
   <script src="js/core/senda-a11y.js"></script>

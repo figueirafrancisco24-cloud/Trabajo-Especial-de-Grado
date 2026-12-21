@@ -1,0 +1,142 @@
+/* ==========================================================================
+   Senda · Animaciones de Dashboard (dashboard.mp4) y Micro-interacciones
+   - Entrada escalonada de tarjetas al alternar pestañas
+   - Micro-elevación (hover: translateY -2px) y borde primario
+   - Dibujado progresivo de gráficas (sendaWipe 1100ms)
+   - Llenado animado de barras de progreso y peso
+   - Transición suave al alternar tema claro/oscuro
+   ========================================================================== */
+
+@keyframes sendaUp {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes sendaGrow {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+@keyframes sendaWipe {
+  from { clip-path: inset(0 100% 0 0); }
+  to { clip-path: inset(0 0 0 0); }
+}
+
+@keyframes sendaSpin {
+  from { transform: rotate(-90deg) scale(0.6); opacity: 0; }
+  to { transform: rotate(0) scale(1); opacity: 1; }
+}
+
+/* 1) Entrada escalonada de tarjetas en la vista activa (380ms, 40ms → 280ms) */
+.tab-panel.active,
+#panelConfig:not([hidden]) {
+  animation: none;
+}
+
+.tab-panel.active > *,
+#panelConfig:not([hidden]) > * {
+  animation: sendaUp 380ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+
+.tab-panel.active > *:nth-child(1), #panelConfig:not([hidden]) > *:nth-child(1) { animation-delay: 40ms; }
+.tab-panel.active > *:nth-child(2), #panelConfig:not([hidden]) > *:nth-child(2) { animation-delay: 100ms; }
+.tab-panel.active > *:nth-child(3), #panelConfig:not([hidden]) > *:nth-child(3) { animation-delay: 160ms; }
+.tab-panel.active > *:nth-child(4), #panelConfig:not([hidden]) > *:nth-child(4) { animation-delay: 220ms; }
+.tab-panel.active > *:nth-child(n+5), #panelConfig:not([hidden]) > *:nth-child(n+5) { animation-delay: 280ms; }
+
+/* 2) Listas y rejillas entran en cascada */
+.leaders-list > *, .hero-tiles > *, .kpi-strip > *, .signal-list > *, .news-grid > *, .nf-list > *,
+.nc-grid > *, .ai-grid > *, .vp-tiles > *, .vp-resumen > *, .cfg-grid > *, .cfg-card > .cfg-row,
+.st-head-metrics > *, .st-bento-left > *, .st-bento-right > * {
+  animation: sendaUp 380ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+
+:is(.leaders-list, .hero-tiles, .kpi-strip, .signal-list, .news-grid, .nf-list, .nc-grid, .ai-grid, .vp-tiles, .vp-resumen, .cfg-grid, .st-head-metrics) > *:nth-child(1) { animation-delay: 80ms; }
+:is(.leaders-list, .hero-tiles, .kpi-strip, .signal-list, .news-grid, .nf-list, .nc-grid, .ai-grid, .vp-tiles, .vp-resumen, .cfg-grid, .st-head-metrics) > *:nth-child(2) { animation-delay: 130ms; }
+:is(.leaders-list, .hero-tiles, .kpi-strip, .signal-list, .news-grid, .nf-list, .nc-grid, .ai-grid, .vp-tiles, .vp-resumen, .cfg-grid, .st-head-metrics) > *:nth-child(3) { animation-delay: 180ms; }
+:is(.leaders-list, .hero-tiles, .kpi-strip, .signal-list, .news-grid, .nf-list, .nc-grid, .ai-grid, .vp-tiles, .vp-resumen, .cfg-grid, .st-head-metrics) > *:nth-child(4) { animation-delay: 230ms; }
+:is(.leaders-list, .hero-tiles, .kpi-strip, .signal-list, .news-grid, .nf-list, .nc-grid, .ai-grid, .vp-tiles, .vp-resumen, .cfg-grid, .st-head-metrics) > *:nth-child(5) { animation-delay: 280ms; }
+:is(.leaders-list, .hero-tiles, .kpi-strip, .signal-list, .news-grid, .nf-list, .nc-grid, .ai-grid, .vp-tiles, .vp-resumen, .cfg-grid, .st-head-metrics) > *:nth-child(6) { animation-delay: 330ms; }
+:is(.leaders-list, .hero-tiles, .kpi-strip, .signal-list, .news-grid, .nf-list, .nc-grid, .ai-grid, .vp-tiles, .vp-resumen, .cfg-grid, .st-head-metrics) > *:nth-child(n+7) { animation-delay: 380ms; }
+
+/* 3) Elevación suave y resplandor al pasar el cursor (translateY -2px) */
+.card, .kpi, .hero-tile, .leader, .news-card, .nf-item, .nc-item, .ai-item, .vp-tile, .fx-card, .cp-card, .pt-card, .tec-card, .ac-card, .icon-btn, .st-metric-pill, .st-chart-card {
+  transition:
+    transform 160ms cubic-bezier(0.2, 0, 0, 1),
+    border-color 160ms cubic-bezier(0.2, 0, 0, 1),
+    background-color 240ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 200ms cubic-bezier(0.16, 1, 0.3, 1),
+    color 160ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+@media (hover: hover) {
+  .card:hover, .kpi:hover, .hero-tile:hover, .leader:hover, .news-card:hover, .nf-item:hover,
+  .nc-item:hover, .ai-item:hover, .vp-tile:hover, .fx-card:hover, .cp-card:hover, .pt-card:hover,
+  .tec-card:hover, .ac-card:hover, .st-metric-pill:hover, .st-chart-card:hover {
+    transform: translateY(-2px);
+  }
+  .kpi:hover, .hero-tile:hover, .leader:hover, .news-card:hover, .st-metric-pill:hover {
+    border-color: var(--primary) !important;
+  }
+  .icon-btn:hover {
+    transform: translateY(-2px);
+  }
+  .btn-portfolio:hover, .cp-btn-primary:hover:not(:disabled), .ge-btn:hover, .cfg-btn-primary:hover {
+    transform: translateY(-2px);
+  }
+}
+
+.btn-portfolio:active, .cp-btn-primary:active, .ge-btn:active, .cfg-btn-primary:active, .icon-btn:active {
+  transform: translateY(0);
+}
+
+/* 4) Gráficas: trazado progresivo de izquierda a derecha (dashboard.mp4) */
+.chart-wrap canvas, .card canvas, .pt-canvas canvas, .tec-canvas canvas, .st-chart-canvas-wrap canvas {
+  animation: sendaWipe 1100ms cubic-bezier(0.22, 1, 0.36, 1) 180ms backwards;
+}
+
+/* 5) Barras de peso y progreso: llenado animado de izq a der */
+.weight-fill, .bar-fill {
+  transform-origin: left center;
+  animation: sendaGrow 720ms cubic-bezier(0.22, 1, 0.36, 1) 300ms both;
+}
+
+/* 6) Transición de tema suave */
+html.senda-theming,
+html.senda-theming *,
+html.senda-theming *::before,
+html.senda-theming *::after {
+  transition: background-color 320ms cubic-bezier(0.16, 1, 0.3, 1),
+              color 320ms cubic-bezier(0.16, 1, 0.3, 1),
+              border-color 320ms cubic-bezier(0.16, 1, 0.3, 1),
+              fill 320ms cubic-bezier(0.16, 1, 0.3, 1),
+              stroke 320ms cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+
+html.senda-theming [data-theme-icon] svg {
+  animation: sendaSpin 450ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tab-panel.active > *, #panelConfig:not([hidden]) > *,
+  .leaders-list > *, .hero-tiles > *, .kpi-strip > *, .signal-list > *, .news-grid > *, .nf-list > *,
+  .nc-grid > *, .ai-grid > *, .vp-tiles > *, .vp-resumen > *, .cfg-grid > *, .cfg-card > .cfg-row,
+  .chart-wrap canvas, .card canvas, .pt-canvas canvas, .tec-canvas canvas, .st-chart-canvas-wrap canvas,
+  .weight-fill, .bar-fill, html.senda-theming [data-theme-icon] svg {
+    animation: none !important;
+  }
+  .card:hover, .kpi:hover, .hero-tile:hover, .leader:hover, .news-card:hover, .nf-item:hover,
+  .nc-item:hover, .ai-item:hover, .vp-tile:hover, .btn-portfolio:hover, .icon-btn:hover,
+  .st-metric-pill:hover, .st-chart-card:hover {
+    transform: none !important;
+  }
+  html.senda-theming, html.senda-theming * {
+    transition: none !important;
+  }
+}

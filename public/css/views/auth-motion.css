@@ -1,122 +1,23 @@
-/* ==========================================================================
-   Senda · Animaciones exactas del video LOGIN.mp4
-   - Barrido de cortina completa que tapa toda la tarjeta en la transición
-   - Inversión de clip-path diagonal al alternar entre Login y Register
-   - Entrada escalonada de inputs
-   - Desplazamiento de flecha en hover y destello en botones
-   - Sacudida en alertas y validación de error
-   ========================================================================== */
-
-/* Columna de formulario con transición fluida */
-.auth-form-col {
-  transition: opacity 220ms ease, transform 260ms cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.auth-stage.is-sweeping .auth-form-col {
-  opacity: 0;
-  transform: scale(0.96);
-}
-
-/* Panel diagonal de cortina animada (LOGIN.mp4) */
+/* Senda · Transición de cortina rápida e instantánea (LOGIN.mp4) */
 .overlay-panel {
   transition:
-    left 420ms cubic-bezier(0.65, 0, 0.35, 1),
-    right 420ms cubic-bezier(0.65, 0, 0.35, 1),
-    clip-path 420ms cubic-bezier(0.65, 0, 0.35, 1);
+    left 280ms cubic-bezier(0.22, 1, 0.36, 1),
+    right 280ms cubic-bezier(0.22, 1, 0.36, 1),
+    clip-path 280ms cubic-bezier(0.22, 1, 0.36, 1) !important;
 }
 
-/* FASE 1 DE BARRIDO: Se expande al 100% de la tarjeta */
+.auth-form-col {
+  transition: opacity 160ms ease, transform 180ms ease !important;
+}
+
 .auth-stage.is-sweeping .overlay-panel {
   left: 0 !important;
   right: 0 !important;
   clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%) !important;
 }
 
-/* FASE 2: Modo registro (se ancla a la izquierda con diagonal invertida) */
 .auth-stage.is-register .overlay-panel {
-  left: 0;
-  right: 50%;
-  clip-path: polygon(0 0, 100% 0, 87% 100%, 0% 100%);
-}
-
-.overlay-inner {
-  transition: opacity 220ms ease, transform 260ms cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.auth-stage.is-sweeping .overlay-inner {
-  opacity: 0;
-  transform: scale(0.95);
-}
-
-/* Entrada escalonada de inputs */
-.view:not(.hidden) > * {
-  animation: authFieldRise 420ms cubic-bezier(0.16, 1, 0.3, 1) both;
-}
-
-.view:not(.hidden) > *:nth-child(1) { animation-delay: 30ms; }
-.view:not(.hidden) > *:nth-child(2) { animation-delay: 70ms; }
-.view:not(.hidden) > *:nth-child(3) { animation-delay: 110ms; }
-.view:not(.hidden) > *:nth-child(4) { animation-delay: 150ms; }
-.view:not(.hidden) > *:nth-child(5) { animation-delay: 190ms; }
-.view:not(.hidden) > *:nth-child(6) { animation-delay: 230ms; }
-.view:not(.hidden) > *:nth-child(7) { animation-delay: 270ms; }
-.view:not(.hidden) > *:nth-child(8) { animation-delay: 310ms; }
-
-@keyframes authFieldRise {
-  from {
-    opacity: 0;
-    transform: translateY(12px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-/* Flecha y brillo en botón principal (LOGIN.mp4) */
-.btn {
-  position: relative;
-  overflow: hidden;
-}
-
-.btn::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(110deg, transparent 25%, rgba(255, 255, 255, 0.24) 50%, transparent 75%);
-  transform: translateX(-110%);
-  transition: transform 600ms ease;
-  pointer-events: none;
-}
-
-.btn:hover:not(:disabled)::after {
-  transform: translateX(110%);
-}
-
-.btn:hover:not(:disabled) {
-  transform: translateY(-2px);
-}
-
-/* Sacudida en error de validación */
-.alert.error,
-.auth-stage input.invalid {
-  animation: authShake 360ms ease both;
-}
-
-@keyframes authShake {
-  0%, 100% { transform: translateX(0); }
-  20% { transform: translateX(-6px); }
-  45% { transform: translateX(5px); }
-  70% { transform: translateX(-3px); }
-  88% { transform: translateX(2px); }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .view:not(.hidden) > *,
-  .overlay-panel,
-  .overlay-inner,
-  .auth-form-col {
-    animation: none !important;
-    transition: none !important;
-  }
+  left: 0 !important;
+  right: 50% !important;
+  clip-path: polygon(0 0, 100% 0, 87% 100%, 0% 100%) !important;
 }

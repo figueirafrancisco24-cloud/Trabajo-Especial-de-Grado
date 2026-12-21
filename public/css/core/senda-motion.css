@@ -1,13 +1,6 @@
-/* ==========================================================================
-   Senda · Animaciones de Dashboard (dashboard.mp4)
-   1. Glassmorphism cerámico (backdrop-filter: blur, bordes con brillo translúcido)
-   2. Transición fluida de tabs en cascada rápida
-   3. Micro-interacción hover con elevación -3px y sombra de cristal
-   4. Trazado de gráficas progresivo
-   5. Llenado animado de barras de progreso
-   ========================================================================== */
+/* Senda · Animaciones de Dashboard (dashboard.mp4) */
 
-/* --- 1) Estilo Vidrio Cerámico (Glassmorphism oscuro y claro) --- */
+/* --- 1) Vidrio cerámico --- */
 .card,
 .kpi,
 .hero-tile,
@@ -45,7 +38,7 @@
               inset 0 1px 0 0 rgba(255, 255, 255, 0.8) !important;
 }
 
-/* --- 2) Hover Vidrio Cerámico (-3px + brillo sutil) --- */
+/* --- 2) Hover --- */
 @media (hover: hover) {
   :is(.card, .kpi, .hero-tile, .leader, .news-card, .st-metric-pill, .st-chart-card, .cfg-card):hover {
     transform: translateY(-3px) !important;
@@ -56,16 +49,10 @@
   }
 }
 
-/* --- 3) Entrada escalonada de pestañas (Resumen, Técnico, Noticias, Portafolio) --- */
+/* --- 3) Entrada en cascada --- */
 @keyframes dashCascade {
-  from {
-    opacity: 0;
-    transform: translateY(16px) scale(0.985);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
+  from { opacity: 0; transform: translateY(16px) scale(0.985); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
 }
 
 .tab-panel.active > *,
@@ -79,19 +66,21 @@
 .tab-panel.active > *:nth-child(4) { animation-delay: 180ms; }
 .tab-panel.active > *:nth-child(n+5) { animation-delay: 230ms; }
 
-/* Cascada interna en listas */
 .leaders-list > *, .hero-tiles > *, .kpi-strip > *, .signal-list > *, .news-grid > *,
-.st-head-metrics > *, .st-bento-left > *, .st-bento-right > * {
-  animation: dashCascade 300ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
+.st-head-metrics > *, .st-bento-left > *, .st-bento-right > *,
+.nf-list > *, .nc-grid > *, #ncSecciones > *, .nc-chips > *, .nf-filters > *, .rl-list > *, .pt-rows > * {
+  animation: dashCascade 360ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
 }
 
-:is(.leaders-list, .hero-tiles, .kpi-strip, .signal-list, .news-grid, .st-head-metrics) > *:nth-child(1) { animation-delay: 50ms; }
-:is(.leaders-list, .hero-tiles, .kpi-strip, .signal-list, .news-grid, .st-head-metrics) > *:nth-child(2) { animation-delay: 90ms; }
-:is(.leaders-list, .hero-tiles, .kpi-strip, .signal-list, .news-grid, .st-head-metrics) > *:nth-child(3) { animation-delay: 130ms; }
-:is(.leaders-list, .hero-tiles, .kpi-strip, .signal-list, .news-grid, .st-head-metrics) > *:nth-child(4) { animation-delay: 170ms; }
-:is(.leaders-list, .hero-tiles, .kpi-strip, .signal-list, .news-grid, .st-head-metrics) > *:nth-child(n+5) { animation-delay: 210ms; }
+:is(.leaders-list, .hero-tiles, .kpi-strip, .signal-list, .news-grid, .st-head-metrics, .nf-list, .nc-grid, #ncSecciones, .nc-chips, .nf-filters, .rl-list, .pt-rows) > *:nth-child(1) { animation-delay: 40ms; }
+:is(.leaders-list, .hero-tiles, .kpi-strip, .signal-list, .news-grid, .st-head-metrics, .nf-list, .nc-grid, #ncSecciones, .nc-chips, .nf-filters, .rl-list, .pt-rows) > *:nth-child(2) { animation-delay: 85ms; }
+:is(.leaders-list, .hero-tiles, .kpi-strip, .signal-list, .news-grid, .st-head-metrics, .nf-list, .nc-grid, #ncSecciones, .nc-chips, .nf-filters, .rl-list, .pt-rows) > *:nth-child(3) { animation-delay: 130ms; }
+:is(.leaders-list, .hero-tiles, .kpi-strip, .signal-list, .news-grid, .st-head-metrics, .nf-list, .nc-grid, #ncSecciones, .nc-chips, .nf-filters, .rl-list, .pt-rows) > *:nth-child(4) { animation-delay: 175ms; }
+:is(.leaders-list, .hero-tiles, .kpi-strip, .signal-list, .news-grid, .st-head-metrics, .nf-list, .nc-grid, #ncSecciones, .nc-chips, .nf-filters, .rl-list, .pt-rows) > *:nth-child(5) { animation-delay: 220ms; }
+:is(.leaders-list, .hero-tiles, .kpi-strip, .signal-list, .news-grid, .st-head-metrics, .nf-list, .nc-grid, #ncSecciones, .nc-chips, .nf-filters, .rl-list, .pt-rows) > *:nth-child(6) { animation-delay: 265ms; }
+:is(.leaders-list, .hero-tiles, .kpi-strip, .signal-list, .news-grid, .st-head-metrics, .nf-list, .nc-grid, #ncSecciones, .nc-chips, .nf-filters, .rl-list, .pt-rows) > *:nth-child(n+7) { animation-delay: 310ms; }
 
-/* --- 4) Trazado progresivo de gráficas --- */
+/* --- 4) Trazado de gráficas --- */
 @keyframes sendaWipe {
   from { clip-path: inset(0 100% 0 0); }
   to { clip-path: inset(0 0 0 0); }
@@ -112,14 +101,50 @@
   animation: sendaGrow 650ms cubic-bezier(0.22, 1, 0.36, 1) 200ms both;
 }
 
-/* Respetar accesibilidad */
+/* --- 6) Resumen: Noticias y Últimas 5 compras, una debajo de la otra --- */
+#panel-resumen .resumen-bottom-grid,
+#panel-resumen .grid-2 {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) !important;
+  gap: 20px !important;
+}
+
+#panel-resumen .rl-right {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 20px !important;
+  min-width: 0 !important;
+}
+
+/* --- 7) Animación de letras (la crea senda-chart-motion.js) --- */
+@keyframes sxChar {
+  from { opacity: 0; transform: translateY(9px); filter: blur(3px); }
+  to { opacity: 1; transform: translateY(0); filter: blur(0); }
+}
+
+.sx-w { display: inline-block; white-space: nowrap; }
+
+.sx-c {
+  display: inline-block;
+  animation: sxChar 420ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  animation-delay: calc(var(--sx-b, 0ms) + var(--sx-i, 0) * var(--sx-s, 14ms));
+}
+
+/* Gráficos de Portafolio */
+.pt-informe, .pt-main > .pt-card, .pt-two > .pt-card {
+  animation: dashCascade 380ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+.pt-two > .pt-card:nth-child(2) { animation-delay: 90ms; }
+.pt-informe { animation-delay: 140ms; }
+
 @media (prefers-reduced-motion: reduce) {
   .tab-panel.active > *,
   .chart-wrap canvas,
-  .weight-fill {
+  .pt-canvas canvas,
+  .weight-fill,
+  .sx-c,
+  .nf-list > *, .nc-grid > *, .rl-list > *, .pt-rows > * {
     animation: none !important;
   }
-  .card:hover {
-    transform: none !important;
-  }
+  .card:hover { transform: none !important; }
 }

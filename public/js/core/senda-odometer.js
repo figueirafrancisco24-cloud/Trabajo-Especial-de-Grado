@@ -1,71 +1,95 @@
-/* Senda · Contador animado de métricas (dashboard.mp4 - Odometer effect) */
+/* Senda · contador animado: lee el valor real que muestra la página y lo anima de 0 al valor */
 (function () {
   'use strict';
+  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
-  function animateNumber(element, target, prefix, suffix, decimals, duration) {
-    var start = 0;
-    var startTime = null;
-    prefix = prefix || '';
-    suffix = suffix || '';
-    decimals = decimals != null ? decimals : 2;
-    duration = duration || 850;
+  var SEL = '#price, #ytd, #rsi, #weight, #resumenPriceBig, #kpi-pe, #kpi-eps, #kpi-mcap, #kpi-gm, #kpi-om, #kpi-fcf, #kpi-bb, #kpi-relv, .rl-costo';
 
-    function step(timestamp) {
-      if (!startTime) startTime = timestamp;
-      var progress = Math.min((timestamp - startTime) / duration, 1);
-      // Curva de desaceleración suave (ease-out-quart)
-      var ease = 1 - Math.pow(1 - progress, 4);
-      var current = start + (target - start) * ease;
+  function parse(s) {
+    var m = s.match(/^(\D*?)([+\-\u2212]?)(\d[\d.,]*)([\s\S]*)$/);
+    if (!m) return null;
+    var d = m[3];
+    var lastDot = d.lastIndexOf('.');
+    var lastCom = d.lastIndexOf(',');
+    var idx = Math.max(lastDot, lastCom);
+    var isDec = false, after = 0, value;
+    if (idx > -1) {
+      var ch = d.charAt(idx);
+      var count = d.split(ch).length - 1;
+      after = d.length - idx - 1;
+      isDec = count === 1 && ((lastDot > -1 && lastCom > -1) || after !== 3);
+    }
+    if (isDec) value = parseFloat(d.slice(0, idx).replace(/[.,]/g, '') + '.' + d.slice(idx + 1));
+    else value = parseFloat(d.replace(/[.,]/g, ''));
+    if (!isFinite(value)) return null;
+    var decimals = isDec ? after : 0;
+    var comma = isDec ? d.charAt(idx) === ',' : d.indexOf('.') > -1;
+    var grouped = isDec ? /[.,]/.test(d.slice(0, idx)) : /[.,]/.test(d);
+    return { prefix: m[1] + m[2], suffix: m[4], value: value, decimals: decimals, locale: comma ? 'es-VE' : 'en-US', grouped: grouped };
+  }
 
-      element.textContent = prefix + current.toLocaleString('en-US', {
-        minimumFractionDigits: decimals,
-        maximumFractionDigits: decimals
-      }) + suffix;
-
-      if (progress < 1) {
-        window.requestAnimationFrame(step);
+  function run(el, finalText, p) {
+    el.dataset.sxBusy = '1';
+    var start = null, dur = 800;
+    function frame(ts) {
+      if (start === null) start = ts;
+      var t = Math.min((ts - start) / dur, 1);
+      var e = 1 - Math.pow(1 - t, 4);
+      if (t < 1) {
+        el.textContent = p.prefix + (p.value * e).toLocaleString(p.locale, { minimumFractionDigits: p.decimals, maximumFractionDigits: p.decimals, useGrouping: p.grouped }) + p.suffix;
+        window.requestAnimationFrame(frame);
+      } else {
+        el.textContent = finalText;
+        el.dataset.sxFinal = finalText;
+        delete el.dataset.sxBusy;
       }
     }
-    window.requestAnimationFrame(step);
+    window.requestAnimationFrame(frame);
   }
 
-  function runCounters() {
-    var price = document.getElementById('price');
-    var ytd = document.getElementById('ytd');
-    var rsi = document.getElementById('rsi');
-    var weight = document.getElementById('weight');
-    var priceBig = document.getElementById('resumenPriceBig');
-
-    if (price) animateNumber(price, 308.82, '$', '', 2, 900);
-    if (priceBig) animateNumber(priceBig, 308.82, '$', '', 2, 900);
-    if (ytd) animateNumber(ytd, 13.95, '+', '%', 2, 850);
-    if (rsi) animateNumber(rsi, 78.4, '', '', 1, 800);
-    if (weight) animateNumber(weight, 4.34, '', '%', 2, 850);
-
-    // KPIs inferiores
-    var pe = document.getElementById('kpi-pe');
-    var eps = document.getElementById('kpi-eps');
-    var mcap = document.getElementById('kpi-mcap');
-    var gm = document.getElementById('kpi-gm');
-    var om = document.getElementById('kpi-om');
-    var fcf = document.getElementById('kpi-fcf');
-
-    if (pe) animateNumber(pe, 34.2, '', 'x', 1, 750);
-    if (eps) animateNumber(eps, 9.12, '$', '', 2, 750);
-    if (mcap) animateNumber(mcap, 4.54, '$', 'T', 2, 850);
-    if (gm) animateNumber(gm, 46.2, '', '%', 1, 800);
-    if (om) animateNumber(om, 31.8, '', '%', 1, 800);
-    if (fcf) animateNumber(fcf, 108.5, '$', 'B', 1, 900);
+  function handle(el) {
+    if (!el || el.dataset.sxBusy) return;
+    var txt = (el.textContent || '').trim();
+    if (!txt || txt === el.dataset.sxFinal) return;
+    var p = parse(txt);
+    if (!p) return;
+    el.dataset.sxFinal = txt;
+    run(el, txt, p);
   }
 
-  // Ejecutar al cargar la vista y cuando se alterne a Resumen
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', function () { setTimeout(runCounters, 140); });
-  } else {
-    setTimeout(runCounters, 140);
+  function replay(scope) {
+    (scope || document).querySelectorAll(SEL).forEach(function (el) {
+      var f = el.dataset.sxFinal;
+      if (!f || el.dataset.sxBusy) return;
+      var p = parse(f);
+      if (p && el.offsetParent !== null) run(el, f, p);
+    });
   }
 
-  document.querySelectorAll('.tab[data-tab="resumen"]').forEach(function (tab) {
-    tab.addEventListener('click', function () { setTimeout(runCounters, 60); });
+  var pending = false, nodes = [];
+  function flush() {
+    pending = false;
+    var list = nodes; nodes = [];
+    list.forEach(function (n) {
+      var el = n.nodeType === 1 ? n : n.parentElement;
+      if (!el) return;
+      if (el.matches && el.matches(SEL)) handle(el);
+      else if (el.closest && el.closest(SEL)) handle(el.closest(SEL));
+      else if (el.querySelectorAll) el.querySelectorAll(SEL).forEach(handle);
+    });
+  }
+
+  new MutationObserver(function (muts) {
+    muts.forEach(function (m) {
+      nodes.push(m.target);
+      m.addedNodes.forEach(function (a) { nodes.push(a); });
+    });
+    if (!pending) { pending = true; window.requestAnimationFrame(flush); }
+  }).observe(document.body, { childList: true, characterData: true, subtree: true });
+
+  document.querySelectorAll('.tab[data-tab="resumen"]').forEach(function (t) {
+    t.addEventListener('click', function () { setTimeout(function () { replay(document.getElementById('panel-resumen')); }, 120); });
   });
+
+  document.querySelectorAll(SEL).forEach(handle);
 })();

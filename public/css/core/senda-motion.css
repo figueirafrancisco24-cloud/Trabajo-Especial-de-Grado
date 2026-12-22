@@ -1,11 +1,8 @@
-/* Senda · Animaciones de Dashboard (dashboard.mp4) */
+/* Senda · Animaciones y vidrio (dashboard.mp4) */
 
-/* --- 1) Vidrio cerámico --- */
+/* --- 1) Vidrio translucido: recuadros grandes --- */
 .card,
 .kpi,
-.hero-tile,
-.leader,
-.news-card,
 .st-metric-pill,
 .st-chart-card,
 .cfg-card,
@@ -16,13 +13,21 @@
 .cp-card,
 .pt-card,
 .tec-card,
-.ac-card {
-  background: rgba(13, 27, 42, 0.65) !important;
-  backdrop-filter: blur(16px) saturate(180%) !important;
-  -webkit-backdrop-filter: blur(16px) saturate(180%) !important;
-  border: 1px solid rgba(255, 255, 255, 0.08) !important;
-  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37),
-              inset 0 1px 0 0 rgba(255, 255, 255, 0.12) !important;
+.ac-card,
+.hero-user,
+.hero-leaders,
+.sent-card,
+.nc-head,
+.nc-seccion,
+.pt-informe {
+  background-color: rgba(13, 27, 42, 0.38) !important;
+  background-image: linear-gradient(135deg, rgba(255, 255, 255, 0.09) 0%, rgba(255, 255, 255, 0.02) 45%, rgba(255, 255, 255, 0.04) 100%) !important;
+  backdrop-filter: blur(18px) saturate(170%) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(170%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  box-shadow: 0 10px 34px rgba(0, 0, 0, 0.32),
+              inset 0 1px 0 rgba(255, 255, 255, 0.2),
+              inset 0 0 0 1px rgba(255, 255, 255, 0.03) !important;
   border-radius: var(--radius-lg) !important;
   transition:
     transform 180ms cubic-bezier(0.2, 0, 0, 1),
@@ -31,21 +36,48 @@
     background-color 220ms ease !important;
 }
 
-:root:not(.dark) :is(.card, .kpi, .hero-tile, .leader, .news-card, .st-metric-pill, .st-chart-card, .cfg-card, .cfg-identity, .cfg-actions-card) {
-  background: rgba(255, 255, 255, 0.72) !important;
-  border: 1px solid rgba(255, 255, 255, 0.6) !important;
-  box-shadow: 0 8px 24px 0 rgba(15, 39, 60, 0.08),
-              inset 0 1px 0 0 rgba(255, 255, 255, 0.8) !important;
+/* --- 1b) Vidrio translucido: filas y piezas internas --- */
+.hero-tile,
+.leader,
+.news-card,
+.rl-row,
+.nf-item,
+.nc-item,
+.fx-row,
+.nf-skel {
+  background-color: rgba(255, 255, 255, 0.05) !important;
+  background-image: linear-gradient(135deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0.01)) !important;
+  backdrop-filter: blur(10px) saturate(160%) !important;
+  -webkit-backdrop-filter: blur(10px) saturate(160%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.11) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14) !important;
+  transition:
+    transform 180ms cubic-bezier(0.2, 0, 0, 1),
+    border-color 180ms cubic-bezier(0.2, 0, 0, 1),
+    background-color 220ms ease !important;
+}
+
+:root:not(.dark) :is(.card, .kpi, .st-metric-pill, .st-chart-card, .cfg-card, .cfg-identity, .cfg-actions-card, .fx-card, .vp-tile, .cp-card, .pt-card, .tec-card, .ac-card, .hero-user, .hero-leaders, .sent-card, .nc-head, .nc-seccion, .pt-informe) {
+  background-color: rgba(255, 255, 255, 0.5) !important;
+  background-image: linear-gradient(135deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0.12)) !important;
+  border: 1px solid rgba(255, 255, 255, 0.7) !important;
+  box-shadow: 0 8px 26px rgba(15, 39, 60, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.9) !important;
+}
+
+:root:not(.dark) :is(.hero-tile, .leader, .news-card, .rl-row, .nf-item, .nc-item, .fx-row, .nf-skel) {
+  background-color: rgba(255, 255, 255, 0.38) !important;
+  background-image: none !important;
+  border: 1px solid rgba(255, 255, 255, 0.7) !important;
 }
 
 /* --- 2) Hover --- */
 @media (hover: hover) {
-  :is(.card, .kpi, .hero-tile, .leader, .news-card, .st-metric-pill, .st-chart-card, .cfg-card):hover {
+  :is(.card, .kpi, .hero-tile, .leader, .news-card, .st-metric-pill, .st-chart-card, .cfg-card, .rl-row, .nf-item, .nc-item):hover {
     transform: translateY(-3px) !important;
-    border-color: rgba(52, 211, 153, 0.38) !important;
-    box-shadow: 0 14px 40px rgba(0, 0, 0, 0.45),
+    border-color: rgba(52, 211, 153, 0.4) !important;
+    box-shadow: 0 14px 40px rgba(0, 0, 0, 0.4),
                 0 0 20px rgba(52, 211, 153, 0.12),
-                inset 0 1px 0 0 rgba(255, 255, 255, 0.22) !important;
+                inset 0 1px 0 rgba(255, 255, 255, 0.24) !important;
   }
 }
 
@@ -101,10 +133,10 @@
   animation: sendaGrow 650ms cubic-bezier(0.22, 1, 0.36, 1) 200ms both;
 }
 
-/* --- 6) Resumen limpio y ordenado ---
-   Se ocultan (sin borrar del HTML, para que app.js siga funcionando):
-   gráfica YTD, 4 cuadritos superiores y fila de KPIs.
-   Orden: Mi cuenta + Empresas líderes > Noticias > Últimas 5 compras > Sentimiento */
+/* --- 6) Resumen ordenado ---
+   Oculto (sin borrar del HTML): gráfica YTD, 4 cuadritos y KPIs.
+   Fila 1: Mi cuenta + Tasa BCV | Empresas líderes
+   Fila 2: Noticias (bajo Mi cuenta) | Ultimas 5 compras y debajo Sentimiento */
 #panel-resumen .st-head-metrics,
 #panel-resumen .st-chart-card,
 #panel-resumen .kpi-strip,
@@ -123,19 +155,21 @@
   margin-bottom: 20px !important;
 }
 
-#panel-resumen #heroCard.st-right-stack {
+#panel-resumen #heroCard.st-right-stack,
+#panel-resumen .resumen-bottom-grid,
+#panel-resumen .grid-2 {
   display: grid !important;
   grid-template-columns: minmax(280px, 1fr) minmax(0, 1.5fr) !important;
   gap: 20px !important;
   align-items: start !important;
 }
 
-#panel-resumen .resumen-bottom-grid,
-#panel-resumen .grid-2 {
-  display: grid !important;
-  grid-template-columns: minmax(0, 1fr) !important;
-  gap: 20px !important;
-  align-items: start !important;
+#panel-resumen #heroCard.st-right-stack {
+  background: transparent !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border: 0 !important;
+  box-shadow: none !important;
 }
 
 #panel-resumen .rl-right {
@@ -145,8 +179,16 @@
   min-width: 0 !important;
 }
 
+#panel-resumen .resumen-bottom-grid > .card:first-child .card-head h2,
+#panel-resumen .grid-2 > .card:first-child .card-head h2 {
+  text-transform: uppercase !important;
+  letter-spacing: 0.06em !important;
+}
+
 @media (max-width: 900px) {
-  #panel-resumen #heroCard.st-right-stack {
+  #panel-resumen #heroCard.st-right-stack,
+  #panel-resumen .resumen-bottom-grid,
+  #panel-resumen .grid-2 {
     grid-template-columns: minmax(0, 1fr) !important;
   }
 }

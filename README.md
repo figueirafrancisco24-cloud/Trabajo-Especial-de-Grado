@@ -22,7 +22,7 @@ Senda reúne la información clave en un solo lugar para que el usuario pueda ve
   - **técnico:** comportamiento de las acciones frente a la fórmula de Fisher, rendimiento real, seguimiento de rebalanceo y calendario de resultados.
   - **noticias:** cobertura filtrada por las acciones que componen el portafolio activo.
   - **portafolio:** gráficos comparativos, composición detallada, fichas de acciones y gestión de nombres o estado.
-- **tema claro y oscuro:** interfaz construida en HTML, CSS y JavaScript puro (sin frameworks) con adaptación a computadora y celular.
+- **tema claro y oscuro:** interfaz construida en HTML, CSS y JavaScript puro (sin frameworks) con adaptación a computadora y celular, acabado translúcido tipo vidrio y animaciones suaves de métricas y gráficos.
 
 ## alcance académico
 
@@ -33,6 +33,16 @@ Esta aplicación es un **prototipo educativo y de orientación**. Es importante 
 - la optimización cuantitativa de Markowitz (matriz de covarianzas y pesos óptimos) queda planteada como trabajo futuro;
 - las respuestas generadas por IA se usan como apoyo interpretativo y deben verificarse siempre con fuentes oficiales.
 
+## estructura del repositorio
+
+- `server.js`: punto de entrada Express 4, autenticación, seguridad HTTP y registro de rutas.
+- `src/`: código del servidor organizado en capas (`config/paths.js`, `clients/` y `modules/{auth,market,portfolios,analysis,a1,rebalance}`).
+- `public/`: frontend estático en HTML, CSS y JavaScript vanilla (sin frameworks ni bundlers).
+- `sql/2026-11-04-esquema-completo.sql`: esquema único y vigente de PostgreSQL.
+- `scripts/check-project.js`: verificación estática de sintaxis, enlaces locales en HTML y cobertura de `.env.example`.
+- `tests/integrity.test.js`: pruebas nativas (`node:test`) de carga de módulos, rutas físicas, utilidades clave y arranque *fail-fast* de `server.js`.
+- `.env.example`: plantilla segura con las 14 variables de entorno utilizadas por el servidor.
+
 ## inicio rápido
 
 Si solo necesitas levantar la aplicación en tu equipo:
@@ -40,12 +50,12 @@ Si solo necesitas levantar la aplicación en tu equipo:
 1. instala **Node.js** (18 o superior) y **PostgreSQL** (14 o superior);
 2. instala las dependencias con `npm ci`;
 3. crea tu base de datos y ejecuta `sql/2026-11-04-esquema-completo.sql`;
-4. copia `.env.example` a `.env`, completa tus credenciales y arranca con `npm start`.
-
-Luego abre `http://localhost:3000` en tu navegador.
+4. copia `.env.example` a `.env`, completa tus credenciales y verifica con `npm run check` y `npm test`;
+5. arranca con `npm start` y abre `http://localhost:3000` en tu navegador.
 
 ## documentación detallada
 
 - [guía de instalación y despliegue en otros equipos](docs/deploy.md)
 - [arquitectura y mapa del código](docs/architecture.md)
+- [guía para agentes de IA y reglas de commits](AGENTS.md)
 - [notas de continuidad del equipo](CONTINUIDAD_FRANCISCO.md)

@@ -1,8 +1,8 @@
 // analisis-api.js — Análisis del portafolio: BCV vs inflación vs portafolio, crecimiento por acción, informe,
 // y datos de la pestaña Técnico (acciones vs Fisher, rebalanceo, rendimiento real y calendario de earnings)
-const { INPC_MENSUAL, BCV_CIERRES, FUENTES } = require('./datos-economicos');
+const { INPC_MENSUAL, BCV_CIERRES, FUENTES } = require('../market/datos-economicos');
 // LUMEN_SEGUIMIENTO_V1
-const { crearSeguimiento } = require('./rebalanceo-seguimiento');
+const { crearSeguimiento } = require('../rebalance/rebalanceo-seguimiento');
 
 const TIMEOUT_MS = 9000;
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36';

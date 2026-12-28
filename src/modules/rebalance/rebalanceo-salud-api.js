@@ -1,7 +1,7 @@
  'use strict';
 const crypto=require('node:crypto');
 const {evaluarSalud}=require('./rebalanceo-salud-service');
-const {obtenerCotizacion}=require('./finnhub-client');
+const {obtenerCotizacion}=require('../../clients/finnhub-client');
 function registrarSaludRebalanceo(router,pool,obtenerBase) {
   const enCurso=new Map(); const enfriamiento=new Map(); const usuariosOcupados=new Set();
   let tabla;

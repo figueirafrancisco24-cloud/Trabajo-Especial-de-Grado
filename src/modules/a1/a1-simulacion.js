@@ -1,6 +1,6 @@
 'use strict';
 
-const { seleccionarPeriodo } = require('./alphavantage-client');
+const { seleccionarPeriodo } = require('../../clients/alphavantage-client');
 
 function simularInversion({
   historico,

@@ -3,7 +3,8 @@
 const fs = require('node:fs/promises');
 const path = require('node:path');
 
-const CARPETA = path.join(__dirname, 'datos-locales');
+const { DATA_LOCAL_DIR } = require('../../config/paths');
+const CARPETA = DATA_LOCAL_DIR;
 const VIGENCIA_MS = 24 * 60 * 60 * 1000;
 const PAUSA_ERROR_MS = 15 * 60 * 1000;
 

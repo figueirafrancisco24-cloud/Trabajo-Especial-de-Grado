@@ -3,12 +3,12 @@
 // Cada fallo se registra en la terminal con su etapa y motivo (sin claves ni URLs), como en A1.
 'use strict';
 const crypto = require('node:crypto');
-const { crearSeguimiento } = require('./rebalanceo-seguimiento');
+const { crearSeguimiento } = require('../rebalance/rebalanceo-seguimiento');
 const { analizarCartera } = require('./analisis-cartera');
 const { narrar, ocultar } = require('./analisis-cartera-ia');
 const { serieDiaria, enLotes, hoyUTC } = require('./analisis-api');
 const { construirRango } = require('./historico-api');
-const { obtenerEmpresa } = require('./finnhub-client');
+const { obtenerEmpresa } = require('../../clients/finnhub-client');
 
 const TTL_CACHE = 24 * 3600e3;
 const REFRESCO_MIN = 15 * 60e3;

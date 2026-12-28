@@ -1,5 +1,5 @@
  'use strict';
-const { prepararAnalisis } = require('./a1-preparacion-ia');
+const { prepararAnalisis } = require('../a1/a1-preparacion-ia');
 const ACCIONES = ['mantener_seguimiento','esperar_reevaluar','evaluar_reduccion','estudiar_compra_adicional','no_evaluable'];
 const ESTADOS = ['favorable','mixta','desfavorable','insuficiente'];
 const CLAVES = ['negocio','tecnica','noticias','encaje'];

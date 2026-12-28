@@ -2,7 +2,7 @@
 // Rutas:
 //   GET /api/historico/:simbolo?rango=1M            -> precios de una acción (pestaña Portafolio > Composición)
 //   GET /api/portafolios/:id/rango?rango=1A         -> series para las dos gráficas de Técnico
-const { INPC_MENSUAL } = require('./datos-economicos');
+const { INPC_MENSUAL } = require('../market/datos-economicos');
 const { anclasBCV, bcvEn } = require('./analisis-api');
 
 const TIMEOUT_MS = 9000;

@@ -2,7 +2,11 @@
   "name": "lumen-auth",
   "version": "1.0.0",
   "main": "server.js",
-  "scripts": { "start": "node server.js" },
+  "scripts": {
+    "start": "node server.js",
+    "check": "node scripts/check-project.js",
+    "test": "node --test tests/*.test.js"
+  },
   "dependencies": {
     "bcryptjs": "^2.4.3",
     "cookie-parser": "^1.4.6",

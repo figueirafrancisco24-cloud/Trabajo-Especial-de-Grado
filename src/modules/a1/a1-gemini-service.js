@@ -5,7 +5,7 @@ const {
   INSTRUCCIONES,
   solicitarGemini,
   validarRespuesta
-} = require('./gemini-client');
+} = require('../../clients/gemini-client');
 
 const {
   construirEsquemaDecision,

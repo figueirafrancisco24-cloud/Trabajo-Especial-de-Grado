@@ -1,6 +1,6 @@
 # guía de instalación y despliegue
 
-Esta guía explica cómo instalar, configurar y poner en marcha **LumenCapital / Senda** en cualquier computadora con Windows, macOS o Linux.
+Esta guía explica cómo instalar, configurar, verificar y poner en marcha **LumenCapital / Senda** en cualquier computadora con Windows, macOS o Linux.
 
 ## requisitos previos
 
@@ -17,19 +17,21 @@ Para aprovechar los datos en vivo y el análisis con inteligencia artificial tam
 
 > sin estas claves el servidor puede arrancar y mostrar la pantalla de acceso, pero las funciones que consultan cada proveedor devolverán aviso de dato no disponible.
 
-## 1. clonar el repositorio
+## 1. clonar o actualizar el repositorio
 
 ```bash
 git clone https://github.com/figueirafrancisco24-cloud/Trabajo-Especial-de-Grado.git
 cd Trabajo-Especial-de-Grado
 ```
 
-Si vas a probar los cambios más recientes de la interfaz y documentación, cambia a la rama correspondiente:
+Si vas a probar los cambios más recientes de la interfaz, reestructuración en `src/` y pruebas:
 
 ```bash
 git checkout diego/pruebas
 git pull origin diego/pruebas
 ```
+
+> si ya tenías una copia local previa a la reorganización de `src/`, respalda tu archivo `.env` fuera del repositorio antes de hacer `git pull` y confirma que no tengas cambios sin guardar en los archivos backend antiguos de la raíz.
 
 ## 2. instalar dependencias
 
@@ -41,7 +43,7 @@ Si modificaste paquetes o no cuentas con entorno idéntico, puedes usar `npm ins
 
 ## 3. preparar la base de datos en PostgreSQL
 
-El archivo `sql/2026-11-04-esquema-completo.sql` crea **únicamente la estructura** (tablas e índices). No incluye usuarios, contraseñas ni datos de otros equipos.
+El archivo `sql/2026-11-04-esquema-completo.sql` crea **únicamente la estructura** (tablas e índices). No incluye usuarios, contraseñas ni datos de otros equipos. El antiguo archivo duplicado `schema.sql` de la raíz fue eliminado.
 
 ### opción con terminal (`psql`)
 
@@ -61,7 +63,7 @@ psql -U postgres -d lumencapital -f sql/2026-11-04-esquema-completo.sql
 
 ## 4. configurar variables de entorno
 
-Copia la plantilla `.env.example` y crea tu archivo privado `.env` (nunca se sube a Git):
+Copia la plantilla `.env.example` (que documenta las 14 variables reales utilizadas en `server.js` y `src/`) y crea tu archivo privado `.env` (nunca se sube a Git):
 
 ```bash
 # Windows PowerShell
@@ -94,7 +96,19 @@ Para generar un `JWT_SECRET` seguro desde Node.js:
 node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"
 ```
 
-## 5. iniciar la aplicación
+## 5. verificar integridad y pruebas locales
+
+Antes de levantar la aplicación (y obligatoriamente antes de cada commit/push según [AGENTS.md](../AGENTS.md)):
+
+```bash
+npm run check
+npm test
+```
+
+- `npm run check` ejecuta `scripts/check-project.js` para validar sintaxis con `node --check` (`server.js`, `src/`, `public/js/`, `scripts/check-project.js`, `tests/`), enlaces locales en `public/*.html` y cobertura del 100 % de variables `process.env.*` en `.env.example`.
+- `npm test` ejecuta `tests/integrity.test.js` con el runner nativo `node:test` (carga de módulos en `src/`, rutas de `src/config/paths.js`, pruebas unitarias puras y arranque *fail-fast* de `server.js` sin `JWT_SECRET`).
+
+## 6. iniciar la aplicación
 
 ```bash
 npm start
@@ -108,7 +122,7 @@ Senda en http://localhost:3000
 
 Abre `http://localhost:3000` en el navegador. Como no tienes sesión iniciada, te redirigirá automáticamente a `/login`, donde podrás registrar tu propia cuenta.
 
-## 6. verificación rápida después de instalar
+## 7. verificación rápida después de instalar
 
 1. entra en `http://localhost:3000/login` y confirma que el cambio entre modo oscuro y claro funciona;
 2. crea una cuenta de prueba y verifica el código (en tu correo o en la consola del servidor);

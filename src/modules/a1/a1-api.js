@@ -11,7 +11,7 @@ const {
   obtenerCotizacion,
   obtenerMetricas,
   buscarEmpresas
-} = require('./finnhub-client');
+} = require('../../clients/finnhub-client');
 
 const {
   registrarEvidenciasA1

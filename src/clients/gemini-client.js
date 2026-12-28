@@ -2,7 +2,7 @@
 
 const {
   construirContextoEntrada
-} = require('./a1-contexto-entrada');
+} = require('../modules/a1/a1-contexto-entrada');
 
 const ESTADOS = [
   'observacion',

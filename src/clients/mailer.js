@@ -1,5 +1,6 @@
 const nodemailer = require('nodemailer');
 const path = require('path');
+const { ASSETS_DIR } = require('../config/paths');
 const APP_URL = (process.env.APP_URL || ('http://localhost:' + (process.env.PORT || 3000))).replace(/\/$/, '');
 
 const CODE_TTL_MIN = 10;
@@ -63,7 +64,7 @@ async function enviarCodigo(correo, proposito, codigo, usuario) {
     headers: { 'List-Unsubscribe': `<${APP_URL}/baja.html>` },
     text: `${usuario ? 'Hola, ' + usuario + ':' : 'Hola:'}\n\nTu código de ${esVerif ? 'verificación' : 'recuperación'} es: ${codigo}\nVence en ${CODE_TTL_MIN} minutos. Si no lo solicitaste, ignora este mensaje.\n\nSenda\n\nBaja o gestión de tus datos: ${APP_URL}/baja.html`,
     html: emailHtml(proposito, codigo, usuario),
-    attachments: [{ filename: 'logo.png', path: path.join(__dirname, 'assets', 'logo.png'), cid: 'lumenlogo' }]
+    attachments: [{ filename: 'logo.png', path: path.join(ASSETS_DIR, 'logo.png'), cid: 'lumenlogo' }]
   });
   console.log(`[MAIL] Código enviado a ${correo}`);
 }

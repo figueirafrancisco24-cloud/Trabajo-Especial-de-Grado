@@ -1,5 +1,5 @@
  'use strict';
-const {prepararAnalisis}=require('./a1-preparacion-ia');
+const {prepararAnalisis}=require('../a1/a1-preparacion-ia');
 function prepararEmpresa(base, perfil, simbolo) {
   const paquete=structuredClone(base.paquete);
   if(paquete.empresa?.ticker!==simbolo)throw new Error('Identidad de empresa no válida.');

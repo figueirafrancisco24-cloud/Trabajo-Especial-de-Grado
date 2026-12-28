@@ -8,25 +8,26 @@ const jwt = require('jsonwebtoken');
 const crypto = require('crypto');
 const path = require('path');
 const { Pool } = require('pg');
-const { enviarCodigo } = require('./mailer');
-const { getNews } = require('./news');
-const { getTasas } = require('./tasas');
-const { getLideres } = require('./market')
-const { registrarSentimiento } = require('./sentimiento-api');
-const { registrarPortafolios } = require('./portafolios-api');
-const { registrarPosiciones } = require('./portafolios-posiciones-api');
-const { registrarAnalisis } = require('./analisis-api');
-const { registrarNoticias } = require('./noticias-api');
-const { registrarA1 } = require('./a1-api');
-const { registrarExtras } = require('./portafolios-extra-api');
-const { registrarHistorico } = require('./historico-api');
-const { registrarAnalisisCartera } = require('./analisis-cartera-api');
+const { PUBLIC_DIR } = require('./src/config/paths');
+const { enviarCodigo } = require('./src/clients/mailer');
+const { getNews } = require('./src/modules/market/news');
+const { getTasas } = require('./src/modules/market/tasas');
+const { getLideres } = require('./src/modules/market/market')
+const { registrarSentimiento } = require('./src/modules/market/sentimiento-api');
+const { registrarPortafolios } = require('./src/modules/portfolios/portafolios-api');
+const { registrarPosiciones } = require('./src/modules/portfolios/portafolios-posiciones-api');
+const { registrarAnalisis } = require('./src/modules/analysis/analisis-api');
+const { registrarNoticias } = require('./src/modules/market/noticias-api');
+const { registrarA1 } = require('./src/modules/a1/a1-api');
+const { registrarExtras } = require('./src/modules/portfolios/portafolios-extra-api');
+const { registrarHistorico } = require('./src/modules/analysis/historico-api');
+const { registrarAnalisisCartera } = require('./src/modules/analysis/analisis-cartera-api');
 
 const PORT = process.env.PORT || 3000;
 const JWT_SECRET = process.env.JWT_SECRET;
 if (!JWT_SECRET) { console.error('Falta JWT_SECRET en .env'); process.exit(1); }
 const isProd = process.env.NODE_ENV === 'production';
-const sesionesLocales = require('./sesiones-locales.cjs')(JWT_SECRET);
+const sesionesLocales = require('./src/modules/auth/sesiones-locales.cjs')(JWT_SECRET);
 const pool = new Pool({ connectionString: process.env.DATABASE_URL });
 
 const TERMINOS_VERSION = '2026-12-05';
@@ -343,12 +344,12 @@ registrarHistorico(app, requireAuth, pool, wrap, getTasas);
 registrarAnalisisCartera(app, requireAuth, pool, wrap, getTasas);
 registrarA1(app, requireAuth, pool);
 app.get('/index.html', (req, res) => res.redirect('/'));
-app.use(express.static(path.join(__dirname, 'public'), { index: false }));
+app.use(express.static(PUBLIC_DIR, { index: false }));
 app.get('/', (req, res) => {
-  try { sesionesLocales.verificar(req.cookies.lumen_session); res.sendFile(path.join(__dirname, 'public', 'index.html')); }
+  try { sesionesLocales.verificar(req.cookies.lumen_session); res.sendFile(path.join(PUBLIC_DIR, 'index.html')); }
   catch { res.redirect('/login'); }
 });
-app.get('/login', (req, res) => res.sendFile(path.join(__dirname, 'public', 'login.html')));
+app.get('/login', (req, res) => res.sendFile(path.join(PUBLIC_DIR, 'login.html')));
 async function limpiar() {
   try {
     await pool.query(`DELETE FROM registros_pendientes WHERE expira_en < NOW() - INTERVAL '1 hour'`);
